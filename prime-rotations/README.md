@@ -1,5 +1,7 @@
 # Rational Rotations Have Prime Factors
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24818839.svg)](https://doi.org/10.5281/zenodo.24818839)
+
 **A machine-checked proof and an exact rotation library.**
 
 *Authors: Abduallah Mohamed ([abduallahmohamed.com](https://abduallahmohamed.com)), Claude (Anthropic), Gemini (Google). See the author-contributions section of the paper ([`paper/main.pdf`](paper/main.pdf)).*

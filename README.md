@@ -1,5 +1,7 @@
 # math
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24818839.svg)](https://doi.org/10.5281/zenodo.24818839)
+
 Mathematical research by Abduallah Mohamed. Each project lives in its own folder.
 
 | Project | Summary |

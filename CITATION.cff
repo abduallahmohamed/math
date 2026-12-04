@@ -6,6 +6,7 @@ authors:
     given-names: Abduallah
   - name: "Claude (Anthropic)"
   - name: "Gemini (Google)"
+doi: "10.5281/zenodo.24818839"
 date-released: 2026-12-03
 repository-code: "https://github.com/abduallahmohamed/math"
 license: Apache-2.0
