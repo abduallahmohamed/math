@@ -1,0 +1,22 @@
+# Lean build cache (multi-GB)
+.lake/
+lean/**/.lake/
+
+# Compiled binaries and objects
+*.o
+*.out
+*.dSYM/
+primerot/test_primerot
+primerot/bench_primerot
+primerot/bench
+primerot/test
+
+# Python
+__pycache__/
+*.pyc
+
+# Source material kept out of the repo (flawed Gemini chat export)
+*.pdf
+
+# OS
+.DS_Store
