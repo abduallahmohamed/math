@@ -18,8 +18,10 @@ primes, in a fixed prime order). This repository contains:
 - **Integer-quaternion rotations** (`Quat.lean`): `MᵀM = N²·I` and `det M = N³`; composition is a homomorphism, `M(pq) = M(p)M(q)`; `M/N ∈ SO(3,ℚ)`. Quarter turns come from the norm-2 quaternions `1+i`, `1+j`, `1+k`.
 - **Prime factorization** (`Factor.lean`): every primitive integer quaternion is `π₁⋯π_k·u`, with each `N(πᵢ)` prime and `u` a unit. Hence every such rotation is a product of prime rotations times the identity or a half-turn.
 - **Uniqueness** (`Unique.lean`): for odd primes in a fixed order, the factorization is unique up to unit migration.
+- **Every rational rotation** (`Surj.lean`): every R ∈ SO(3,ℚ) equals `rotRat` of an integer quaternion. Hence every rational rotation is a product of prime rotations times a unit rotation (`SO3_eq_prod_prime_rotations`).
+- **Approximation** (`Approx.lean`): rounding K·u for a unit quaternion u (K ≥ 2) gives an exact rational rotation within 36/K of the target in every matrix entry. Tests measure about 2.5/K; the proved constant is not tight.
 
-In progress: every element of SO(3,ℚ) comes from an integer quaternion; a rounding error bound; counting the rotations with a given prime-word length.
+In progress: the general count of 8(p+1)·p^(k−1) primitive quaternions of norm p^k. The "no backtracking" lemma is proved (`Count2.lean`), and the count is kernel-checked only for (p,k) = (3,2), (5,2), (3,3), (7,2).
 
 ## Engineering results (Apple M3, clang -O2)
 

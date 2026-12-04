@@ -58,3 +58,14 @@ open PrimeRotations
 #print axioms card_primQuats_three_sq
 #print axioms card_primQuats_five_sq
 #print axioms card_primQuats_three_cube
+#print axioms exists_rat_quat_scalar
+#print axioms exists_rat_quat
+#print axioms exists_int_quat_of_SO3
+#print axioms rotRat_smul
+#print axioms exists_primitive_factor
+#print axioms SO3_eq_prod_prime_rotations
+#print axioms rot_perturb
+#print axioms round_rotation_error
+#print axioms red_mul_eq_zero_iff
+#print axioms backtrack_orbit
+#print axioms card_primQuats_seven_sq

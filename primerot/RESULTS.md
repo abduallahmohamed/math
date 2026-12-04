@@ -45,7 +45,7 @@ What the tests cover:
   | max err | 2.50e-1 | 2.48e-2 | 2.46e-3 | 2.49e-4 | 2.53e-5 | 2.40e-6 | 2.52e-7 | 2.69e-8 |
   | err·K | 2.50 | 2.48 | 2.46 | 2.49 | 2.53 | 2.40 | 2.52 | 2.69 |
 
-  err·K is constant, so the error is Θ(1/K). Every case is within the bound 2√2·asin(1/K) ≈ 2.83/K (derived on paper, checked by the tests; not yet machine-checked in Lean), and the test asserts that bound.
+  err·K is constant, so the error is Θ(1/K). Every case is within the bound 2√2·asin(1/K) ≈ 2.83/K (derived on paper, checked by the tests; Lean proves the weaker entrywise bound 36/K, `round_rotation_error`), and the test asserts that bound.
 
 The benchmark also runs its own sanity check before timing:
 - All double methods (matrix, literal sandwich, optimized sandwich, quaternion→matrix) agree to 7e-10 absolute on |v| ≤ 1e6.
