@@ -32,19 +32,20 @@
 \title{Rational Rotations Have Prime Factors:\\
 A Machine-Checked Proof and an Exact Rotation Library}
 \author{Abduallah Mohamed\\\small\url{https://abduallahmohamed.com} \and Claude (Anthropic)\thanks{AI system: Claude Opus 5.5 and Claude Fable 5.2.} \and Gemini (Google)\thanks{AI system.}}
-\date{December 2026 --- version 1.3}
+\date{December 2026 --- version 1.4}
 
 \begin{document}
 \sloppy
 \maketitle
 
 \begin{abstract}
-Every rotation of $\mathbb{R}^3$ with rational matrix entries is a product of \emph{prime
+We give a machine-checked formalization, in Lean~4 with Mathlib, of \emph{classical} results on the
+arithmetic of integer quaternions, which are due to Lipschitz, Hurwitz and Pall, phrased directly for rotations. We prove no new
+theorems; our contribution is the mechanization and an engineering artifact built on it. The formalized
+statements are as follows. Every rotation of $\mathbb{R}^3$ with rational matrix entries is a product of \emph{prime
 rotations}, which are the rotations induced by integer quaternions of prime norm, and at most one half-turn.
 For primitive products of odd primes taken in a fixed order, the factorization is unique up to unit
-migration, and a rotation determines its primitive quaternion up to sign. The underlying arithmetic
-of integer quaternions is classical, due to Lipschitz, Hurwitz and Pall. We machine-check these
-statements, phrased for rotations, in Lean~4 with Mathlib. The development has no \texttt{sorry} and uses only the three standard
+migration, and a rotation determines its primitive quaternion up to sign. The development has no \texttt{sorry} and uses only the three standard
 axioms. It also proves that, for an odd prime $p$, exactly $4(p+1)p^{k-1}$ distinct rotations come
 from primitive quaternions of norm $p^k$, and it gives an essentially tight error bound, $2\sqrt2/K$ in the Frobenius norm, for approximating real
 rotations by exact rational ones. Separately, we provide a header-only C99 library. It is tested, not verified,
@@ -68,8 +69,10 @@ away from $\SO(3)$. In many settings this is harmless. In others it is not: dete
 lockstep simulation and replays, exact geometry kernels, crystallographic symmetry, and systems
 that must be certified or reproduced bit-for-bit across machines.
 
-This paper develops an \emph{exact} arithmetic for rotations and proves it correct by machine. The
-organizing fact is classical. Under the Euler--Rodrigues map, an integer quaternion
+This paper formalizes classical results on integer quaternions, phrased as an \emph{exact} arithmetic for
+rotations, and builds an engineering library on top. It contains no new mathematics: every
+theorem below has a classical counterpart, and our contribution is that each is machine-checked and stated
+for rotations. The organizing fact is classical. Under the Euler--Rodrigues map, an integer quaternion
 $q=a+bi+cj+dk$ induces the rational rotation $M(q)/\N(q)$, where $\N(q)=a^2+b^2+c^2+d^2$. The
 arithmetic of integer quaternions then becomes an arithmetic of rotations.
 \begin{itemize}
@@ -140,6 +143,34 @@ $\{-1,0,1\}$, and similarly for $e_2$ and $e_3$. Hence $R$ is an integer matrix,
 Applying a signed permutation to a vector moves three coordinates and flips some signs. It uses no
 arithmetic, and the formal statement \lean{apply\_eq\_mulVec} says that this agrees with
 matrix--vector multiplication.
+
+\subsection{A primer on quaternion orders and units}\label{sec:primer}
+For readers new to quaternion arithmetic, here is a summary of the background.
+\begin{itemize}
+  \item \emph{Quaternions.} A quaternion is $q=a+bi+cj+dk$, with $i^2=j^2=k^2=ijk=-1$. Multiplication is associative but not
+        commutative. The conjugate is $\bar q=a-bi-cj-dk$, and the norm is $\N(q)=q\bar q=a^2+b^2+c^2+d^2$, which is
+        multiplicative: $\N(pq)=\N(p)\N(q)$.
+  \item \emph{Orders.} An \emph{order} plays the role of ``the integers'' inside the quaternions. We use two.
+  \begin{itemize}
+    \item The \emph{Lipschitz order} $\HZ=\{a+bi+cj+dk : a,b,c,d\in\mathbb{Z}\}$.
+    \item The larger \emph{Hurwitz order} $\mathcal O=\HZ\cup\big(\HZ+\tfrac{1+i+j+k}{2}\big)$, which also contains the quaternions whose four
+          coordinates are all half-odd-integers.
+  \end{itemize}
+  \item \emph{Units.} The units of an order are its elements of norm $1$, the integral analogues of $\pm1$.
+  \begin{itemize}
+    \item $\HZ$ has 8 units, $\{\pm1,\pm i,\pm j,\pm k\}$, whose rotations are the identity and the three half-turns about the
+          coordinate axes.
+    \item $\mathcal O$ has 24 units, which add $\tfrac{\pm1\pm i\pm j\pm k}{2}$; their rotations are the 12 rotations of a regular tetrahedron.
+  \end{itemize}
+  \item \emph{Primes and factorization.} A quaternion is \emph{prime} when its norm is a rational prime $p$. Because multiplication does not commute,
+        factorization is \emph{ordered}. Uniqueness can only hold \emph{up to unit migration}: in $\pi_1\pi_2=(\pi_1\varepsilon)(\bar\varepsilon\pi_2)$,
+        a unit $\varepsilon$ can always move between adjacent factors.
+  \item \emph{The difference between the orders.} In $\mathcal O$, factorization is unique up to unit migration for every prime. In $\HZ$ it is unique for
+        odd primes, but it fails at $p=2$ (Remark~\ref{rem:hurwitz}).
+  \item \emph{Primitive quaternions.} A quaternion is \emph{primitive} when no rational prime divides all four coordinates. A non-primitive
+        quaternion $gq_0$ has a scalar factor $g$ that does not affect its rotation.
+\end{itemize}
+The rotation of $q\neq0$ is $v\mapsto qv\bar q/\N(q)$ on pure quaternions $v=xi+yj+zk$. Its matrix is $M(q)/\N(q)$ below.
 
 \subsection{The integer-quaternion layer}
 
