@@ -365,16 +365,21 @@ PR_INLINE int pr_quat_mul_checked(pr_quat p, pr_quat q, pr_quat *out) {
     if (PR__SMALL62(p.a) & PR__SMALL62(p.b) & PR__SMALL62(p.c) & PR__SMALL62(p.d) &
         PR__SMALL62(q.a) & PR__SMALL62(q.b) & PR__SMALL62(q.c) & PR__SMALL62(q.d)) {
         typedef __int128 i128; typedef unsigned __int128 u128;
-        /* |terms| < 2^124, sums < 2^126: exact in i128 */
-        i128 r0 = (i128)p.a*q.a - (i128)p.b*q.b - (i128)p.c*q.c - (i128)p.d*q.d;
-        i128 r1 = (i128)p.a*q.b + (i128)p.b*q.a + (i128)p.c*q.d - (i128)p.d*q.c;
-        i128 r2 = (i128)p.a*q.c - (i128)p.b*q.d + (i128)p.c*q.a + (i128)p.d*q.b;
-        i128 r3 = (i128)p.a*q.d + (i128)p.b*q.c - (i128)p.c*q.b + (i128)p.d*q.a;
+        /* |terms| < 2^124, sums < 2^126: exact in i128.  Products are formed in
+           u128 (wrap-around arithmetic, identical bits in two's complement) so
+           that no signed 128-bit multiply is emitted: under UBSan those need
+           compiler-rt's __muloti4, which libgcc lacks on Linux/aarch64. */
+#define PR__M128(x, y) ((i128)((u128)(i128)(x) * (u128)(i128)(y)))
+        i128 r0 = PR__M128(p.a, q.a) - PR__M128(p.b, q.b) - PR__M128(p.c, q.c) - PR__M128(p.d, q.d);
+        i128 r1 = PR__M128(p.a, q.b) + PR__M128(p.b, q.a) + PR__M128(p.c, q.d) - PR__M128(p.d, q.c);
+        i128 r2 = PR__M128(p.a, q.c) - PR__M128(p.b, q.d) + PR__M128(p.c, q.a) + PR__M128(p.d, q.b);
+        i128 r3 = PR__M128(p.a, q.d) + PR__M128(p.b, q.c) - PR__M128(p.c, q.b) + PR__M128(p.d, q.a);
+#undef PR__M128
         /* if the norm fits, every |r_i| <= sqrt(INT64_MAX) < 2^32, so rejecting
            |r_i| > 2^32 is safe; afterwards each square <= 2^64 (no overflow) */
         const i128 lim = (i128)1 << 32;
         if (r0 > lim || r0 < -lim || r1 > lim || r1 < -lim || r2 > lim || r2 < -lim || r3 > lim || r3 < -lim) return 0;
-        if ((u128)(r0*r0) + (u128)(r1*r1) + (u128)(r2*r2) + (u128)(r3*r3) > (u128)INT64_MAX) return 0;
+        if ((u128)r0*(u128)r0 + (u128)r1*(u128)r1 + (u128)r2*(u128)r2 + (u128)r3*(u128)r3 > (u128)INT64_MAX) return 0;
         *out = pr_quat_make((int64_t)r0, (int64_t)r1, (int64_t)r2, (int64_t)r3);
         return 1;
     }

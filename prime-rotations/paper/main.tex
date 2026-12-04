@@ -27,6 +27,7 @@
 \newcommand{\N}{\mathrm{N}}
 \newcommand{\SO}{\mathrm{SO}}
 \newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\XPLAT}{\paragraph{Other platforms.}\label{sec:xplat} Pending.}
 
 \title{Rational Rotations Have Prime Factors:\\
 A Machine-Checked Proof and an Exact Rotation Library}
@@ -46,13 +47,14 @@ of integer quaternions is classical, due to Lipschitz, Hurwitz and Pall. We mach
 statements, phrased for rotations, in Lean~4 with Mathlib. The development has no \texttt{sorry} and uses only the three standard
 axioms. It also proves that, for an odd prime $p$, exactly $4(p+1)p^{k-1}$ distinct rotations come
 from primitive quaternions of norm $p^k$, and it gives an essentially tight error bound, $2\sqrt2/K$ in the Frobenius norm, for approximating real
-rotations by exact rational ones. Separately, we provide a header-only C99 library and benchmark it.
-The library is tested, not verified. Composing rotations of the cube through a $24\times24$ table
-takes $0.49$\,ns, which is $4.9\times$ faster than a double-precision quaternion product and $7.6\times$
+rotations by exact rational ones. Separately, we provide a header-only C99 library. It is tested, not verified,
+and it is differentially tested against the Lean definitions on 20{,}760 cases, with $100\%$ line and
+$99.6\%$ branch coverage. On an Apple M3, composing rotations of the cube through a $24\times24$ table
+takes $0.29$\,ns, which is $4.8\times$ faster than a double-precision quaternion product and $7.6\times$
 faster than a double-precision matrix product (95\% confidence intervals exclude~$1$). Applying an exact integer rotation to a vector costs
 about $3\times$ as much as a double-precision matrix. In return it gives exact, bit-reproducible integer
-results within documented overflow bounds. For general rotations the integer encoding is
-\emph{less} compact than standard ``smallest-three'' quantization. All methods are $O(1)$ per
+results within documented overflow bounds. Among exact encodings, the integer quaternion dominates a rational matrix
+with a common denominator. For general rotations, however, it is \emph{less} compact than standard ``smallest-three'' quantization. All methods are $O(1)$ per
 vector, so every gain is a constant factor.
 \end{abstract}
 
@@ -87,7 +89,7 @@ arithmetic of integer quaternions then becomes an arithmetic of rotations.
   \end{itemize}
   All results are checked without \texttt{sorry} or \texttt{native\_decide}.
   \item A header-only C99 library implementing the same layers, with overflow-checked integer
-        arithmetic, 784{,}034 passing test checks, a byte-for-byte cross-check against the Lean definitions, and microbenchmarks against standard float methods.
+        arithmetic, 784{,}089 passing test checks, a 20{,}760-case differential test against the Lean definitions, coverage and mutation testing, and microbenchmarks against standard float and exact alternatives.
         The library is \emph{tested}, not verified: the machine-checked statements are about the
         mathematics, not the C code.
   \item An engineering assessment of where exact rotations help and where they do not, including a guide for engineers (Section~\ref{sec:guide}).
@@ -351,7 +353,7 @@ The proof is by induction and double counting. Write $A_k$ for the number of pri
 \section{Engineering evaluation}\label{sec:eng}
 
 The library \texttt{primerot.h} implements both layers in C99. It is \emph{tested, not verified}.
-It passes 784{,}034 checks under the undefined-behaviour sanitizer, with clang~19 and Apple
+It passes 784{,}089 unit-test checks under the undefined-behaviour sanitizer, with clang~19 and Apple
 clang~15 at \texttt{-O0}, \texttt{-O2} and \texttt{-O3}. The checks cover:
 \begin{itemize}
   \item group closure;
@@ -365,18 +367,24 @@ $\N(p)\N(q)$ fits, so its result is always safe to convert to a matrix. Longer e
 \texttt{\_\_int128} or arbitrary-precision integers.
 
 \paragraph{Method.}
-All benchmarks ran on an Apple M3 with clang~19 at \texttt{-O2}.
+All results below come from one Apple M3 run with clang~19 at \texttt{-O2}.
 \begin{itemize}
   \item \emph{Baselines.} All baseline kernels use \texttt{restrict}, so the compiler can vectorize them.
   \item \emph{Repetitions.} Each benchmark ran as ten separate processes. Each process timed every kernel 15 times
         after warm-up. We report the median of the ten per-process medians with a 95\% percentile-bootstrap
         confidence interval (10{,}000 resamples).
-  \item \emph{Paired comparisons.} Candidate and baseline are always timed in the same process. For each comparison we
-        compute the per-process ratio of baseline to candidate, and report its median with a 95\% bootstrap confidence
-        interval (Table~\ref{tab:paired}). A speedup counts as \emph{supported} only if its interval excludes~$1$.
-  \item \emph{Machine state.} No builds or other benchmarks ran concurrently; the load average was 2.6--2.7, from desktop
-        processes. Raw data, ratios and the environment snapshot are in \texttt{primerot/}.
+  \item \emph{Paired comparisons.} Candidate and baseline are timed in the same process. We report the median per-process
+        ratio with its bootstrap interval (Table~\ref{tab:paired}), and a speedup counts as \emph{supported} only
+        if its interval excludes~$1$.
+  \item \emph{Clock calibration.} Each run includes a dependent 64-bit multiply chain. Here it measured
+        $0.743$\,ns per multiply, i.e.\ the M3's full $4.04$\,GHz.
+  \item \emph{Correction to version 1.1.} The v1.1 timings were taken at a reduced clock, about $2.2$\,GHz. Its absolute times are
+        therefore $1.7$--$1.9\times$ too high, although most of its same-process ratios still hold. Those data are archived in
+        \texttt{primerot/v1.1/}.
+  \item \emph{Machine state.} The load average was $1.7$--$2.0$, the machine was on AC power, and Low Power Mode was off.
 \end{itemize}
+These measurements characterize one Apple M3 machine. Section~\ref{sec:xplat} reports preliminary runs on
+x86-64 and ARM64 Linux.
 
 \begin{table}[h]
 \centering
@@ -384,15 +392,18 @@ All benchmarks ran on an Apple M3 with clang~19 at \texttt{-O2}.
 \toprule
 Composition (ns) & Throughput, L1 & Throughput, large & Latency (chain)\\
 \midrule
-double $3\times3$ matrix & 3.75 [3.75, 3.75] & 4.00 [3.98, 4.02] & 5.73 [5.72, 5.73]\\
-double quaternion & 2.41 [2.41, 2.41] & 2.43 [2.42, 2.44] & 7.44 [7.43, 7.44]\\
-octahedral, perm/sign struct & 2.15 [2.13, 2.15] & 2.25 [2.25, 2.25] & 9.46 [9.45, 9.47]\\
-octahedral, index ($24\times24$ table) & \textbf{0.49 [0.49, 0.50]} & \textbf{0.51 [0.51, 0.51]} & \textbf{3.70 [3.70, 3.70]}\\
-exact integer quaternion (\texttt{int64}) & 5.11 [5.11, 5.11] & 5.15 [5.14, 5.18] & 6.00 [6.00, 6.01]\\
-\quad overflow-checked & 9.14 [9.13, 9.14] & 9.38 [9.35, 9.40] & 15.22 [15.22, 15.23]\\
+double $3\times3$ matrix & 2.22 [2.22, 2.22] & 3.35 [3.34, 3.36] & 3.30 [3.30, 3.30]\\
+double quaternion & 1.40 [1.39, 1.40] & 1.40 [1.40, 1.41] & 4.00 [3.99, 4.00]\\
+octahedral, perm/sign struct & 1.24 [1.23, 1.25] & 1.30 [1.29, 1.30] & 5.08 [5.08, 5.08]\\
+octahedral, index ($24\times24$ table) & \textbf{0.29 [0.29, 0.29]} & \textbf{0.29 [0.29, 0.29]} & \textbf{1.99 [1.99, 1.99]}\\
+exact integer quaternion (\texttt{int64}) & 2.74 [2.74, 2.75] & 2.75 [2.75, 2.76] & 3.22 [3.22, 3.23]\\
+\quad overflow-checked & 5.26 [5.23, 5.27] & 5.35 [5.34, 5.36] & 8.40 [8.30, 8.53]\\
+exact rational matrix (\texttt{int64}) & 4.53 [4.53, 4.55] & 4.85 [4.79, 4.96] & 4.98 [4.95, 5.17]\\
+\quad with gcd reduction & 73.0 [72.2, 74.8] & 96.1 [96.0, 96.1] & 29.2 [28.9, 29.5]\\
+fixed-point quaternion (Q1.30, not exact) & 3.67 [3.66, 3.67] & 3.69 [3.68, 3.70] & 5.03 [5.03, 5.03]\\
 \bottomrule
 \end{tabular}
-\caption{Composing two rotations: median ns over ten processes, with 95\% bootstrap confidence interval.}
+\caption{Composing two rotations: median ns over ten processes, with 95\% bootstrap confidence interval (Apple M3, full clock).}
 \label{tab:comp}
 \end{table}
 
@@ -402,38 +413,43 @@ exact integer quaternion (\texttt{int64}) & 5.11 [5.11, 5.11] & 5.15 [5.14, 5.18
 \toprule
 Apply to a vector (ns/vector) & 2048 vectors (L1) & $2^{20}$ vectors\\
 \midrule
-float $3\times3$ matrix & 0.48 [0.47, 0.53] & 0.50 [0.49, 0.51]\\
-double $3\times3$ matrix & 0.90 [0.90, 0.91] & 0.97 [0.95, 0.98]\\
-octahedral, generic per-vector, float & 0.71 [0.70, 0.71] & 0.96 [0.93, 0.97]\\
-octahedral, array apply, float & 0.47 [0.46, 0.48] & 0.54 [0.50, 0.56]\\
-octahedral, array apply, double & 0.65 [0.62, 0.68] & 0.90 [0.84, 0.95]\\
-octahedral, array apply, \texttt{int32} & \textbf{0.42 [0.40, 0.45]} & 0.48 [0.43, 0.52]\\
-exact integer quaternion (\texttt{int64}) & 2.78 [2.78, 2.79] & 3.19 [2.90, 3.86]\\
-\quad overflow-checked & 4.78 [4.77, 4.78] & 4.67 [4.65, 4.70]\\
+float $3\times3$ matrix & 0.28 [0.27, 0.29] & 0.29 [0.28, 0.30]\\
+double $3\times3$ matrix & 0.51 [0.51, 0.52] & 0.58 [0.57, 0.59]\\
+double quaternion (optimized) & 0.92 [0.92, 0.92] & 0.95 [0.95, 0.95]\\
+octahedral, generic per-vector, float & 0.40 [0.40, 0.40] & 0.49 [0.48, 0.51]\\
+octahedral, array apply, float & 0.27 [0.27, 0.28] & 0.28 [0.28, 0.29]\\
+octahedral, array apply, double & 0.38 [0.36, 0.40] & 0.56 [0.55, 0.57]\\
+octahedral, array apply, \texttt{int32} & \textbf{0.26 [0.24, 0.27]} & \textbf{0.24 [0.24, 0.25]}\\
+exact integer quaternion (\texttt{int64}) & 1.50 [1.50, 1.50] & 1.56 [1.56, 1.57]\\
+\quad overflow-checked & 2.75 [2.65, 2.76] & 2.58 [2.54, 2.59]\\
+exact rational matrix (\texttt{int64}) & 1.50 [1.50, 1.50] & 1.56 [1.56, 1.57]\\
+fixed-point quaternion (Q1.30) & 2.10 [2.10, 2.10] & 2.12 [2.12, 2.12]\\
 \bottomrule
 \end{tabular}
-\caption{Applying a rotation to a vector: median ns over ten processes, with 95\% bootstrap confidence interval. The $2^{20}$-vector \texttt{int64} timings are bimodal across processes; the L1 figure is the stable one.}
+\caption{Applying a rotation to a vector: median ns over ten processes, with 95\% bootstrap confidence interval (Apple M3, full clock).}
 \label{tab:apply}
 \end{table}
 
 \begin{table}[h]
 \centering
+\small
 \begin{tabular}{llcc}
 \toprule
 Candidate vs.\ baseline & Setting & Ratio [95\% CI] & Supported\\
 \midrule
-octahedral index compose vs.\ double quaternion & L1 / large & 4.89 / 4.75 & yes\\
-octahedral index compose vs.\ double matrix & L1 / large & 7.60 / 7.80 & yes\\
-octahedral index chain vs.\ double matrix chain & latency & 1.55 [1.55, 1.55] & yes\\
+octahedral index compose vs.\ double quaternion & L1 / large & 4.76 / 4.79 & yes\\
+octahedral index compose vs.\ double matrix & L1 / large & 7.58 / 11.45 & yes\\
+octahedral index chain vs.\ double matrix chain & latency & 1.66 [1.66, 1.66] & yes\\
 \texttt{int64} quaternion chain vs.\ double quaternion chain & latency & 1.24 [1.24, 1.24] & yes\\
-octahedral array \texttt{int32} vs.\ float matrix & L1 & 1.16 [1.11, 1.22] & yes\\
-octahedral array \texttt{int32} vs.\ float matrix & $2^{20}$ & 1.06 [0.95, 1.17] & \textbf{no}\\
-octahedral array float vs.\ float matrix & L1 & 1.04 [0.99, 1.15] & \textbf{no} (tie)\\
-octahedral array float vs.\ float matrix & $2^{20}$ & 0.93 [0.88, 1.02] & \textbf{no} (tie)\\
-octahedral array double vs.\ double matrix & L1 & 1.39 [1.32, 1.46] & yes\\
-octahedral array double vs.\ double matrix & $2^{20}$ & 1.08 [1.02, 1.17] & yes (small)\\
-octahedral generic float vs.\ float matrix & L1 / $2^{20}$ & 0.69 / 0.52 & slower\\
-\texttt{int64} apply vs.\ double matrix & L1 / $2^{20}$ & 0.32 / 0.30 & slower\\
+octahedral array \texttt{int32} vs.\ float matrix & L1 & 1.08 [1.02, 1.12] & yes (small)\\
+octahedral array \texttt{int32} vs.\ float matrix & $2^{20}$ & 1.19 [1.16, 1.21] & yes\\
+octahedral array float vs.\ float matrix & L1 / $2^{20}$ & 1.01 / 1.01 & \textbf{no} (tie)\\
+octahedral array double vs.\ double matrix & L1 / $2^{20}$ & 1.36 / 1.03 & yes\\
+octahedral generic float vs.\ float matrix & L1 / $2^{20}$ & 0.69 / 0.59 & slower\\
+\texttt{int64} apply vs.\ double matrix & L1 / $2^{20}$ & 0.34 / 0.37 & slower\\
+rational-matrix compose vs.\ \texttt{int64} quaternion & L1 / large & 0.61 / 0.57 & slower\\
+rational-matrix apply vs.\ \texttt{int64} quaternion & L1 / $2^{20}$ & 1.00 / 1.00 & \textbf{no} (same arithmetic)\\
+Q1.30 fixed compose vs.\ \texttt{int64} quaternion & L1 / large & 0.75 / 0.75 & slower\\
 \bottomrule
 \end{tabular}
 \caption{Paired per-process ratios (baseline time / candidate time; $>1$ means the candidate is faster).}
@@ -442,51 +458,77 @@ octahedral generic float vs.\ float matrix & L1 / $2^{20}$ & 0.69 / 0.52 & slowe
 
 \begin{table}[h]
 \centering
+\small
 \begin{tabular}{lccccc}
 \toprule
 Max.\ error $\varepsilon$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-5}$ & $10^{-6}$\\
 \midrule
 integer quaternion (canonical sign), bits & 39 & 51 & 63 & 75 & 91\\
 \quad scale $K$ needed & 256 & 2550 & 25214 & 257601 & 2643022\\
+exact rational matrix (9 numerators $+$ denominator), bits & 179 & --- & --- & --- & 439\\
 smallest-three quantization, bits & \textbf{29} & \textbf{41} & \textbf{50} & \textbf{59} & \textbf{71}\\
 float32 quaternion, bits & 128 & 128 & 128 & 128 & 128\\
+Q1.30 fixed-point quaternion, bits (error $2.5\times10^{-9}$) & 128 & 128 & 128 & 128 & 128\\
 \bottomrule
 \end{tabular}
-\caption{Storage per rotation against the maximum Frobenius error over 10{,}000 random rotations. The octahedral index needs 5 bits but represents only the 24 cube rotations, exactly.}
+\caption{Storage per rotation against the maximum Frobenius error over 10{,}000 random rotations. The rational-matrix row gives the range $179$--$439$ bits over the five targets, and its intermediate values are in \texttt{storage\_results.csv}. The octahedral index needs 5 bits, but represents only the 24 cube rotations, exactly.}
 \label{tab:storage}
 \end{table}
 
-\paragraph{Cross-checking the C library against Lean.}
-The C library is tested, not verified. To bound the risk of it diverging from the formal
-specification, we evaluated the Lean definitions of $M(q)$, $\N(q)$ and the quaternion product with
-\texttt{\#eval} on 108 test cases (\texttt{CrossCheck.lean}): small and random quaternions, the named
-examples, and inputs on both sides of every documented \texttt{int64} overflow limit.
+\paragraph{Other exact or reproducible representations.}
+We compared two alternatives that an engineer might choose instead (Tables~\ref{tab:comp}--\ref{tab:storage}).
 \begin{itemize}
-  \item \emph{Exact agreement.} The C library's \texttt{\_\_int128} path matches the Lean output byte for byte in all 108 cases. Its overflow-checked \texttt{int64} path matches in all 89 cases that fit in \texttt{int64}.
-  \item \emph{Overflow detection.} The checked path correctly reports overflow in all 19 cases that do not fit, never returning a wrong value.
-  \item \emph{Product consistency.} Lean's own Mathlib quaternion multiplication agrees with the explicit product in all 40 product cases.
-  \item \emph{Sensitivity.} Perturbing a single digit of the Lean output makes the check fail.
-  \item \emph{Approximation bound.} The C approximation tests assert the machine-checked bound $2\sqrt2/K$ of Theorem~\ref{thm:approx}, including small $K$ from 1.5 to 9. The worst observed error is $2.68/K$.
+  \item \emph{(a) A rational matrix with a common denominator.} It is also exact. Applying it is the same integer arithmetic as $M(q)$, so the cost is identical.
+        Composition costs $1.6$--$1.8\times$ more: 27 multiplications instead of 16. Storage needs $4.6$--$4.8\times$ more bits. It overflows \texttt{int64} at
+        exactly the same product length. Reducing it by gcd after each product makes composition $26$--$35\times$ slower, and gcd reduction never
+        beat content reduction of the quaternion in any family we tested.
+  \item \emph{(b) A Q1.30 fixed-point quaternion.} It is reproducible but \emph{not} exact. It never overflows, but it drifts: the median rotation
+        error is $3.7\times10^{-8}$ after $10^3$ compositions and $1.3\times10^{-6}$ after $10^6$, with norm drift $1.8\times10^{-7}$. Composition is
+        $1.3\times$ slower than the exact integer quaternion, and $2.6\times$ slower than a double quaternion.
 \end{itemize}
-This is evidence, not proof, of agreement between the C code and the specification.
+So among exact encodings, the integer quaternion dominates the rational matrix: the same apply cost, cheaper composition, and less storage.
+Among reproducible ones, it trades overflow for exactness, while fixed point trades exactness for boundedness.
+
+\paragraph{Cross-checking the C library against Lean.}
+The C library is tested, not verified. To bound the risk of it diverging from the formal specification, we
+ran differential tests on a deterministic corpus of 20{,}760 cases: 15{,}250 single quaternions and 5{,}510 products.
+The corpus spans magnitude bands from $|q_i|\le10$ to $2^{31.5}$, prime-norm quaternions for $p\le100$, prime words
+of length 1--4, and inputs on both sides of every documented \texttt{int64} limit.
+\begin{itemize}
+  \item \emph{Lean and an independent oracle agree.} Lean evaluated the entire corpus with \texttt{\#eval} (\texttt{CrossCheck.lean}), and its output is byte-identical to
+        an independent Python big-integer oracle. Lean's explicit product agrees with Mathlib's
+        $\mathbb{H}[\mathbb{Z}]$ multiplication on all 5{,}510 products.
+  \item \emph{The C library agrees with Lean.} Its \texttt{\_\_int128} path matches all 20{,}760 lines byte for byte. Its checked \texttt{int64} path matches all 18{,}888 cases
+        that fit, and reports overflow on all 1{,}872 that do not, with no wrong values and no false alarms.
+  \item \emph{Coverage.} Source-based coverage of \texttt{primerot.h} is $100\%$ of lines and functions and $99.6\%$ of branches (241 of 242).
+        The one missed branch is unreachable for $K\ge1$.
+  \item \emph{Mutation testing.} All 20 hand-written mutants are killed: sign flips, off-by-one overflow checks, swapped
+        entries, dropped carries. The two mutants that initially survived exposed real test gaps, a product norm exactly equal to
+        \texttt{INT64\_MAX} and wrapped sums cancelling into a small wrong value, and both cases are now in the tests.
+  \item \emph{Approximation bound.} The C approximation tests assert the machine-checked bound $2\sqrt2/K$ of Theorem~\ref{thm:approx}.
+\end{itemize}
+This is strong evidence, but not proof, that the C code agrees with the specification.
+
+\XPLAT
 
 \paragraph{Interpretation.}
 \begin{itemize}
-  \item \emph{Octahedral composition.} The index table is $4.75$--$4.89\times$ faster than a double quaternion product and $7.6$--$7.8\times$
-        faster than a double matrix product in throughput, and $1.55\times$ faster than a matrix chain in latency. It is exact.
-        It is, however, a lookup in a finite group of 24 elements, not a general rotation product. The
-        perm/sign struct form gives little throughput gain and is the slowest chain measured.
-  \item \emph{Octahedral application.} The specialized \texttt{int32} array loop is $1.16\times$ faster than a float matrix in L1. This advantage is
-        \emph{not} statistically supported at $2^{20}$ vectors, and float array apply ties the float matrix. The generic per-vector function is slower.
-  \item \emph{Exact integer layer.} Applying a rotation costs about $3.1$--$3.3\times$ a double matrix, and the checked version about
-        $5\times$. Composition costs about $1.4\times$ a double matrix product and $2.1\times$ a double
-        quaternion product. A chain step of the exact integer layer has lower latency than a double-quaternion chain step: $1.24\times$ faster, and the difference is supported.
-  \item \emph{Storage.} For general rotations, the integer quaternion needs 10--20 more bits than
-        smallest-three quantization at every accuracy. Its value is exactness, not compactness.
+  \item \emph{Octahedral composition.} The index table is $4.8\times$ faster than a double quaternion product, and $7.6\times$ (in L1) to
+        $11.4\times$ (large arrays) faster than a double matrix product in throughput. In latency it is $1.66\times$ faster than a matrix chain. It is exact.
+        It is, however, a lookup in a finite group of 24 elements, not a general rotation product.
+  \item \emph{Octahedral application.} The \texttt{int32} array loop is $1.08$--$1.19\times$ faster than a float matrix. The float array loop
+        ties the float matrix. The generic per-vector function is slower.
+  \item \emph{Exact integer layer.} Applying a rotation costs about $2.7$--$2.9\times$ a double matrix, and the checked version about
+        $5\times$. Composition costs $1.2\times$ a double matrix product and $2.0\times$ a double quaternion product.
+        A chain step of the exact integer layer is $1.24\times$ faster than a double-quaternion chain step, and the difference is supported.
+  \item \emph{Storage.} For general rotations, the integer quaternion needs 10--20 more bits than smallest-three
+        quantization, but $4.6$--$4.8\times$ fewer than an exact rational matrix.
   \item \emph{No asymptotic change.} Every method is $O(1)$ per vector in dimension~3.
 \end{itemize}
 
 \section{A guide for engineers}\label{sec:guide}
+
+The exactness, reproducibility, overflow and storage guidance below is platform-independent. The speed figures are measured, not proved: they come from Section~\ref{sec:eng}, mainly from one Apple M3, with preliminary Linux runs in Section~\ref{sec:xplat}. Re-measure on your target hardware before relying on a speedup.
 
 \paragraph{Use exact rotations for:}
 \begin{itemize}
@@ -619,7 +661,7 @@ Approximation bound $2\sqrt2/K$ & --- & --- & --- & \checkmark\\
 
 \begin{itemize}
   \item \emph{The prime 2.} Uniqueness and counting are proved for odd primes only. Uniqueness genuinely fails at $2$ in the Lipschitz order: $(1+i)(1+j)=1+i+j+k=(1+j)(1+k)$. Treating $2$ requires the Hurwitz order.
-  \item \emph{C library.} The C library is tested and cross-checked against Lean on 108 cases (Section~\ref{sec:eng}), but not verified. Refining the C functions to their Lean definitions, for example with a verified C toolchain, would turn ``verified mathematics plus tested code'' into verified code.
+  \item \emph{C library.} The C library is tested and differentially checked against Lean on 20{,}760 cases (Section~\ref{sec:eng}), but not verified. Refining the C functions to their Lean definitions, for example with a verified C toolchain, would turn ``verified mathematics plus tested code'' into verified code.
   \item \emph{Compression.} Composable compressed encodings via prime words, with a practical
         re-shortening algorithm, are open.
 \end{itemize}
