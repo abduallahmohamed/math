@@ -12,6 +12,7 @@ Toolchain: see `lean-toolchain` (Lean `v4.37.0-rc2`, Mathlib `v4.37.0-rc2`).
 | File | Contents | Main theorems |
 |---|---|---|
 | `Cube.lean` | Signed permutations, the cube group | `card_cubeGroup` (24), `SignedPerm.toMatrix_orthogonal`, `SignedPerm.toMatrix_mul`, `SignedPerm.apply_eq_mulVec`, `RX_toMatrix`, `RX_mul_RY_ne`, `RX_pow_four` |
+| `CubeSymmetry.lean` | The cube group is the rotation group of the cube | `int_SO3_iff_cubeGroup` (SO(3,ℤ) = cubeGroup), `preserves_vertices_iff`, `cubeSymmetryGroup`, `cubeEquiv`, `natCard_cubeSymmetryGroup` (24) |
 | `Quat.lean` | `rotInt`, `rotQ`, `rotRat`, norm | `rotInt_transpose_mul`, `det_rotInt`, `rotQ_mul`, `normSq_mul`, `rotRat_mem_specialOrthogonalGroup`, `rotInt_two_add_k`, `RX_eq_rotRat` |
 | `Count.lean` | `quatsOfNorm`, kernel-checked counts | `mem_quatsOfNorm`, `card_quatsOfNorm_three/five/seven/thirteen`, `conj_qmul_qmul` |
 | `Factor.lean` | Peeling lemma and factorisation | `exists_prime_norm_conj_mul`, `exists_prime_left_factor`, `exists_left_factor_two`, `exists_factorization`, `exists_rotation_factorization`, `rotQ_of_normSq_eq_one` |

@@ -92,3 +92,8 @@ open PrimeRotations
 #print axioms round_rotation_entry
 #print axioms round_rotation_entry_three
 #print axioms round_rotation_frobenius_norm
+#print axioms int_SO3_iff_cubeGroup
+#print axioms preserves_vertices_iff
+#print axioms cubeSymmetryGroup
+#print axioms cubeEquiv
+#print axioms natCard_cubeSymmetryGroup

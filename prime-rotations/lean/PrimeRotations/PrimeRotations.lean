@@ -9,3 +9,4 @@ import PrimeRotations.Count2
 import PrimeRotations.Count3
 import PrimeRotations.RotLevel
 import PrimeRotations.ApproxTight
+import PrimeRotations.CubeSymmetry
