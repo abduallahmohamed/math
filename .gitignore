@@ -31,3 +31,6 @@ Primes as Orthogonal Basis - Google Gemini.pdf
 
 # Benchmark binaries
 prime-rotations/primerot/build/
+
+# Local secrets (never commit)
+keys

@@ -28,7 +28,7 @@
  *
  * Output: a human table on stdout and storage_results.csv in the cwd.
  */
-#include "primerot.h"
+#include "alt_reps.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -100,6 +100,29 @@ static double err_f32(void) {
     return worst;
 }
 
+/* (e) rational 3x3 matrix with common denominator, from the K-approximation:
+   M(q)/N(q) reduced by the gcd of all 9 numerators and N; returns the largest
+   reduced denominator over the samples (|numerators| <= den). */
+static int64_t ratmat_maxden(int64_t K) {
+    int64_t worst = 0; int s;
+    for (s = 0; s < NS; s++) {
+        pr_quat q = pr_quat_make(llround(K * Q[s][0]), llround(K * Q[s][1]), llround(K * Q[s][2]), llround(K * Q[s][3]));
+        ar_ratmat A = ar_ratmat_from_quat(q);
+        ar_ratmat_reduce(&A);
+        if (A.den > worst) worst = A.den;
+    }
+    return worst;
+}
+/* (f) Q1.30 fixed-point quaternion: 4 x int32 */
+static double err_q130(void) {
+    double worst = 0; int t;
+    for (t = 0; t < NS; t++) {
+        double r[4], M[9], e; ar_fxq F = ar_fxq_from_double(Q[t]);
+        ar_fxq_to_double(F, r); rot_of(r, M); e = frob(M, R[t]); if (e > worst) worst = e;
+    }
+    return worst;
+}
+
 int main(void) {
     static const double eps[5] = {1e-2, 1e-3, 1e-4, 1e-5, 1e-6};
     FILE *csv; int t, e;
@@ -112,9 +135,10 @@ int main(void) {
     csv = fopen("storage_results.csv", "w");
     if (!csv) { perror("storage_results.csv"); return 1; }
     fprintf(csv, "eps,intquat_K,intquat_maxerr,intquat_bits_signed,intquat_bits_canonical,"
-                 "smallest3_b,smallest3_maxerr,smallest3_bits,float32_bits,float32_maxerr,cube_index_bits\n");
+                 "smallest3_b,smallest3_maxerr,smallest3_bits,float32_bits,float32_maxerr,cube_index_bits,"
+                 "ratmat_K,ratmat_max_reduced_den,ratmat_bits,fixedq130_bits,fixedq130_maxerr\n");
     {
-        double f32 = err_f32();
+        double f32 = err_f32(), q130 = err_q130();
         printf("max Frobenius error over %d random rotations\n\n", NS);
         printf("| eps | int-quat K | its max err | bits (signed) | bits (canonical q~-q) | smallest-3 b | its max err | bits (3b+2) | float32 quat (bits, max err) | cube index |\n");
         printf("|---|---|---|---|---|---|---|---|---|---|\n");
@@ -132,8 +156,14 @@ int main(void) {
             for (b = 1; b < 40; b++) if ((eb = err_s3(b)) <= eps[e]) break;
             printf("| %.0e | %lld | %.3e | %d | %d | %d | %.3e | %d | 128, %.2e | 5, exact for 24 rotations only |\n",
                    eps[e], (long long)K, eK, 4 * (bits_for(K) + 1), 4 * bits_for(K) + 3, b, eb, 3 * b + 2, f32);
-            fprintf(csv, "%g,%lld,%.6e,%d,%d,%d,%.6e,%d,128,%.6e,5\n", eps[e], (long long)K, eK,
-                    4 * (bits_for(K) + 1), 4 * bits_for(K) + 3, b, eb, 3 * b + 2, f32);
+            {
+                int64_t md = ratmat_maxden(K); int bd = bits_for(md);
+                fprintf(csv, "%g,%lld,%.6e,%d,%d,%d,%.6e,%d,128,%.6e,5,%lld,%lld,%d,128,%.6e\n", eps[e], (long long)K, eK,
+                        4 * (bits_for(K) + 1), 4 * bits_for(K) + 3, b, eb, 3 * b + 2, f32,
+                        (long long)K, (long long)md, 9 * (bd + 1) + bd, q130);
+                printf("    rational matrix at the same K: max reduced denominator %lld -> 9 x %d + %d = %d bits;"
+                       " Q1.30 quaternion: 128 bits, max err %.2e\n", (long long)md, bd + 1, bd, 9 * (bd + 1) + bd, q130);
+            }
         }
     }
     fclose(csv);

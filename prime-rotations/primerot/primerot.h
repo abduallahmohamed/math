@@ -93,9 +93,20 @@
 
 #define PR_INLINE static inline
 
+/* Build switches (normally not needed):
+ *   PR_NO_BUILTINS  use the portable overflow checks even on GCC/Clang
+ *   PR_NO_INT128    do not use __int128 inside the library (portable paths only;
+ *                   the pr_*_i128 functions are then not provided)
+ * The test suite is also built with each switch so that every path is exercised. */
+#if defined(__SIZEOF_INT128__) && !defined(PR_NO_INT128)
+#define PR_HAVE_INT128 1
+#else
+#define PR_HAVE_INT128 0
+#endif
+
 /* ============================================================ helpers */
 
-#if defined(__GNUC__) || defined(__clang__)
+#if (defined(__GNUC__) || defined(__clang__)) && !defined(PR_NO_BUILTINS)
 PR_INLINE int pr__mul_ok(int64_t a, int64_t b, int64_t *r) { return !__builtin_mul_overflow(a, b, r); }
 PR_INLINE int pr__add_ok(int64_t a, int64_t b, int64_t *r) { return !__builtin_add_overflow(a, b, r); }
 #else
@@ -334,7 +345,7 @@ PR_INLINE int pr__quat_mul_checked_portable(pr_quat p, pr_quat q, pr_quat *out) 
     return 1;
 }
 PR_INLINE int pr_quat_mul_checked(pr_quat p, pr_quat q, pr_quat *out) {
-#if defined(__SIZEOF_INT128__)
+#if PR_HAVE_INT128
 #define PR__SMALL31(x) ((uint64_t)(x) + ((uint64_t)1 << 31) < ((uint64_t)1 << 32))
 #define PR__SMALL62(x) ((uint64_t)(x) + ((uint64_t)1 << 62) < ((uint64_t)1 << 63))
     if (PR__SMALL31(p.a) & PR__SMALL31(p.b) & PR__SMALL31(p.c) & PR__SMALL31(p.d) &
@@ -430,7 +441,7 @@ PR_INLINE int pr_quat_apply_checked(pr_quat q, const int64_t v[3], int64_t out[3
     return 1;
 }
 
-#if defined(__SIZEOF_INT128__)
+#if PR_HAVE_INT128
 typedef __int128 pr_i128;
 /* Safe for every int64 v whenever R came from a quaternion satisfying (a). */
 PR_INLINE void pr_imat_apply_i128(const pr_imat *R, const int64_t v[3], pr_i128 out[3]) {

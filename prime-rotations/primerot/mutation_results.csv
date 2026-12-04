@@ -1,0 +1,21 @@
+id,mutant,result,killed_by,build
+1,qmul: sign flip in the i-component cross terms,KILLED,unit tests (236426 failing checks),plain -O2
+2,matrix: swap entries m01 and m10 (int64),KILLED,unit tests (411473 failing checks),plain -O2
+3,matrix: sign flip in m12 (int64),KILLED,unit tests (267833 failing checks),plain -O2
+4,matrix: sign flip in m20 (int128 matrix only),KILLED,Lean cross-check,plain -O2
+5,norm: c*c replaced by c*d,KILLED,unit tests (19083 failing checks),plain -O2
+6,"checked mul (fast u128 path): off-by-one, > MAX becomes >= MAX",KILLED,unit tests (12 failing checks),plain -O2
+7,checked mul (fast u128 path): product-norm check dropped,KILLED,unit tests (8 failing checks),plain -O2
+8,checked mul: small-component window widened 2^31 -> 2^32 (squares overflow),KILLED,unit tests (1 failing checks),plain -O2
+9,checked mul (int128 path): reject threshold 2^32 -> 2^30 (false rejections),KILLED,unit tests (2 failing checks),plain -O2
+10,checked mul (portable path): product-norm check dropped,KILLED,unit tests (7 failing checks),plain -O2
+11,overflow helper: add overflow ignored (dropped carry),KILLED,unit tests (17 failing checks),plain -O2
+12,overflow helper: INT64_MIN guard in subtraction removed,KILLED,unit tests (1 failing checks),plain -O2
+13,checked apply: only 2 of 3 terms checked,KILLED,unit tests (19994 failing checks),plain -O2
+14,cube compose: sign taken from the wrong axis,KILLED,unit tests (877 failing checks),plain -O2
+15,cube inverse: sign stored at the wrong index,KILLED,unit tests (48 failing checks),plain -O2
+16,"cube index table: one entry corrupted (row 1, column 2)",KILLED,unit tests (1 failing checks),plain -O2
+17,cube array apply: parity dropped from the third sign,KILLED,unit tests (444 failing checks),plain -O2
+18,approximation: full angle instead of half angle in cos,KILLED,unit tests (18 failing checks),plain -O2
+19,reduce: factor 2 never divided out (g <= 1 -> g <= 2),KILLED,unit tests (1 failing checks),plain -O2
+20,config: library int128 paths silently disabled,KILLED,build error (cross_check.c),plain -O2

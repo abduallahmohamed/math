@@ -1,0 +1,95 @@
+# Cross-platform tests + benchmark for prime-rotations/primerot.
+# Manual trigger only (no push/PR trigger).  CI VMs are shared and noisy: the timings
+# from this workflow are PRELIMINARY cross-platform evidence, not a replacement for
+# the controlled runs reported in prime-rotations/primerot/RESULTS.md.
+name: primerot bench (cross-platform, preliminary)
+
+on:
+  workflow_dispatch:
+    inputs:
+      procs:
+        description: "benchmark processes per job (10 for the full methodology; 5 keeps each job well under 20 min)"
+        required: false
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]   # x86-64 and ARM64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: prime-rotations/primerot
+    env:
+      OUT: ci_out/${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Machine and compiler (system clang if present, else gcc)
+        run: |
+          uname -a; nproc; lscpu || true; free -h || true
+          if command -v clang >/dev/null 2>&1; then echo "CC=clang" >> "$GITHUB_ENV"; else echo "CC=gcc" >> "$GITHUB_ENV"; fi
+          mkdir -p "$OUT" build
+
+      - name: Unit tests (UBSan), default build
+        run: |
+          $CC --version
+          $CC -std=c99 -O2 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all test_primerot.c -o build/test_ubsan -lm
+          ./build/test_ubsan | tail -3 | tee "$OUT/tests.txt"
+
+      - name: Unit tests, portable fallbacks (PR_NO_BUILTINS, PR_NO_INT128)
+        run: |
+          for D in -DPR_NO_BUILTINS -DPR_NO_INT128; do
+            $CC -std=c99 -O2 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all $D test_primerot.c -o build/test_v -lm
+            echo "[$D] $(./build/test_v | tail -1)" | tee -a "$OUT/tests.txt"
+          done
+
+      - name: Alternative representations tests
+        run: |
+          $CC -std=c99 -O2 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all altreps_primerot.c -o build/altreps_ubsan -lm
+          ./build/altreps_ubsan test | tee -a "$OUT/tests.txt"
+
+      - name: Lean cross-check (C vs committed Lean #eval output, 20,760 cases)
+        run: |
+          $CC -std=c99 -O2 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all cross_check.c -o build/cross_check_ubsan -lm
+          ./build/cross_check_ubsan lean_crosscheck.txt crosscheck_corpus.txt | tee "$OUT/cross_check.txt"
+
+      - name: Python big-integer oracle == committed Lean output
+        run: |
+          python3 gen_corpus.py --expect build/py_expected.txt
+          cmp build/py_expected.txt lean_crosscheck.txt && echo "Python oracle == Lean output (byte-identical)" | tee -a "$OUT/cross_check.txt"
+
+      - name: Benchmark (10-process paired methodology; fewer processes for CI time)
+        run: |
+          python3 run_bench.py --procs "${{ inputs.procs || '5' }}" --cc "$CC" --no-werror --out "$OUT"
+
+      - name: Deterministic experiments (storage, drift, overflow)
+        run: |
+          $CC -std=c99 -O2 storage_primerot.c -o build/storage -lm
+          $CC -std=c99 -O2 altreps_primerot.c -o build/altreps -lm
+          ./build/storage > "$OUT/storage.md"
+          ./build/altreps drift > "$OUT/drift.md"
+          ./build/altreps overflow > "$OUT/overflow.md"
+          cp storage_results.csv drift_results.csv overflow_results.csv "$OUT/"
+          {
+            echo "## ${{ matrix.os }} (preliminary: shared CI VM, noisy)"
+            cat "$OUT/bench_env.txt"; echo; cat "$OUT/tests.txt"; echo; cat "$OUT/cross_check.txt"; echo
+            cat "$OUT/bench_tables.md"
+          } > "$OUT/RESULTS_snippet.md"
+          cat "$OUT/RESULTS_snippet.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: primerot-bench-${{ matrix.os }}
+          path: prime-rotations/primerot/ci_out/
+          if-no-files-found: warn

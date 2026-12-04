@@ -161,14 +161,29 @@ Let $p$ be prime and $q\in\HZ$ with $p\mid\N(q)$, where $p$ does not divide all 
 Then $q=\pi r$ for some $\pi,r\in\HZ$ with $\N(\pi)=p$.
 \end{lemma}
 
-\begin{proof}[Proof idea]
-For odd $p$, consider the lattice $L=\{x\in\mathbb{Z}^4 : \bar x q\equiv0 \bmod p\}$.
-\begin{itemize}
-  \item A pigeonhole argument on the box $[0,\sqrt p]^4$, which contains more than $p^2$ points, gives a nonzero $x\in L$ with $\N(x)<4p$.
-  \item Since $p\mid\N(x)$, we get $\N(x)\in\{p,2p,3p\}$.
-  \item The cases $2p$ and $3p$ are reduced by peeling off a norm-$2$ or norm-$3$ factor.
-\end{itemize}
-The case $p=2$ is handled directly by parity.
+\begin{proof}[Proof]
+\emph{The case $p=2$} (\lean{exists\_left\_factor\_two}): parity. If $\N(q)$ is even, then either all four coordinates are odd or exactly two are. In each case, one of
+$\overline{1+i},\overline{1+j},\overline{1+k}$ times $q$ has all coordinates even.
+
+\emph{Odd $p$} (\lean{peel\_aux}, by strong induction on $p$). Let $L=\{x\in\mathbb{Z}^4:\bar xq\equiv0 \pmod p\}$.
+\begin{enumerate}
+  \item \emph{A short vector in $L$} (\lean{exists\_small}). Reduce mod $p$. Since $q\not\equiv0$ and $\N(q)\equiv0$, the map
+        $X\mapsto\bar Xq$ factors through a set of size $p^2$ (\lean{exists\_psi}). The box
+        $\{0,\dots,\lfloor\sqrt p\rfloor\}^4$ has $(\lfloor\sqrt p\rfloor+1)^4>p^2$ points, so two of them, $x_1\neq x_2$, collide.
+        Their difference $x=x_1-x_2$ is a nonzero element of $L$ with every coordinate of absolute value at most $\lfloor\sqrt p\rfloor$. Hence
+        $\N(x)\le4\lfloor\sqrt p\rfloor^2<4p$.
+  \item \emph{$p$ divides $\N(x)$.} If $\N(x)$ were a unit mod $p$, then $\bar x$ would be invertible mod $p$, forcing $q\equiv0$.
+        Together with step~1, $\N(x)\in\{p,2p,3p\}$.
+  \item \emph{The three cases.}
+  \begin{itemize}
+    \item If $\N(x)=p$, take $\pi=x$.
+    \item If $\N(x)=2p$, write $x=yv$ with $\N(v)=2$ (the $p=2$ case applied to $\bar x$).
+    \item If $\N(x)=3p$ with $p>3$, write $x=yv$ with $\N(v)=3$ (the induction hypothesis at the prime $3<p$).
+  \end{itemize}
+        In the last two cases $p\nmid\N(v)$, so the descent lemma (\lean{descent}) transfers $\bar xq\equiv0$ to $\bar yq\equiv0$, and $\N(y)=p$.
+  \item \emph{Conclusion} (\lean{exists\_eq\_mul\_of\_red}). From $\bar\pi q\equiv0 \pmod p$ and $\N(\pi)=p$ we get $q=\pi r$ with
+        $r=\bar\pi q/p$ integral, since $\pi\bar\pi q=\N(\pi)q$.\qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{theorem}[\lean{exists\_factorization}, \lean{exists\_rotation\_factorization}]
@@ -232,9 +247,18 @@ $M(q)/\N(q)=M(q')/\N(q')$. Then there are matrices $E_0=I,E_1,\dots,E_k$, each t
 half-turn, with $M(\pi'_i)=E_{i-1}^{\mathsf T}M(\pi_i)E_i$ and $M(u)=E_kM(u')$.
 \end{theorem}
 
-The key step (\lean{left\_prime\_factor\_unique}) shows that two left divisors of norm $p$ differ
-by a right unit. It uses the congruence $\bar\pi\pi'\equiv0\pmod p$, which is derived from a trace
-identity, not from a dimension count over $\mathbb{F}_p$.
+The key step (\lean{left\_prime\_factor\_unique}) shows that two left divisors $\pi,\pi'$ of norm $p$ of the same
+$q\not\equiv0$ differ by a right unit. Work in $\mathbb{H}(\mathbb{F}_p)$ and let $W=\bar\pi\pi'$. Then:
+\begin{itemize}
+  \item $W r'=\bar\pi q=\bar\pi\pi r=\N(\pi)r\equiv0$;
+  \item $W\bar\pi'=\bar\pi\,\N(\pi')\equiv0$;
+  \item $\pi'r'=q\not\equiv0$.
+\end{itemize}
+A trace argument (\lean{eq\_zero\_of\_mul\_eq\_zero\_of\_mul\_star}) now gives $W=0$. If $W\neq0$, then $W(Y+\bar Y)=2\,\mathrm{Re}(Y)\,W$
+(\lean{mul\_add\_star\_eq}) applied to $Y=r'S\pi'$ forces $\mathrm{Re}(\pi'r'S)=0$ for every $S$, hence $\pi'r'=0$, a contradiction.
+So $\bar\pi\pi'\equiv0\pmod p$. Then $\pi'=\pi\varepsilon$ with $\varepsilon$ integral (\lean{exists\_eq\_mul\_of\_red}), and comparing norms gives $\N(\varepsilon)=1$.
+Unlike the textbook route through left ideals of the Hurwitz order, this argument needs no
+dimension count over $\mathbb{F}_p$.
 
 \begin{remark}[Uniqueness assumptions]
 All three hypotheses are necessary.
@@ -302,17 +326,26 @@ with $q$ primitive and $\N(q)=p^k$ is $4(p+1)p^{k-1}$.
 The corollary follows from Theorem~\ref{thm:count} and Lemma~\ref{lem:sign}: each rotation comes from exactly two
 quaternions, $q$ and $-q$. For example, there are $4(p+1)=16$ prime rotations of norm $3$.
 
-The proof is by induction and double counting.
+The proof is by induction and double counting. Write $A_k$ for the number of primitive quaternions of norm $p^k$.
 \begin{itemize}
-  \item \emph{Base case} (\lean{ncard\_normSet\_prime}): there are $8(p+1)$ quaternions of norm $p$
-        (Jacobi's formula $r_4(p)$, which is not in Mathlib). It follows from a direct point count
-        of the quadric $x_0^2+x_1^2+x_2^2+x_3^2=0$ over $\mathbb{F}_p$, which has $p^3+p^2-p$ points.
-        That count is obtained by rewriting the norm form as the split form $uv-wz$, using
-        $s^2+t^2\equiv-1\pmod p$.
-  \item \emph{Inductive step} (\lean{primSet\_step}): double-count the pairs $(\pi,r)$ with $\N(\pi)=p$.
-        Good pairs are $8$-to-$1$ with primitive quaternions of norm $p^{k+1}$, by
-        uniqueness of left factors (\lean{left\_prime\_factor\_unique}). By the no-backtracking lemma
-        (\lean{backtrack\_orbit}), exactly one unit orbit of $\pi$ fails for each $r$.
+  \item \emph{Base case} (\lean{ncard\_normSet\_prime}): $A_1=8(p+1)$. This is Jacobi's $r_4(p)$, which is not in Mathlib, and we prove it directly by double-counting
+        pairs $(\pi,X)$ with $\N(\pi)=p$, $X\in\mathbb{H}(\mathbb{F}_p)\setminus\{0\}$ and $\bar\pi X=0$:
+        \begin{itemize}
+          \item \emph{Counting by $\pi$.} Each $\pi$ has a two-dimensional kernel (\lean{exists\_param}), which contributes $p^2-1$ pairs.
+          \item \emph{Counting by $X$.} Each such $X$ is a nonzero isotropic vector, and it has exactly $8$ such $\pi$, by uniqueness up to units.
+          \item \emph{The isotropic vectors.} The quadric $x_0^2+x_1^2+x_2^2+x_3^2=0$ over $\mathbb{F}_p$ has $p^3+p^2-p$ points
+                (\lean{ncard\_normSq\_eq\_zero}). This is computed by rewriting the norm form as the split form $uv-wz$, using
+                $s^2+t^2\equiv-1\pmod p$, and counting the solutions of $uv=wz$ by hand (\lean{card\_hyperbolic}).
+        \end{itemize}
+        Hence $A_1(p^2-1)=8(p^3+p^2-p-1)=8(p+1)(p^2-1)$, so $A_1=8(p+1)$.
+  \item \emph{Inductive step} (\lean{primSet\_step}): double-count pairs $(\pi,r)$ with $\N(\pi)=p$ and $r$ primitive of norm
+        $p^k$.
+        \begin{itemize}
+          \item \emph{Failing pairs.} The product $\pi r$ fails to be primitive exactly when $\pi r\equiv0\pmod p$. By the no-backtracking
+                lemma (\lean{backtrack\_orbit}), this happens for exactly one unit orbit of $\pi$, that is, $8$ values.
+          \item \emph{Good pairs.} By uniqueness of left factors, the good pairs map $8$-to-$1$ onto primitive quaternions of norm $p^{k+1}$.
+        \end{itemize}
+        Hence $8A_{k+1}=(A_1-8)A_k=8p\,A_k$, so $A_{k+1}=p\,A_k$ and $A_k=8(p+1)p^{k-1}$.
 \end{itemize}
 
 \section{Engineering evaluation}\label{sec:eng}
@@ -547,6 +580,40 @@ The closest prior work is:
 \end{itemize}
 We found no mechanized proof of prime factorization, its uniqueness, or the counting theorem for
 integer quaternions, nor any statement of these results for rational rotations.
+
+Table~\ref{tab:prior} compares the closest developments statement by statement.
+\begin{itemize}
+  \item \emph{Mathlib and FLT:} the entries come from reading the source files.
+  \item \emph{PVS:} the entries come from the published paper~\cite{pvsquat}; we did not inspect the PVS sources.
+  \item \emph{Reuse:} our development reuses Mathlib's quaternion algebra $\mathbb{H}[\mathbb{Z}]$, \texttt{normSq} and its multiplicativity, and \texttt{ZMod}. It reuses nothing from FLT. The Hurwitz order is not needed, because we work in the Lipschitz order throughout.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Statement & Mathlib & FLT & PVS & This work\\
+\midrule
+Quaternion algebra over a commutative ring & \checkmark & (uses) & \checkmark & (uses)\\
+Norm is multiplicative & \checkmark & \checkmark (Hurwitz) & ? & (uses)\\
+Lagrange four squares, existence & \checkmark & --- & ? & ---\\
+Hurwitz order; Euclidean division; principal left ideals & --- & \checkmark & --- & ---\\
+Unit quaternions represent all rotations, over a field & --- & --- & \checkmark & ---\\
+Rotation matrix $M(q)$; $M(qq')=M(q)M(q')$; $\det M=\N^3$ & --- & --- & ? & \checkmark\\
+Every $R\in\SO(3,\mathbb{Q})$ from an \emph{integer} quaternion & --- & --- & --- & \checkmark\\
+Prime-norm left factor (peeling), all primes & --- & --- & --- & \checkmark\\
+Prime factorization of rational rotations & --- & --- & --- & \checkmark\\
+Uniqueness up to unit migration (odd primes) & --- & --- & --- & \checkmark\\
+Rotation determines primitive $q$ up to sign & --- & --- & --- & \checkmark\\
+$r_4(p)=8(p+1)$; primitive count $8(p+1)p^{k-1}$ & --- & --- & --- & \checkmark\\
+Octahedral group as signed permutations & --- & --- & --- & \checkmark\\
+Approximation bound $2\sqrt2/K$ & --- & --- & --- & \checkmark\\
+\bottomrule
+\end{tabular}
+\caption{Statement-level comparison with the closest mechanized developments. ``?'' marks PVS statements we could not determine from the published paper. The remaining PVS entries reflect the paper's stated scope: a general quaternion theory over an abstract field, with completeness for 3D rotations. Nothing in it concerns integer quaternions.}
+\label{tab:prior}
+\end{table}
 
 \section{Limitations and future work}
 

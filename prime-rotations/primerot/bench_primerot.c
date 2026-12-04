@@ -33,7 +33,7 @@
  * a checksum stored to a volatile sink after every run.
  */
 #define _POSIX_C_SOURCE 199309L
-#include "primerot.h"
+#include "alt_reps.h"   /* includes primerot.h */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -163,6 +163,16 @@ NOINLINE static int k_imat_checked(const pr_imat *R, const int64_t *restrict in,
     return ok;
 }
 
+/* g) rational matrix (alt_reps.h): numerators m v, denominator unchanged.  Same arithmetic as f). */
+NOINLINE static void k_ratmat_i64(const ar_ratmat *A, const int64_t *restrict in, int64_t *restrict out, size_t n) {
+    ar_ratmat L = *A; size_t i; for (i = 0; i < n; i++) ar_ratmat_apply(&L, in + 3*i, out + 3*i);
+}
+/* h) Q1.30 fixed-point matrix on int32 vectors, rounded result (reproducible, not exact) */
+NOINLINE static void k_fxmat_i32(const int32_t *restrict M, const int32_t *restrict in, int32_t *restrict out, size_t n) {
+    int32_t L[9]; size_t i; memcpy(L, M, sizeof L);
+    for (i = 0; i < n; i++) ar_fxmat_apply(L, in + 3*i, out + 3*i);
+}
+
 /* ================================================================ compose kernels (throughput) */
 NOINLINE static void c_mat_d(const double *restrict A, const double *restrict B, double *restrict C, size_t n) {
     size_t t;
@@ -195,6 +205,20 @@ NOINLINE static void c_qmul(const pr_quat *restrict A, const pr_quat *restrict B
 NOINLINE static int c_qmul_ck(const pr_quat *restrict A, const pr_quat *restrict B, pr_quat *restrict C, size_t n) {
     size_t t; int ok = 1; for (t = 0; t < n; t++) ok &= pr_quat_mul_checked(A[t], B[t], &C[t]);
     return ok;
+}
+
+NOINLINE static void c_rat(const ar_ratmat *restrict A, const ar_ratmat *restrict B, ar_ratmat *restrict C, size_t n) {
+    size_t t; for (t = 0; t < n; t++) C[t] = ar_ratmat_mul(&A[t], &B[t]);
+}
+NOINLINE static int c_rat_ck(const ar_ratmat *restrict A, const ar_ratmat *restrict B, ar_ratmat *restrict C, size_t n) {
+    size_t t; int ok = 1; for (t = 0; t < n; t++) ok &= ar_ratmat_mul_checked(&A[t], &B[t], &C[t]);
+    return ok;
+}
+NOINLINE static void c_rat_red(const ar_ratmat *restrict A, const ar_ratmat *restrict B, ar_ratmat *restrict C, size_t n) {
+    size_t t; for (t = 0; t < n; t++) { C[t] = ar_ratmat_mul(&A[t], &B[t]); ar_ratmat_reduce(&C[t]); }
+}
+NOINLINE static void c_fxq(const ar_fxq *restrict A, const ar_fxq *restrict B, ar_fxq *restrict C, size_t n) {
+    size_t t; for (t = 0; t < n; t++) C[t] = ar_fxq_mul(A[t], B[t]);
 }
 
 /* ================================================================ latency kernels (dependent chain) */
@@ -245,6 +269,41 @@ NOINLINE static pr_quat l_qmul_ck(const pr_quat *restrict R, size_t n, pr_quat x
     *ok = o; return x;
 }
 
+/* ratmat chains: factors of norm <= 5; every 24 steps x is replaced by s*I / s with
+   s = (x.m[0] >> 63) | 1 (a dependent identity), as for int64 qmul. */
+NOINLINE static ar_ratmat l_rat(const ar_ratmat *restrict R, size_t n, ar_ratmat x, int mode, int *ok) {
+    size_t t, j; int o = 1;
+    for (t = 0; t < n; t += 24) {
+        for (j = 0; j < 24; j++) {
+            if (mode == 0) x = ar_ratmat_mul(&x, &R[t + j]);
+            else if (mode == 1) { ar_ratmat y; o &= ar_ratmat_mul_checked(&x, &R[t + j], &y); x = y; }
+            else { x = ar_ratmat_mul(&x, &R[t + j]); ar_ratmat_reduce(&x); }
+        }
+        { int64_t sgn = (x.m[0] >> 63) | 1; int i; for (i = 0; i < 9; i++) x.m[i] = (i % 4 == 0) ? sgn : 0; x.den = sgn; }
+    }
+    *ok = o; return x;
+}
+NOINLINE static ar_fxq l_fxq(const ar_fxq *restrict R, size_t n, ar_fxq x) {
+    size_t t; for (t = 0; t < n; t++) x = ar_fxq_mul(x, R[t]); return x;
+}
+
+/* clock calibration: a dependent chain of 64-bit multiplies (latency 3 cycles on
+   Apple M-series and on current x86 cores), so effective GHz ~= 3 / (ns per step).
+   Reported so that absolute timings from different runs/machines can be put on
+   the same footing; it says nothing about the methods themselves. */
+NOINLINE static uint64_t l_calib(uint64_t x, uint64_t m, size_t n) {
+    size_t i;
+    for (i = 0; i < n; i++) {
+        x *= m;
+#if defined(__GNUC__) || defined(__clang__)
+        __asm__ volatile("" : "+r"(x));   /* empty barrier: forbids reassociating x*m*m*m -> x*m^3 */
+#endif
+    }
+    return x;
+}
+static volatile uint64_t vCalibM = 0x9E3779B97F4A7C15ull;
+static void run_calib(int k) { (void)k; sink_i = (int64_t)l_calib(1, vCalibM, (size_t)NCHAIN * CHAINREP); }
+
 /* ================================================================ harness */
 typedef void (*runfn)(int);
 static void report(const char *group, const char *method, const char *setting, double ops, runfn fn, int k) {
@@ -265,16 +324,17 @@ static float  *Fi, *Fo; static double *Di, *Do; static int32_t *Ii, *Io; static 
 static volatile float  vM_f[9];
 static volatile double vM_d[9], vQ_d[4];
 static volatile int    vCubeIdx;
-static pr_imat gR;
+static pr_imat gR; static ar_ratmat gA; static int32_t gFM[9];
 static size_t g_len, g_reps;
 
 enum { K_MAT_F, K_MAT_D, K_QSAND, K_QFAST, K_Q2MAT, K_CUBE_F, K_CUBE_D, K_CUBE_I, K_CUBEA_F, K_CUBEA_D, K_CUBEA_I,
-       K_IMAT, K_IMAT_D, K_IMAT_CK, NK };
+       K_IMAT, K_IMAT_D, K_IMAT_CK, K_RAT, K_FX, NK };
 static const char *knames[NK] = {
     "a_float_matrix", "a_double_matrix", "b_double_quat_sandwich_literal", "b_double_quat_rotate_fast",
     "c_double_quat_to_matrix_then_apply", "d_cube_generic_float", "d_cube_generic_double", "e_cube_generic_int32",
     "d_cube_array_float", "d_cube_array_double", "e_cube_array_int32",
     "f_intquat_int64", "f_intquat_int64_div_N_to_double", "f_intquat_int64_checked",
+    "g_ratmat_int64", "h_fixedq130_matrix_int32",
 };
 static void run_apply(int k) {
     float Mf[9]; double Md[9], Qd[4]; pr_cube cube = pr_cube_from_index(vCubeIdx);
@@ -297,14 +357,16 @@ static void run_apply(int k) {
         case K_IMAT:    k_imat_i64(&gR, Li, Lo, g_len); break;
         case K_IMAT_D:  k_imat_to_d(&gR, Li, Do, g_len); break;
         case K_IMAT_CK: sink_i = k_imat_checked(&gR, Li, Lo, g_len); break;
+        case K_RAT:     k_ratmat_i64(&gA, Li, Lo, g_len); break;
+        case K_FX:      k_fxmat_i32(gFM, Ii, Io, g_len); break;
         }
     }
     {
         size_t m = 3 * g_len; double s = 0; int64_t si = 0;
         switch (k) {
         case K_MAT_F: case K_CUBE_F: case K_CUBEA_F: for (i = 0; i < m; i += 97) s += Fo[i]; sink_d = s; break;
-        case K_CUBE_I: case K_CUBEA_I: for (i = 0; i < m; i += 97) si += Io[i]; sink_i = si; break;
-        case K_IMAT: case K_IMAT_CK: for (i = 0; i < m; i += 97) si += Lo[i]; sink_i = si; break;
+        case K_CUBE_I: case K_CUBEA_I: case K_FX: for (i = 0; i < m; i += 97) si += Io[i]; sink_i = si; break;
+        case K_IMAT: case K_IMAT_CK: case K_RAT: for (i = 0; i < m; i += 97) si += Lo[i]; sink_i = si; break;
         default: for (i = 0; i < m; i += 97) s += Do[i]; sink_d = s; break;
         }
     }
@@ -316,11 +378,15 @@ static double *cMA, *cMB, *cMC, *cQA, *cQB, *cQC;
 static pr_cube *cCA, *cCB, *cCC;
 static uint8_t *cXA, *cXB, *cXC;
 static pr_quat *cIA, *cIB, *cIC;
-enum { C_MAT, C_QUAT, C_CUBE, C_CUBE_IDX, C_QMUL, C_QMUL_CK, NC };
+static ar_ratmat *cRA, *cRB, *cRC;
+static ar_fxq *cFA, *cFB, *cFC;
+enum { C_MAT, C_QUAT, C_CUBE, C_CUBE_IDX, C_QMUL, C_QMUL_CK, C_RAT, C_RAT_CK, C_RAT_RED, C_FXQ, NC };
 static const char *cnames[NC] = {
     "double_matrix", "double_quat", "cube_struct", "cube_index_table", "int64_qmul", "int64_qmul_checked",
+    "ratmat", "ratmat_checked", "ratmat_gcd_reduced", "fixedq130_qmul",
 };
-static size_t celem[NC] = { 9 * sizeof(double), 4 * sizeof(double), sizeof(pr_cube), 1, sizeof(pr_quat), sizeof(pr_quat) };
+static size_t celem[NC] = { 9 * sizeof(double), 4 * sizeof(double), sizeof(pr_cube), 1, sizeof(pr_quat), sizeof(pr_quat),
+                            sizeof(ar_ratmat), sizeof(ar_ratmat), sizeof(ar_ratmat), sizeof(ar_fxq) };
 
 static void comp_alloc(int k, size_t n) {
     size_t i;
@@ -341,6 +407,14 @@ static void comp_alloc(int k, size_t n) {
         cXA = xmalloc(n); cXB = xmalloc(n); cXC = xmalloc(n);
         for (i = 0; i < n; i++) { cXA[i] = (uint8_t)(rnd() % 24); cXB[i] = (uint8_t)(rnd() % 24); }
         memset(cXC, 0, n); break;
+    case C_RAT: case C_RAT_CK: case C_RAT_RED:
+        cRA = xmalloc(n * sizeof(ar_ratmat)); cRB = xmalloc(n * sizeof(ar_ratmat)); cRC = xmalloc(n * sizeof(ar_ratmat));
+        for (i = 0; i < n; i++) { cRA[i] = ar_ratmat_from_quat(rand_small_iquat(1000, INT64_C(4000000))); cRB[i] = ar_ratmat_from_quat(rand_small_iquat(1000, INT64_C(4000000))); }
+        memset(cRC, 0, n * sizeof(ar_ratmat)); break;
+    case C_FXQ:
+        cFA = xmalloc(n * sizeof(ar_fxq)); cFB = xmalloc(n * sizeof(ar_fxq)); cFC = xmalloc(n * sizeof(ar_fxq));
+        for (i = 0; i < n; i++) { double q[4]; rand_unit_quat(q); cFA[i] = ar_fxq_from_double(q); rand_unit_quat(q); cFB[i] = ar_fxq_from_double(q); }
+        memset(cFC, 0, n * sizeof(ar_fxq)); break;
     default:
         cIA = xmalloc(n * sizeof(pr_quat)); cIB = xmalloc(n * sizeof(pr_quat)); cIC = xmalloc(n * sizeof(pr_quat));
         for (i = 0; i < n; i++) { cIA[i] = rand_small_iquat(1000, INT64_C(4000000)); cIB[i] = rand_small_iquat(1000, INT64_C(4000000)); }
@@ -353,6 +427,8 @@ static void comp_free(int k) {
     case C_QUAT: free(cQA); free(cQB); free(cQC); break;
     case C_CUBE: free(cCA); free(cCB); free(cCC); break;
     case C_CUBE_IDX: free(cXA); free(cXB); free(cXC); break;
+    case C_RAT: case C_RAT_CK: case C_RAT_RED: free(cRA); free(cRB); free(cRC); break;
+    case C_FXQ: free(cFA); free(cFB); free(cFC); break;
     default: free(cIA); free(cIB); free(cIC); break;
     }
 }
@@ -366,6 +442,10 @@ static void run_comp(int k) {
         case C_CUBE_IDX: c_cube_idx(cXA, cXB, cXC, c_n); break;
         case C_QMUL:     c_qmul(cIA, cIB, cIC, c_n); break;
         case C_QMUL_CK:  sink_i = c_qmul_ck(cIA, cIB, cIC, c_n); break;
+        case C_RAT:      c_rat(cRA, cRB, cRC, c_n); break;
+        case C_RAT_CK:   sink_i = c_rat_ck(cRA, cRB, cRC, c_n); break;
+        case C_RAT_RED:  c_rat_red(cRA, cRB, cRC, c_n); break;
+        case C_FXQ:      c_fxq(cFA, cFB, cFC, c_n); break;
         }
     }
     for (i = 0; i < c_n; i += step) {
@@ -374,6 +454,8 @@ static void run_comp(int k) {
         case C_QUAT: sd += cQC[4*i]; break;
         case C_CUBE: s += cCC[i].perm[0] + cCC[i].sign[1]; break;
         case C_CUBE_IDX: s += cXC[i]; break;
+        case C_RAT: case C_RAT_CK: case C_RAT_RED: s += cRC[i].m[0] + cRC[i].den; break;
+        case C_FXQ: s += cFC[i].w + cFC[i].z; break;
         default: s += cIC[i].a + cIC[i].d; break;
         }
     }
@@ -381,7 +463,7 @@ static void run_comp(int k) {
 }
 
 /* latency chain state */
-static double *lM, *lQ; static pr_cube *lC; static uint8_t *lX; static pr_quat *lI;
+static double *lM, *lQ; static pr_cube *lC; static uint8_t *lX; static pr_quat *lI; static ar_ratmat *lR; static ar_fxq *lF;
 static void run_lat(int k) {
     size_t r;
     switch (k) {
@@ -394,6 +476,14 @@ static void run_lat(int k) {
         for (r = 0; r < CHAINREP; r++) { x = l_qmul_ck(lI, NCHAIN, x, &o); ok &= o; }
         if (!ok) { fprintf(stderr, "latency chain overflowed\n"); exit(1); }
         sink_i = x.a; break; }
+    case C_RAT: case C_RAT_CK: case C_RAT_RED: {
+        ar_ratmat x = ar_ratmat_from_quat(pr_quat_make(1, 0, 0, 0)); int ok = 1, o, mode = k - C_RAT;
+        for (r = 0; r < CHAINREP; r++) { x = l_rat(lR, NCHAIN, x, mode, &o); ok &= o; }
+        if (!ok) { fprintf(stderr, "ratmat latency chain overflowed\n"); exit(1); }
+        sink_i = x.m[0] + x.den; break; }
+    case C_FXQ: { ar_fxq x; x.w = 1 << 30; x.x = x.y = x.z = 0;
+        for (r = 0; r < CHAINREP; r++) x = l_fxq(lF, NCHAIN, x);
+        sink_i = x.w; break; }
     }
 }
 
@@ -416,6 +506,19 @@ static int sanity(void) {
                 int64_t e = (int64_t)M[r_][0]*Ii[3*i] + (int64_t)M[r_][1]*Ii[3*i+1] + (int64_t)M[r_][2]*Ii[3*i+2];
                 if (Io[3*i+r_] != e || Fo[3*i+r_] != (float)e) bad++;
             } }
+    }
+    /* g) ratmat apply == f) int-quat apply exactly; h) Q1.30 apply within 2 units of the
+       exact double rotation (Q1.30 quantization ~1e-9 relative * |v| <= 1e6, plus rounding) */
+    run_apply(K_IMAT); memcpy(ref, Do, 0);
+    {
+        int64_t *L2 = xmalloc(3 * NVEC * sizeof *L2); double maxfx = 0;
+        memcpy(L2, Lo, 3 * NVEC * sizeof *L2);
+        run_apply(K_RAT); for (i = 0; i < 3 * NVEC; i++) if (Lo[i] != L2[i]) bad++;
+        free(L2);
+        run_apply(K_MAT_D); memcpy(ref, Do, 3 * NVEC * sizeof *ref);
+        run_apply(K_FX); for (i = 0; i < 3 * NVEC; i++) { double d = fabs((double)Io[i] - ref[i]); if (d > maxfx) maxfx = d; }
+        if (maxfx > 2.0) bad++;
+        fprintf(stderr, "sanity: Q1.30 apply max abs deviation from double rotation %.3f (|v| <= 1e6)\n", maxfx);
     }
     free(ref);
     fprintf(stderr, "sanity: double methods agree to %.2e abs (|v|<=1e6); int-quat K=1000 vs exact max rel err %.2e; mismatches %d\n",
@@ -440,6 +543,8 @@ int main(int argc, char **argv) {
         for (i = 0; i < 9; i++) { vM_d[i] = M[i]; vM_f[i] = (float)M[i]; }
         for (i = 0; i < 4; i++) vQ_d[i] = q[i];
         if (!pr_quat_from_axis_angle(ax, ay, az, th, 1000.0, &iq) || !pr_quat_matrix_checked(iq, &gR)) return 1;
+        gA = ar_ratmat_from_quat(iq);
+        { ar_fxq F = ar_fxq_from_double(q); ar_fxq_to_mat(F, gFM); }
     }
     vCubeIdx = 13;
     if (!sanity()) { fprintf(stderr, "SANITY FAILED\n"); return 1; }
@@ -466,11 +571,16 @@ int main(int argc, char **argv) {
 
     lM = xmalloc(9 * NCHAIN * sizeof *lM); lQ = xmalloc(4 * NCHAIN * sizeof *lQ);
     lC = xmalloc(NCHAIN * sizeof *lC); lX = xmalloc(NCHAIN); lI = xmalloc(NCHAIN * sizeof *lI);
+    lR = xmalloc(NCHAIN * sizeof *lR); lF = xmalloc(NCHAIN * sizeof *lF);
     for (i = 0; i < NCHAIN; i++) {
         double q[4]; rand_unit_quat(q); memcpy(lQ + 4*i, q, sizeof q); quat_to_mat(q, lM + 9*i);
         lX[i] = (uint8_t)(rnd() % 24); lC[i] = pr_cube_from_index(lX[i]);
         lI[i] = rand_small_iquat(2, 5);
+        lR[i] = ar_ratmat_from_quat(lI[i]);
+        lF[i] = ar_fxq_from_double(q);
     }
+    report("latency", "calib_int64_mul_chain", "chain_4080", (double)(NCHAIN * CHAINREP), run_calib, 0);
     for (kk = 0; kk < NC; kk++) { k = (kk + off) % NC; report("latency", cnames[k], "chain_4080", (double)(NCHAIN * CHAINREP), run_lat, k); }
+    report("latency", "calib_int64_mul_chain", "chain_4080_end", (double)(NCHAIN * CHAINREP), run_calib, 0);
     return 0;
 }

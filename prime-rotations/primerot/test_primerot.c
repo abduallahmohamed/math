@@ -218,7 +218,7 @@ static void test_quaternions(void) {
             pr_imat_apply(&Mq, v, b); pr_imat_apply(&Mp, b, c);
             CHECK(memcmp(a, c, sizeof a) == 0, "apply composition");
             CHECK(pr_imat_apply_checked(&Mpq, v, d) && memcmp(a, d, sizeof a) == 0, "apply_checked");
-#if defined(__SIZEOF_INT128__)
+#if PR_HAVE_INT128
             { pr_i128 e[3]; pr_imat_apply_i128(&Mpq, v, e);
               CHECK(e[0] == a[0] && e[1] == a[1] && e[2] == a[2], "apply_i128"); }
             { pr_quat128 r = pr_quat_mul_i128(p, q);
@@ -254,7 +254,7 @@ static void test_overflow_checks(void) {
         int64_t v1[3] = {1, 0, 0}, v2[3] = {1000, 0, 0};
         CHECK(pr_imat_apply_checked(&R, v1, out), "apply at limit ok");
         CHECK(!pr_imat_apply_checked(&R, v2, out), "apply overflow detected");
-#if defined(__SIZEOF_INT128__)
+#if PR_HAVE_INT128
         { int64_t v3[3] = {INT64_MAX, INT64_MIN + 1, INT64_MAX}; pr_i128 o[3];
           pr_imat_apply_i128(&R, v3, o); /* must not overflow: bound (c) */
           CHECK(o[0] == (pr_i128)R.m[0][0]*v3[0] + (pr_i128)R.m[0][1]*v3[1] + (pr_i128)R.m[0][2]*v3[2], "i128 apply"); }
@@ -401,12 +401,157 @@ static double approx_max_err(double K, int nsamp) {
         return worst;
 }
 
+
+/* ---- tests added for coverage of edge branches (v1.2) ---- */
+#if defined(__SIZEOF_INT128__)
+/* exact oracle for pr_quat_mul_checked: 1 iff N(p) N(q) <= INT64_MAX */
+static int exact_mul_ok(pr_quat a, pr_quat b) {
+    unsigned __int128 na = 0, nb = 0; int64_t xa[4], xb[4]; int j, fa = 1, fb = 1;
+    xa[0] = a.a; xa[1] = a.b; xa[2] = a.c; xa[3] = a.d; xb[0] = b.a; xb[1] = b.b; xb[2] = b.c; xb[3] = b.d;
+    for (j = 0; j < 4; j++) {
+        unsigned __int128 sa = (unsigned __int128)((__int128)xa[j] * xa[j]), sb = (unsigned __int128)((__int128)xb[j] * xb[j]);
+        if (na + sa < na) fa = 0;
+        na += sa;
+        if (nb + sb < nb) fb = 0;
+        nb += sb;
+    }
+    if ((fa && na == 0) || (fb && nb == 0)) return 1;
+    if (!fa || !fb) return 0;
+    return na <= (unsigned __int128)INT64_MAX / nb;
+}
+#endif
+static void test_coverage_extras(void) {
+    int i;
+    /* invalid cube structs are rejected; array apply on an invalid cube is a no-op */
+    {
+        pr_cube bad[5]; int32_t in[6] = {1, 2, 3, 4, 5, 6}, out[6] = {9, 9, 9, 9, 9, 9};
+        bad[0] = pr_cube_make(3, 1, 2, 1, 1, 1);   /* perm out of range */
+        bad[1] = pr_cube_make(0, 1, 2, 0, 1, 1);   /* sign 0 */
+        bad[2] = pr_cube_make(0, 1, 2, 1, 2, 1);   /* sign 2 */
+        bad[3] = pr_cube_make(0, 0, 2, 1, 1, 1);   /* not a permutation */
+        bad[4] = pr_cube_make(0, 1, 2, 1, 1, -1);  /* det -1 (reflection) */
+        for (i = 0; i < 5; i++) CHECK(!pr_cube_valid(bad[i]), "invalid cube %d rejected", i);
+        /* index of an out-of-range struct is >= 24 -> default branch, output untouched */
+        pr_cube_apply_array_i32(pr_cube_make(3, 0, 0, 1, 1, 1), in, out, 2);
+        CHECK(out[0] == 9 && out[5] == 9, "array apply on invalid cube is a no-op");
+    }
+    /* pr_quat_apply_checked: success and overflow; double conversions */
+    {
+        int64_t v[3] = {5, 0, 0}, o[3], N; double d[4], od[3]; pr_imat R = pr_quat_matrix(pr_quat_make(2, 0, 0, 1));
+        int64_t big[3] = {INT64_C(4000000000000000000), 0, 0};
+        CHECK(pr_quat_apply_checked(pr_quat_make(2, 0, 0, 1), v, o, &N) && N == 5 && o[0] == 15 && o[1] == 20 && o[2] == 0, "apply_checked ok");
+        CHECK(!pr_quat_apply_checked(pr_quat_make(2, 0, 0, 1), big, o, &N), "apply_checked overflow");
+        CHECK(!pr_quat_apply_checked(pr_quat_make(INT64_C(3100000000), 0, 0, 0), v, o, &N), "apply_checked norm overflow");
+        pr_quat_to_double(pr_quat_make(2, 0, 0, 1), d);
+        CHECK(fabs(d[0] - 2 / sqrt(5.0)) < 1e-15 && d[1] == 0 && fabs(d[3] - 1 / sqrt(5.0)) < 1e-15, "to_double");
+        pr_imat_apply_to_double(&R, v, od);
+        CHECK(od[0] == 3.0 && od[1] == 4.0 && od[2] == 0.0, "apply_to_double 3-4-5");
+    }
+    /* reduce: zero quaternion and negative components */
+    {
+        pr_quat z = pr_quat_reduce(pr_quat_make(0, 0, 0, 0)), n = pr_quat_reduce(pr_quat_make(-4, -6, 0, 2));
+        CHECK(z.a == 0 && z.b == 0 && z.c == 0 && z.d == 0, "reduce zero");
+        CHECK(n.a == -2 && n.b == -3 && n.c == 0 && n.d == 1, "reduce negative");
+    }
+    /* approximation argument checks */
+    {
+        pr_quat q;
+        CHECK(!pr_quat_from_axis_angle(1, 0, 0, 1, 0.5, &q), "K < 1 rejected");
+        CHECK(!pr_quat_from_axis_angle(1, 0, 0, 1, NAN, &q), "K NaN rejected");
+        CHECK(!pr_quat_from_axis_angle(NAN, 0, 0, 1, 10, &q), "axis NaN rejected");
+    }
+    /* apply_checked: overflow in each row and at each partial sum */
+    {
+        pr_imat R; int r, k; int64_t o[3];
+        for (r = 0; r < 3; r++) for (k = 0; k < 3; k++) {
+            int64_t v[3] = {0, 0, 0}; int rr, kk;
+            for (rr = 0; rr < 3; rr++) for (kk = 0; kk < 3; kk++) R.m[rr][kk] = 0;
+            R.N = 1; R.m[r][k] = INT64_C(3000000000);
+            v[k] = INT64_C(4000000000);              /* product 1.2e19 overflows */
+            CHECK(!pr_imat_apply_checked(&R, v, o), "apply_checked product overflow r=%d k=%d", r, k);
+            R.m[r][k] = INT64_C(2000000000); v[k] = INT64_C(4000000000);   /* 8e18 fits */
+            if (k < 2) { R.m[r][k + 1] = INT64_C(2000000000); v[k + 1] = INT64_C(4000000000); }
+            else       { R.m[r][0] = INT64_C(2000000000); v[0] = INT64_C(4000000000); }
+            CHECK(!pr_imat_apply_checked(&R, v, o), "apply_checked sum overflow r=%d k=%d", r, k);
+        }
+    }
+    /* exact limit: N(p) N(q) == INT64_MAX must be ACCEPTED, and one more must be rejected
+       (INT64_MAX = 7 * 1317624576693539401; the big factor is a 4-square representation) */
+    {
+        pr_quat small[4], big[4], r; int64_t n; int k;
+        small[0] = pr_quat_make(2, 1, 1, 1);  big[0] = pr_quat_make(1058390888, 133410820, 423832124, 1090259);
+        small[1] = pr_quat_make(6, 3, 2, 0);  big[1] = pr_quat_make(363180939, 18325818, 236633553, 643367);
+        small[2] = pr_quat_make(8, 3, 0, 0);  big[2] = pr_quat_make(257551622, 10127767, 244767619, 982435);
+        small[3] = pr_quat_make(11, 2, 1, 1); big[3] = pr_quat_make(190787587, 97612070, 163390564, 693326);
+        for (k = 0; k < 4; k++) {
+            pr_quat bp = big[k]; bp.d += 1;
+            CHECK(pr_quat_mul_checked(small[k], big[k], &r) && pr_quat_norm_checked(r, &n) && n == INT64_MAX, "exact limit accepted k=%d", k);
+            CHECK(pr_quat_mul_checked(big[k], small[k], &r) && pr_quat_norm_checked(r, &n) && n == INT64_MAX, "exact limit accepted (swapped) k=%d", k);
+            CHECK(pr__quat_mul_checked_portable(small[k], big[k], &r) && n == INT64_MAX, "exact limit accepted (portable) k=%d", k);
+            CHECK(!pr_quat_mul_checked(small[k], bp, &r) && !pr__quat_mul_checked_portable(small[k], bp, &r), "just above limit rejected k=%d", k);
+        }
+        CHECK(pr_quat_norm_checked(pr_quat_make(INT64_C(2737858237), 1280216078, 297573727, 990745), &n) && n == INT64_MAX, "N == INT64_MAX accepted");
+        CHECK(!pr_quat_norm_checked(pr_quat_make(INT64_C(2737858237), 1280216078, 297573727, 990746), &n), "N == INT64_MAX + something rejected");
+    }
+#if defined(__SIZEOF_INT128__)
+    /* exhaustive cancellation sweep: p in {0, 1, -1, INT64_MAX, INT64_MIN}^4, q in {0, 1, -1}^4.
+       Catches wrapped intermediate sums that cancel to a small, wrong, "valid-looking"
+       product, e.g. p = (MAX, MIN, 0, 0), q = (1, 1, 0, 0). */
+    {
+        static const int64_t PV[5] = {0, 1, -1, INT64_MAX, INT64_MIN}, QV[3] = {0, 1, -1};
+        int ip, iq, agree = 1, cnt = 0;
+        for (ip = 0; ip < 625; ip++) for (iq = 0; iq < 81; iq++) {
+            pr_quat a = pr_quat_make(PV[ip % 5], PV[ip / 5 % 5], PV[ip / 25 % 5], PV[ip / 125]);
+            pr_quat b = pr_quat_make(QV[iq % 3], QV[iq / 3 % 3], QV[iq / 9 % 3], QV[iq / 27]);
+            pr_quat r1, r2; int ok1 = pr_quat_mul_checked(a, b, &r1), ok2 = pr__quat_mul_checked_portable(a, b, &r2);
+            int want = exact_mul_ok(a, b);
+            if (ok1 != want || ok2 != want || (ok1 && memcmp(&r1, &r2, sizeof r1))) agree = 0;
+            cnt++;
+        }
+        CHECK(agree && cnt == 50625, "exhaustive cancellation sweep");
+    }
+#endif
+#if defined(__SIZEOF_INT128__)
+    /* checked multiply on combinations of extreme component values, against the
+       exact criterion; exercises every overflow exit of the fast and portable paths */
+    {
+        static const int64_t E[] = {0, 1, -1, 2, -2, 3, INT64_C(3037000499), -INT64_C(3037000499),
+            INT64_C(2147483647), -INT64_C(2147483648), INT64_C(2147483648), INT64_C(4294967296),
+            -INT64_C(4294967296), INT64_C(1) << 40, -(INT64_C(1) << 40), INT64_C(1) << 61,
+            -(INT64_C(1) << 61), (INT64_C(1) << 62) - 1, -(INT64_C(1) << 62), INT64_C(1) << 62,
+            INT64_MAX, INT64_MIN, INT64_MIN + 1};
+        const int NE = (int)(sizeof E / sizeof E[0]);
+        int t, agree = 1, nyes = 0, nno = 0;
+        for (t = 0; t < 400000; t++) {
+            pr_quat a, b, r1, r2; int ok1, ok2, want;
+            /* mostly sparse: each component is 0 with probability 1/2 */
+            a = pr_quat_make(next_u64() & 1 ? 0 : E[next_u64() % NE], next_u64() & 1 ? 0 : E[next_u64() % NE],
+                             next_u64() & 1 ? 0 : E[next_u64() % NE], next_u64() & 1 ? 0 : E[next_u64() % NE]);
+            b = pr_quat_make(next_u64() & 1 ? 0 : E[next_u64() % NE], next_u64() & 1 ? 0 : E[next_u64() % NE],
+                             next_u64() & 1 ? 0 : E[next_u64() % NE], next_u64() & 1 ? 0 : E[next_u64() % NE]);
+            ok1 = pr_quat_mul_checked(a, b, &r1); ok2 = pr__quat_mul_checked_portable(a, b, &r2);
+            want = exact_mul_ok(a, b);
+            if (ok1 != want || ok2 != want || (ok1 && memcmp(&r1, &r2, sizeof r1))) agree = 0;
+            if (want) nyes++; else nno++;
+        }
+        CHECK(agree && nyes > 1000 && nno > 1000, "extreme-value checked multiply == exact criterion (%d ok, %d rejected)", nyes, nno);
+    }
+#endif
+}
+
 int main(void) {
     test_cube_group();
     test_python_points();
     test_quaternions();
     test_overflow_checks();
     test_approximation();
+    test_coverage_extras();
+#if defined(__SIZEOF_INT128__) && !defined(PR_NO_INT128)
+    CHECK(PR_HAVE_INT128 == 1, "library int128 paths must be enabled when the compiler has __int128");
+#endif
+#if defined(PR_NO_INT128)
+    CHECK(PR_HAVE_INT128 == 0, "PR_NO_INT128 disables the library int128 paths");
+#endif
     printf("%d checks, %d failures\n", checks, fails);
     if (fails) { printf("TESTS FAILED\n"); return 1; }
     printf("ALL TESTS PASSED\n");
