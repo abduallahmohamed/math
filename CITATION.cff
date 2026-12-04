@@ -7,6 +7,13 @@ authors:
   - name: "Claude (Anthropic)"
   - name: "Gemini (Google)"
 doi: "10.5281/zenodo.24818839"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24818839"
+    description: "Zenodo archive (all versions)"
+  - type: url
+    value: "https://aixiv.science/abs/aixiv.261204.000002"
+    description: "aiXiv preprint aixiv.261204.000002"
 date-released: 2026-12-03
 repository-code: "https://github.com/abduallahmohamed/math"
 license: Apache-2.0
