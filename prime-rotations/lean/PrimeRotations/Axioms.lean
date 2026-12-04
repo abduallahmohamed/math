@@ -77,3 +77,11 @@ open PrimeRotations
 #print axioms ncard_primitive_prime_pow
 #print axioms card_primQuatsOfNorm_prime_pow
 #print axioms card_quatsOfNorm_prime
+#print axioms eq_or_eq_neg_of_rotQ_eq
+#print axioms eq_or_eq_neg_of_rotRat_eq
+#print axioms factorization_unique_of_rotRat_eq
+#print axioms rotation_factorization_unique_of_rotRat_eq
+#print axioms ncard_rotQ_image_primSet
+#print axioms ncard_rotRat_image_primSet
+#print axioms closure_RX_RY_RZ
+#print axioms card_rot_norm_two

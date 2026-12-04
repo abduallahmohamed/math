@@ -23,6 +23,7 @@ static int det3i(int M[3][3]) {
 static uint64_t rng = 0x9E3779B97F4A7C15ull;
 static uint64_t next_u64(void) { rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17; return rng; }
 static int64_t rand_range(int64_t lo, int64_t hi) { return lo + (int64_t)(next_u64() % (uint64_t)(hi - lo + 1)); }
+static int rnd_mod6(void) { return (int)(next_u64() % 6); }
 static double rand_unit(void) { return (double)(next_u64() >> 11) / 9007199254740992.0; }
 
 static void test_cube_group(void) {
@@ -259,16 +260,89 @@ static void test_overflow_checks(void) {
           CHECK(o[0] == (pr_i128)R.m[0][0]*v3[0] + (pr_i128)R.m[0][1]*v3[1] + (pr_i128)R.m[0][2]*v3[2], "i128 apply"); }
 #endif
     }
-    {   /* composing two K = 2^16 quaternions overflows the norm; checked mul detects the component overflow */
+    {   /* components overflow: checked mul must reject */
         pr_quat p = pr_quat_make(INT64_C(4000000000), 0, 0, 0);  /* 1.6e19 > max */
         CHECK(!pr_quat_mul_checked(p, p, &r), "mul overflow detected");
         CHECK(pr_quat_mul_checked(pr_quat_make(2,0,0,1), pr_quat_make(2,0,0,1), &r) && r.a == 3 && r.d == 4, "mul ok");
     }
-    {   /* 27 compositions of 2+k fit (5^27 = 7.45e18), 28 do not */
+    {   /* components of the product FIT in int64 but its norm does not:
+           (2e9,2e9,0,0)^2 = (0, 8e18, 0, 0), norm 6.4e37.  Checked mul must reject,
+           so that a successful result is always safe for pr_quat_matrix. */
+        pr_quat p = pr_quat_make(INT64_C(2000000000), INT64_C(2000000000), 0, 0), u = pr_quat_mul(p, p);
+        CHECK(u.a == 0 && u.b == INT64_C(8000000000000000000), "unchecked components fit");
+        CHECK(!pr_quat_norm_checked(u, &N), "product norm overflows");
+        CHECK(!pr_quat_mul_checked(p, p, &r), "mul_checked rejects product-norm overflow");
+        /* and every successful checked product gives a matrix that checks out */
+        {
+            int t, ok = 1, nsucc = 0;
+            for (t = 0; t < 20000; t++) {
+                int64_t lim = INT64_C(1) << (1 + t % 31);
+                pr_quat a = pr_quat_make(rand_range(-lim, lim), rand_range(-lim, lim), rand_range(-lim, lim), rand_range(-lim, lim));
+                pr_quat b = pr_quat_make(rand_range(-lim, lim), rand_range(-lim, lim), rand_range(-lim, lim), rand_range(-lim, lim));
+                if (pr_quat_mul_checked(a, b, &r)) { pr_imat Mr; nsucc++; ok &= pr_quat_matrix_checked(r, &Mr); }
+            }
+            CHECK(ok && nsucc > 1000 && nsucc < 20000, "mul_checked success => matrix_checked success (%d successes)", nsucc);
+        }
+        /* pr_quat_mul_checked (int128 fast path where available) == portable path
+           == the exact criterion N(p) N(q) <= INT64_MAX, on random, near-boundary,
+           and extreme inputs */
+        {
+            int t, agree = 1, nyes = 0, nno = 0, n31 = 0;
+            for (t = 0; t < 200000; t++) {
+                pr_quat a, b, r1, r2; int ok1, ok2, want;
+                int mode = t % 5;
+                if (mode == 0) {            /* random scale 2^1..2^31 */
+                    int64_t lim = INT64_C(1) << (1 + t % 31);
+                    a = pr_quat_make(rand_range(-lim, lim), rand_range(-lim, lim), rand_range(-lim, lim), rand_range(-lim, lim));
+                    b = pr_quat_make(rand_range(-lim, lim), rand_range(-lim, lim), rand_range(-lim, lim), rand_range(-lim, lim));
+                } else if (mode == 1) {     /* product norm near 2^63 */
+                    int64_t la = INT64_C(1) << (8 + t % 20), lb = (INT64_C(1) << 31) / la * 2;
+                    a = pr_quat_make(rand_range(-la, la), rand_range(-la, la), rand_range(-la, la), rand_range(-la, la));
+                    b = pr_quat_make(rand_range(-lb, lb), rand_range(-lb, lb), rand_range(-lb, lb), rand_range(-lb, lb));
+                } else if (mode == 2) {     /* one factor zero / unit, other huge (fallback path) */
+                    int64_t big[4] = {INT64_MIN, INT64_MAX, INT64_C(1) << 62, -(INT64_C(1) << 62)};
+                    a = pr_quat_make(big[t % 4], big[(t / 4) % 4], rand_range(-5, 5), 0);
+                    b = (t / 16) % 2 ? pr_quat_make(0, 0, 0, 0) : pr_quat_make(rand_range(-1, 1), 0, 0, 0);
+                    if ((t / 32) % 2) { pr_quat tmp = a; a = b; b = tmp; }
+                } else if (mode == 4) {     /* components at the 2^31 boundary */
+                    int64_t v[6] = {-(INT64_C(1) << 31), (INT64_C(1) << 31) - 1, INT64_C(1) << 31, -(INT64_C(1) << 31) - 1, 0, 1};
+                    a = pr_quat_make(v[rnd_mod6()], v[rnd_mod6()], v[rnd_mod6()], v[rnd_mod6()]);
+                    b = pr_quat_make(v[rnd_mod6()], v[rnd_mod6()] * (t % 3 == 0), 0, v[rnd_mod6()] * (t % 7 == 0));
+                    if (t % 11 == 0) b = pr_quat_make(rand_range(-1, 1), 0, 0, 0);
+                } else {                    /* components around 2^62 boundary */
+                    int64_t c = (INT64_C(1) << 62) + rand_range(-2, 2);
+                    a = pr_quat_make(rand_range(-1, 1) * c, 0, 0, 0);
+                    b = pr_quat_make(rand_range(-1, 1), 0, 0, 0);
+                }
+                ok1 = pr_quat_mul_checked(a, b, &r1);
+                ok2 = pr__quat_mul_checked_portable(a, b, &r2);
+#if defined(__SIZEOF_INT128__)
+                {   /* exact criterion in 128-bit unsigned arithmetic */
+                    unsigned __int128 na = 0, nb = 0; int64_t xa[4] = {a.a, a.b, a.c, a.d}, xb[4] = {b.a, b.b, b.c, b.d}; int j;
+                    int fa = 1, fb = 1;
+                    for (j = 0; j < 4; j++) {
+                        unsigned __int128 sa = (unsigned __int128)((__int128)xa[j] * xa[j]), sb = (unsigned __int128)((__int128)xb[j] * xb[j]);
+                        if (na + sa < na) fa = 0; na += sa; if (nb + sb < nb) fb = 0; nb += sb;
+                    }
+                    if (na == 0 || nb == 0) want = 1;
+                    else if (!fa || !fb) want = 0;
+                    else want = na <= (unsigned __int128)INT64_MAX / nb;
+                }
+#else
+                want = ok2;
+#endif
+                if (ok1 != ok2 || ok1 != want || (ok1 && memcmp(&r1, &r2, sizeof r1) != 0)) agree = 0;
+                if (ok1) nyes++; else nno++;
+                if (mode == 4 && ok1) n31++;
+            }
+            CHECK(agree && nyes > 10000 && nno > 10000 && n31 > 1000, "mul_checked fast == portable == exact criterion (%d ok, %d rejected)", nyes, nno);
+        }
+    }
+    {   /* product of 27 factors 2+k fits (5^27 = 7.45e18); a product of 28 does not */
         pr_quat q = pr_quat_make(1, 0, 0, 0), g = pr_quat_make(2, 0, 0, 1); int n, ok = 1;
         for (n = 1; n <= 27; n++) { ok &= pr_quat_mul_checked(q, g, &q); ok &= pr_quat_norm_checked(q, &N); }
-        CHECK(ok && N == INT64_C(7450580596923828125), "5^27 composes");
-        CHECK(!(pr_quat_mul_checked(q, g, &r) && pr_quat_norm_checked(r, &N)), "5^28 detected");
+        CHECK(ok && N == INT64_C(7450580596923828125), "product of 27 factors fits");
+        CHECK(!pr_quat_mul_checked(q, g, &r), "product of 28 factors rejected by mul_checked alone");
     }
 }
 

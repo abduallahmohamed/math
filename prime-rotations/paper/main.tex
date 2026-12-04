@@ -27,13 +27,10 @@
 \newcommand{\N}{\mathrm{N}}
 \newcommand{\SO}{\mathrm{SO}}
 \newcommand{\lean}[1]{\texttt{#1}}
-% Counting status: updated once the general count is (or is not) formalized.
-\newcommand{\COUNTSTATUS}{}
-\newcommand{\COUNTLIMIT}{The counting theorem is proved for odd primes only; the prime $2$ is not treated.}
 
-\title{Rotations Have Prime Factors:\\
-A Machine-Checked Exact Arithmetic for 3D Rotations}
-\author{Abduallah Mohamed \and Claude (Anthropic)\thanks{AI system: Claude Opus 5.5 and Claude Fable 5.2.} \and Gemini (Google)\thanks{AI system.}}
+\title{Rational Rotations Have Prime Factors:\\
+A Machine-Checked Proof and an Exact Rotation Library}
+\author{Abduallah Mohamed\\\small\url{https://abduallahmohamed.com} \and Claude (Anthropic)\thanks{AI system: Claude Opus 5.5 and Claude Fable 5.2.} \and Gemini (Google)\thanks{AI system.}}
 \date{December 2026}
 
 \begin{document}
@@ -41,19 +38,22 @@ A Machine-Checked Exact Arithmetic for 3D Rotations}
 \maketitle
 
 \begin{abstract}
-Every rotation of $\mathbb{R}^3$ whose matrix has rational entries is a product of
-\emph{prime rotations}: rotations induced by integer quaternions of prime norm. The factorization
-is unique, up to a finite ambiguity, once the order of the primes is fixed. The underlying arithmetic of integer quaternions goes back to
-Lipschitz, Hurwitz and Pall. We give the first machine-checked proof of these statements, phrased
-directly for rotations, in Lean~4 with Mathlib. The development has no \texttt{sorry} and depends only on Lean's three
-standard axioms. It covers the octahedral group of the cube, the integer-quaternion
-parametrization of $\SO(3,\mathbb{Q})$, existence and uniqueness of prime factorizations, the exact count of rotations of each
-prime-word length, and an explicit error bound for approximating an arbitrary real rotation by an exact rational one. We
-accompany the proofs with a header-only C99 library and benchmarks. Composition in the octahedral
-group runs in $0.54$\,ns, $4.4\times$ faster than a double-precision quaternion product.
-The exact integer layer is about $3\times$ slower than a double-precision matrix, but it gives
-bit-reproducible, drift-free results on every platform. All methods are $O(1)$ per vector, so the gains are constant factors, not
-asymptotic improvements.
+Every rotation of $\mathbb{R}^3$ with rational matrix entries is a product of \emph{prime
+rotations}, which are the rotations induced by integer quaternions of prime norm, and at most one half-turn.
+For primitive products of odd primes taken in a fixed order, the factorization is unique up to unit
+migration, and a rotation determines its primitive quaternion up to sign. The underlying arithmetic
+of integer quaternions is classical, due to Lipschitz, Hurwitz and Pall. We machine-check these
+statements, phrased for rotations, in Lean~4 with Mathlib. The development has no \texttt{sorry} and uses only the three standard
+axioms. It also proves that, for an odd prime $p$, exactly $4(p+1)p^{k-1}$ distinct rotations come
+from primitive quaternions of norm $p^k$, and it gives an explicit error bound for approximating real
+rotations by exact rational ones. Separately, we provide a header-only C99 library and benchmark it.
+The library is tested, not verified. Composing rotations of the cube through a $24\times24$ table
+takes $0.52$\,ns, which is $4.7\times$ faster than a double-precision quaternion product and $7.5\times$
+faster than a double-precision matrix product. Applying an exact integer rotation to a vector costs
+about $3\times$ as much as a double-precision matrix. In return it gives exact, bit-reproducible integer
+results within documented overflow bounds. For general rotations the integer encoding is
+\emph{less} compact than standard ``smallest-three'' quantization. All methods are $O(1)$ per
+vector, so every gain is a constant factor.
 \end{abstract}
 
 \section{Introduction}
@@ -70,25 +70,27 @@ organizing fact is classical. Under the Euler--Rodrigues map, an integer quatern
 $q=a+bi+cj+dk$ induces the rational rotation $M(q)/\N(q)$, where $\N(q)=a^2+b^2+c^2+d^2$. The
 arithmetic of integer quaternions then becomes an arithmetic of rotations.
 \begin{itemize}
-  \item The quarter turns of the cube come from the norm-$2$ quaternions $1+i$, $1+j$ and $1+k$.
+  \item The quarter turns of the cube come from the norm-$2$ quaternions $1+i$, $1+j$ and $1+k$, and they generate its rotation group.
   \item The ``3-4-5'' rotation comes from $2+k$, of norm $5$.
-  \item Every rational rotation is a product of rotations of prime norm (Theorem~\ref{thm:main}).
+  \item Every rational rotation is a product of rotations of prime norm and at most one half-turn (Theorem~\ref{thm:main}).
 \end{itemize}
 
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item A Lean~4/Mathlib formalization (about 2,800 lines) of:
+  \item A Lean~4/Mathlib formalization (about 3,200 lines) of:
   \begin{itemize}
     \item the octahedral group;
     \item the integer-quaternion parametrization of $\SO(3,\mathbb{Q})$;
-    \item existence (Theorem~\ref{thm:main}) and uniqueness (Theorem~\ref{thm:unique}) of prime factorizations of rotations;
+    \item existence (Theorem~\ref{thm:main}) of prime factorizations of rotations, and their uniqueness for primitive products of odd primes (Theorems~\ref{thm:unique} and~\ref{thm:uniquerot});
     \item an explicit approximation bound (Theorem~\ref{thm:approx});
-    \item the exact count of prime rotations of each word length (Theorem~\ref{thm:count}).
+    \item the exact number of primitive quaternions, and of distinct rotations, of norm $p^k$ for odd $p$ (Theorem~\ref{thm:count}, Corollary~\ref{cor:rotcount}).
   \end{itemize}
   All results are checked without \texttt{sorry} or \texttt{native\_decide}.
   \item A header-only C99 library implementing the same layers, with overflow-checked integer
-        arithmetic, 624{,}021 passing tests, and microbenchmarks against standard float methods.
-  \item An honest engineering assessment of where exact rotations help and where they do not.
+        arithmetic, 624{,}026 passing test checks, and microbenchmarks against standard float methods.
+        The library is \emph{tested}, not verified: the machine-checked statements are about the
+        mathematics, not the C code.
+  \item An engineering assessment of where exact rotations help and where they do not, including a guide for engineers (Section~\ref{sec:guide}).
 \end{enumerate}
 
 \paragraph{What is not new.}
@@ -97,7 +99,7 @@ The mathematics of integer quaternions is classical:
   \item Lipschitz~\cite{lipschitz}, Hurwitz~\cite{hurwitz} and Pall~\cite{pall}, with a modern treatment in Conway and Smith~\cite{conwaysmith};
   \item the use of prime-norm rotations as generators, which underlies the work of Lubotzky, Phillips and Sarnak~\cite{lps} and the ``golden gates'' of Parzanchevski and Sarnak~\cite{psgg}.
 \end{itemize}
-Our contribution is the mechanization, its phrasing for rotations, and the engineering artifact.
+Our contribution is the mechanization, its phrasing for rotations, and the engineering artifact. To our knowledge, no earlier mechanized proof states these results for rotations.
 
 \section{The two layers}
 
@@ -110,7 +112,7 @@ $s\in\{\pm1\}^3$. It acts by the matrix with entries $M_{\sigma(c),c}=s_c$.
 
 \begin{proposition}[\lean{card\_cubeGroup}, \lean{toMatrix\_orthogonal}, \lean{RX\_mul\_RY\_ne}]
 There are exactly $48$ signed permutations, and all of them are orthogonal. Exactly $24$ have
-determinant $1$, and these form a subgroup isomorphic to the rotation group of the cube. The
+determinant $1$, and these form a subgroup of order $24$, generated by $R_X,R_Y,R_Z$ (\lean{closure\_RX\_RY\_RZ}). Classically this is the rotation group of the cube, the octahedral group $O$; the isomorphism itself is not formalized. The
 quarter turns $R_X,R_Y,R_Z$ equal the standard $90^\circ$ rotation matrices, satisfy
 $R^4=1$, and do not commute.
 \end{proposition}
@@ -142,8 +144,7 @@ Let $q, q'$ be integer quaternions. Then:
 Moreover, the quarter turns of the octahedral layer are exactly $M(1+i)/2$, $M(1+j)/2$ and $M(1+k)/2$.
 \end{proposition}
 
-The two layers therefore fit together. The octahedral layer is the image of the norm-$2$ quaternions, and it can be executed without
-arithmetic.
+The two layers therefore fit together: the octahedral group is \emph{generated} by the norm-$2$ rotations $M(1+i)/2$, $M(1+j)/2$ and $M(1+k)/2$, and it can be executed without arithmetic. It is not their image. The $24$ quaternions of norm~$2$ give only $12$ distinct rotations (\lean{card\_rot\_norm\_two}), namely the $6$ quarter turns and the $6$ edge half-turns. The three-fold rotations come from $1\pm i\pm j\pm k$, of norm $4$.
 
 \section{Prime factorization of rotations}
 
@@ -193,7 +194,7 @@ R=\Big(\prod_{i=1}^k p_i\Big)^{-1} M(\pi_1)\cdots M(\pi_k)\,M(u),
 \end{theorem}
 
 \begin{theorem}[Uniqueness; \lean{factorization\_unique}, \lean{rotation\_factorization\_unique}]\label{thm:unique}
-Let $q$ be primitive, with $q=\pi_1\cdots\pi_k\,u=\pi'_1\cdots\pi'_k\,u'$, where
+Let $q$ be \emph{primitive}, with $q=\pi_1\cdots\pi_k\,u=\pi'_1\cdots\pi'_k\,u'$, where
 $\N(\pi_i)=\N(\pi'_i)=p_i$ is an odd prime for each $i$. Then there are units
 $\varepsilon_0=1,\varepsilon_1,\dots,\varepsilon_k$ with
 $\pi'_i=\bar\varepsilon_{i-1}\,\pi_i\,\varepsilon_i$ and $u=\varepsilon_k u'$. In terms of
@@ -201,13 +202,37 @@ rotations, the sequence of prime rotations is determined by $q$ up to the identi
 half-turns.
 \end{theorem}
 
+Uniqueness also holds directly at the level of rotations. First, a rotation determines its
+primitive quaternion up to sign.
+
+\begin{lemma}[\lean{eq\_or\_eq\_neg\_of\_rotRat\_eq}]\label{lem:sign}
+If $x,y\in\HZ$ are primitive and $M(x)/\N(x)=M(y)/\N(y)$, then $y=\pm x$.
+\end{lemma}
+
+\begin{theorem}[Uniqueness for rotations; \lean{rotation\_factorization\_unique\_of\_rotRat\_eq}]\label{thm:uniquerot}
+Let $q=\pi_1\cdots\pi_k\,u$ and $q'=\pi'_1\cdots\pi'_k\,u'$ be primitive, with
+$\N(\pi_i)=\N(\pi'_i)=p_i$ an odd prime for each $i$. Suppose they induce the same rotation,
+$M(q)/\N(q)=M(q')/\N(q')$. Then there are matrices $E_0=I,E_1,\dots,E_k$, each the identity or a
+half-turn, with $M(\pi'_i)=E_{i-1}^{\mathsf T}M(\pi_i)E_i$ and $M(u)=E_kM(u')$.
+\end{theorem}
+
 The key step (\lean{left\_prime\_factor\_unique}) shows that two left divisors of norm $p$ differ
 by a right unit. It uses the congruence $\bar\pi\pi'\equiv0\pmod p$, which is derived from a trace
 identity, not from a dimension count over $\mathbb{F}_p$.
 
 \begin{remark}[Uniqueness assumptions]
-Uniqueness is stated for a \emph{fixed order} of the primes; listing the same primes in a different order genuinely gives different factors. Uniqueness is also restricted to odd primes. Both are
-standard features of quaternion factorization, not gaps in the proof.
+All three hypotheses are necessary.
+\begin{itemize}
+  \item \emph{Primitivity.} It rules out backtracking words. For example,
+        $I = M(2+k)M(2-k)/25 = M(1+2i)M(1-2i)/25$ gives two factorizations of the identity with the
+        same primes $(5,5)$ that are not related by units. The product $(2+k)(2-k)=5$ is not primitive.
+  \item \emph{Fixed order of primes.} Listing the same primes in a different order genuinely gives
+        different factors.
+  \item \emph{Odd primes.} Uniqueness fails at $2$ in the Lipschitz order $\HZ$ used here:
+        $(1+i)(1+j)=1+i+j+k=(1+j)(1+k)$. In the Hurwitz order, factorization is unique up to unit
+        migration for every prime~\cite{conwaysmith}. The restriction is therefore an artifact of
+        working in the Lipschitz order, not of quaternion arithmetic in general.
+\end{itemize}
 \end{remark}
 
 \section{Approximating arbitrary rotations}
@@ -221,20 +246,34 @@ Then $q\neq0$, and every entry of $M(q)/\N(q)$ is within $36/K$ of the correspon
 rotation of $u$.
 \end{theorem}
 
-The proved constant is not tight. Over 2,000 random axis-angle samples, the measured Frobenius error is $(2.40\text{--}2.69)/K$, for
-$K$ from $10$ to $10^8$. After this single rounding step, all further arithmetic (composition,
-inversion, application) is exact.
+The proved constant is loose. Since rotation-matrix entries lie in $[-1,1]$, the bound says nothing for
+$K\le18$. We measured the \emph{maximum} Frobenius-norm error over 2,000 random axis-angle samples
+and found it between $2.40/K$ and $2.69/K$, for $K$ from $10$ to $10^8$. These are maxima in a different norm, so they are not directly
+comparable with the entrywise $36/K$. A paper derivation gives the Frobenius bound
+$2\sqrt2\,\arcsin(1/K)\approx2.83/K$, consistent with these measurements, but this bound is not machine-checked.
+After this single rounding step, all further integer arithmetic (composition, inversion,
+application) is exact, within the overflow bounds of Section~\ref{sec:eng}.
 
 \section{Counting}
 
-For an odd prime $p$, the primitive integer quaternions of norm $p^k$ correspond, up to the eight
-units, to the vertices at distance $k$ from the root of the $(p+1)$-regular tree. These are the
-prime rotations of word length $k$. We prove the classical count.
+For an odd prime $p$, we count the primitive integer quaternions of norm $p^k$, and the distinct
+rotations they induce. By Theorem~\ref{thm:uniquerot}, these rotations are exactly those whose
+reduced prime word has length $k$ in the single prime $p$. Classically, up to the eight units they
+correspond to the vertices at distance $k$ from the root of the $(p+1)$-regular tree; this tree
+picture is not formalized.
 
 \begin{theorem}[\lean{ncard\_primitive\_prime\_pow}, \lean{card\_primQuatsOfNorm\_prime\_pow}]\label{thm:count}
 Let $p$ be an odd prime and $k\ge1$. The number of primitive $q\in\HZ$ with $\N(q)=p^k$ is
-$8(p+1)p^{k-1}$. Equivalently, there are $(p+1)p^{k-1}$ of them up to units.
+$8(p+1)p^{k-1}$.
 \end{theorem}
+
+\begin{corollary}[\lean{ncard\_rotRat\_image\_primSet}]\label{cor:rotcount}
+For an odd prime $p$ and $k\ge1$, the number of distinct rotations $M(q)/\N(q)\in\SO(3,\mathbb{Q})$
+with $q$ primitive and $\N(q)=p^k$ is $4(p+1)p^{k-1}$.
+\end{corollary}
+
+The corollary follows from Theorem~\ref{thm:count} and Lemma~\ref{lem:sign}: each rotation comes from exactly two
+quaternions, $q$ and $-q$. For example, there are $4(p+1)=16$ prime rotations of norm $3$.
 
 The proof is by induction and double counting.
 \begin{itemize}
@@ -248,67 +287,151 @@ The proof is by induction and double counting.
         uniqueness of left factors (\lean{left\_prime\_factor\_unique}). By the no-backtracking lemma
         (\lean{backtrack\_orbit}), exactly one unit orbit of $\pi$ fails for each $r$.
 \end{itemize}
-\COUNTSTATUS
 
-\section{Engineering evaluation}
+\section{Engineering evaluation}\label{sec:eng}
 
-The library \texttt{primerot.h} implements both layers in C99. It provides checked
-\texttt{int64} and \texttt{\_\_int128} variants and documents its overflow limits. For example, $\N\le 9.2\times10^{18}$
-for the matrix, and at most three successive compositions at $K=1000$ fit in \texttt{int64}. It passes
-624{,}021 checks under the undefined-behaviour sanitizer. The cases tested are:
+The library \texttt{primerot.h} implements both layers in C99. It is \emph{tested, not verified}.
+It passes 624{,}026 checks under the undefined-behaviour sanitizer, with clang~19 and Apple
+clang~15 at \texttt{-O0}, \texttt{-O2} and \texttt{-O3}. The checks cover:
 \begin{itemize}
   \item group closure;
   \item $M(qq')=M(q)M(q')$ and $M^{\mathsf T}M=\N^2I$ on 20{,}000 random pairs;
-  \item agreement with the Python reference;
-  \item overflow detection.
+  \item hard-coded reference values taken from the Python implementation;
+  \item overflow detection on both sides of every documented limit.
 \end{itemize}
+\texttt{int64} holds the matrix of $q$ when $\N(q)\le9.2\times10^{18}$. At $K=1000$ this means a
+product of at most three factors, i.e.\ two compositions. The checked multiply succeeds exactly when
+$\N(p)\N(q)$ fits, so its result is always safe to convert to a matrix. Longer exact chains need
+\texttt{\_\_int128} or arbitrary-precision integers.
 
-Table~\ref{tab:bench} reports the median time per operation on an Apple M3 (clang 19, \texttt{-O2}).
-The data is L1-resident, so the figures measure compute cost rather than memory traffic.
+\paragraph{Method.}
+All benchmarks ran on an Apple M3 with clang~19 at \texttt{-O2}; \texttt{-O3 -mcpu=native} was practically identical.
+\begin{itemize}
+  \item \emph{Baselines.} All baseline kernels use \texttt{restrict}, so the compiler can vectorize them.
+  \item \emph{Repetitions.} Each benchmark ran as five separate processes. Each process timed every kernel 15 times
+        after warm-up. We report the median of the five per-process medians, $\pm$ the standard
+        deviation across processes.
+  \item \emph{Settings.} Throughput is measured both in L1 cache (working set $\le54$\,KB) and in a
+        large setting (3--216\,MB). Latency is measured with dependent chains $x\leftarrow x\circ R_i$.
+\end{itemize}
+Another process was competing for one core during these runs. This inflates some across-process deviations; the
+within-process deviations are $0.003$--$0.09$\,ns. Raw data is in \texttt{primerot/bench\_results.csv}.
 
 \begin{table}[h]
 \centering
-\begin{tabular}{lr}
+\begin{tabular}{lccc}
 \toprule
-Operation & ns/op\\
+Composition (ns) & Throughput, L1 & Throughput, large & Latency (chain)\\
 \midrule
-\multicolumn{2}{l}{\emph{Composition}}\\
-\quad double $3\times3$ matrix product & 5.34\\
-\quad double quaternion product & 2.39\\
-\quad octahedral, packed index ($24\times24$ table) & \textbf{0.54}\\
-\quad exact integer quaternion product (\texttt{int64}) & 5.09\\
-\midrule
-\multicolumn{2}{l}{\emph{Apply to a vector}}\\
-\quad float $3\times3$ matrix & 0.55\\
-\quad double $3\times3$ matrix & 0.93\\
-\quad double quaternion (optimized) & 1.61\\
-\quad octahedral, array apply, \texttt{int32} & \textbf{0.44}\\
-\quad exact integer quaternion (\texttt{int64}) & 2.81\\
+double $3\times3$ matrix & $3.86\pm0.78$ & $4.02\pm0.31$ & $5.73\pm0.15$\\
+double quaternion & $2.41\pm0.65$ & $2.45\pm0.40$ & $7.46\pm0.19$\\
+octahedral, perm/sign struct & $2.12\pm0.58$ & $2.26\pm0.95$ & $9.53\pm0.23$\\
+octahedral, index ($24\times24$ table) & $\mathbf{0.52\pm0.08}$ & $\mathbf{0.51\pm0.26}$ & $\mathbf{3.71\pm0.15}$\\
+exact integer quaternion (\texttt{int64}) & $5.14\pm0.12$ & $5.20\pm1.06$ & $6.09\pm0.20$\\
+\quad overflow-checked & $9.14\pm0.02$ & $9.44\pm1.49$ & $15.33\pm0.51$\\
 \bottomrule
 \end{tabular}
-\caption{Microbenchmarks (median ns/op, Apple M3, clang 19 \texttt{-O2}, L1-resident data).}
-\label{tab:bench}
+\caption{Composing two rotations (median ns $\pm$ std across five processes).}
+\label{tab:comp}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Apply to a vector (ns/vector) & $2^{20}$ vectors & $2048$ vectors (L1)\\
+\midrule
+float $3\times3$ matrix & $0.50\pm0.01$ & $0.48\pm0.17$\\
+double $3\times3$ matrix & $0.96\pm0.03$ & $0.92\pm0.51$\\
+double quaternion (optimized) & $1.66\pm0.01$ & $1.61\pm0.53$\\
+octahedral, generic per-vector, float & $0.91\pm0.07$ & $0.71\pm0.12$\\
+octahedral, array apply, float & $0.51\pm0.08$ & $0.50\pm0.03$\\
+octahedral, array apply, \texttt{int32} & $\mathbf{0.43\pm0.10}$ & $\mathbf{0.39\pm0.08}$\\
+exact integer quaternion (\texttt{int64}) & $3.14\pm0.93$ & $2.80\pm0.04$\\
+\quad overflow-checked & $4.74\pm1.34$ & $4.80\pm0.05$\\
+\bottomrule
+\end{tabular}
+\caption{Applying a rotation to a vector (median ns $\pm$ std across five processes).}
+\label{tab:apply}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Max.\ error $\varepsilon$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-5}$ & $10^{-6}$\\
+\midrule
+integer quaternion (canonical sign), bits & 39 & 51 & 63 & 75 & 91\\
+\quad scale $K$ needed & 256 & 2550 & 25214 & 257601 & 2643022\\
+smallest-three quantization, bits & \textbf{29} & \textbf{41} & \textbf{50} & \textbf{59} & \textbf{71}\\
+float32 quaternion, bits & 128 & 128 & 128 & 128 & 128\\
+\bottomrule
+\end{tabular}
+\caption{Storage per rotation against the maximum Frobenius error over 10{,}000 random rotations. The octahedral index needs 5 bits but represents only the 24 cube rotations, exactly.}
+\label{tab:storage}
 \end{table}
 
 \paragraph{Interpretation.}
 \begin{itemize}
-  \item \emph{Octahedral composition.} At $0.54$\,ns, this is $4.4\times$ faster than a double
-        quaternion product and about $10\times$ faster than a double matrix product, and it is exact.
-  \item \emph{Octahedral application.} With a specialized array loop, it only ties a float matrix:
-        both are limited by memory traffic.
-  \item \emph{Exact integer layer.} It costs about $3\times$ a double matrix. A likely reason is that the
-        NEON vector unit lacks a 64-bit integer multiply. What this layer buys is exactness, not speed.
-  \item \emph{No asymptotic change.} Every method is $O(1)$ per vector in dimension~3, so all
-        differences are constant factors.
-  \item \emph{Cost of exactness.} Encoding a rotation to accuracy $\varepsilon$ needs
-        $\Omega(\log(1/\varepsilon))$ bits, and exact composition grows the integers linearly in the
-        number of factors.
+  \item \emph{Octahedral composition.} The index table is $4.7\times$ faster than a double quaternion product and $7.5\times$
+        faster than a double matrix product in throughput, and $1.5$--$2\times$ faster in latency. It is exact. It
+        is, however, a lookup in a finite group of 24 elements, not a general rotation product. The
+        perm/sign struct form gives no throughput gain and is the slowest chain measured.
+  \item \emph{Octahedral application.} Only the specialized array loop competes: it is $1.1$--$1.2\times$ faster than a
+        float matrix for \texttt{int32} and ties it for float. The generic per-vector function is slower.
+  \item \emph{Exact integer layer.} Applying a rotation costs about $3\times$ a double matrix, and the checked version about
+        $5\times$. Composition costs about $1.3\times$ a double matrix product and $2.1\times$ a double
+        quaternion product. A chain step of the exact integer layer (6.1\,ns) has lower latency than a double-quaternion chain step (7.5\,ns).
+  \item \emph{Storage.} For general rotations, the integer quaternion needs 10--20 more bits than
+        smallest-three quantization at every accuracy, because it stores a fourth coordinate. Its
+        value is exactness, not compactness.
+  \item \emph{No asymptotic change.} Every method is $O(1)$ per vector in dimension~3.
 \end{itemize}
 
-\paragraph{When to use it.}
-Use exact rotations when two machines must agree bit-for-bit, when results must be certified, or
-when the rotation set is the octahedral group, as in voxel and grid worlds. Use floating-point
-quaternions for smooth interpolation, differentiation and GPU throughput.
+\section{A guide for engineers}\label{sec:guide}
+
+\paragraph{Use exact rotations for:}
+\begin{itemize}
+  \item voxel, tile and grid worlds with 24 orientations: 5-bit codes and the fastest composition;
+  \item lockstep simulation and replays: bit-identical integer results on every machine;
+  \item exact geometry and CAD predicates: no epsilons;
+  \item crystallographic symmetry;
+  \item certified or consensus systems that require integer arithmetic.
+\end{itemize}
+
+\paragraph{Keep floating-point quaternions for:}
+\begin{itemize}
+  \item smooth interpolation (SLERP);
+  \item control, optimization and filtering, which need derivatives and the exponential map;
+  \item GPU and SIMD throughput on arbitrary angles;
+  \item compact storage of arbitrary rotations: use smallest-three.
+\end{itemize}
+
+\paragraph{Precision.}
+\begin{itemize}
+  \item \emph{The rounding step.} Approximating an arbitrary rotation costs one rounding, with error at most about $2.7/K$ (Frobenius
+        norm, measured; $36/K$ entrywise, proved). For a \emph{single} rotation, double precision ($\approx10^{-16}$) is more
+        accurate unless $K$ is very large.
+  \item \emph{After rounding.} Composition, inversion and application are exact.
+  \item \emph{Where exactness pays off.} The advantage lies in long chains and in
+        reproducibility, not in single operations.
+  \item \emph{Platform dependence.} The axis--angle to quaternion step uses the platform's
+        \texttt{sin}/\texttt{cos}, which are not correctly rounded, so the rounded $q$ can differ across platforms. The integer operations on a
+        given $q$ are bit-reproducible within the documented bounds.
+\end{itemize}
+
+\paragraph{Recipes.}
+\begin{itemize}
+  \item \emph{Integer vector $v$:} $M(q)v$ is exactly $\N(q)\cdot Rv$. Keep $\N(q)$ as a shared denominator.
+  \item \emph{Rational vectors:} multiply through by the common denominator, then proceed as for integer vectors.
+  \item \emph{Float vectors:} compute $M(q)v$ and divide by $\N(q)$ once. This is a single rounding, so there is no accumulation of error.
+  \item \emph{Inverse:} it is free: $M(\bar q)=M(q)^{\mathsf T}$, with the same denominator.
+  \item \emph{Rigid motions:} use the pair $(q,t)$ with $t\in\mathbb{Q}^3$. Composition is
+        $(q_1,t_1)\circ(q_2,t_2)=(q_1q_2,\;M(q_1)t_2/\N(q_1)+t_1)$, which is exact and closed. The C library does not
+        yet provide this type.
+  \item \emph{Overflow:} use the checked variants. Switch to \texttt{\_\_int128} or arbitrary
+        precision beyond about three factors at $K=1000$, or re-approximate. Re-approximation reintroduces a controlled error.
+\end{itemize}
 
 \section{Related work}
 
@@ -319,23 +442,22 @@ Hurwitz~\cite{hurwitz} and Pall~\cite{pall}; Conway and Smith~\cite{conwaysmith}
 \paragraph{Prime-norm generators.}
 Lubotzky, Phillips and Sarnak~\cite{lps} used prime-norm rotations to distribute points on the
 sphere. Parzanchevski and Sarnak~\cite{psgg} built ``golden gates'' with optimal covering and
-navigation in $\mathrm{PU}(2)\cong\SO(3)$. Ross and Selinger~\cite{rossselinger} gave optimal
-approximation algorithms for quantum circuits. These results suggest using prime-rotation words
+navigation in $\mathrm{PU}(2)\cong\SO(3)$. In the related setting of quantum circuit synthesis,
+Ross and Selinger~\cite{rossselinger} gave optimal approximations of $z$-rotations over Clifford+T. These results suggest using prime-rotation words
 as a compressed rotation encoding that can be composed without decoding. We leave this to future work.
 
 \paragraph{Rotation sampling and compression.}
-Uniform grids on $\SO(3)$, for example via the Hopf fibration~\cite{yershova}, achieve the
-information-theoretic encoding rate. Their codes are not closed under composition.
+Uniform deterministic grids on $\SO(3)$, for example via the Hopf fibration~\cite{yershova}, and quantization schemes such as ``smallest three'' encode rotations compactly. Their codes are not closed under composition.
 
 \paragraph{Formal proofs.}
-Our development builds on Lean~4~\cite{lean4} and Mathlib~\cite{mathlib}. To our knowledge, it is
-the first mechanized proof of prime factorization and uniqueness phrased for rotations.
+Our development builds on Lean~4~\cite{lean4} and Mathlib~\cite{mathlib}. We are not aware of an
+earlier mechanized proof of prime factorization and uniqueness phrased for rotations.
 
 \section{Limitations and future work}
 
 \begin{itemize}
-  \item \emph{Counting.} \COUNTLIMIT
-  \item \emph{Approximation constant.} The proved constant $36/K$ is loose; the observed constant is about $2.5/K$.
+  \item \emph{The prime 2.} Uniqueness and counting are proved for odd primes only. Uniqueness genuinely fails at $2$ in the Lipschitz order: $(1+i)(1+j)=1+i+j+k=(1+j)(1+k)$. Treating $2$ requires the Hurwitz order.
+  \item \emph{Approximation constant.} The proved constant $36/K$ is loose; the observed maximum is $2.4$--$2.7/K$ in the Frobenius norm.
   \item \emph{C library.} The C library is tested, but its link to the Lean specification is informal.
         Verifying the overflow bounds and refining the C functions to their Lean definitions would turn
         ``verified mathematics plus tested code'' into verified code.

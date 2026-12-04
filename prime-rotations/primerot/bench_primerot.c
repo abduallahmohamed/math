@@ -1,19 +1,35 @@
-/* Microbenchmarks for primerot.h vs standard float rotation methods.
+/* Microbenchmarks for primerot.h vs standard floating-point rotation methods.
  *
  *   clang -std=c99 -O2 bench_primerot.c -o bench -lm
  *   clang -std=c99 -O3 -mcpu=native bench_primerot.c -o bench -lm
  *
- * Per-vector kernels: arrays of NVEC = 1M vectors, AoS layout (x,y,z contiguous),
- * input and output in separate arrays.  Reported as ns per vector.
- * Also run on a small L1-resident array (NSMALL vectors, repeated to 1M) to
- * separate compute cost from memory bandwidth.
- * Composition kernels: out[i] = A[i] * B[i] on 4096-element arrays repeated
- * 256 times (1M compositions per run), ns per composition.
+ * Output: one CSV row per benchmark on stdout
+ *   group,method,setting,ops_per_run,ns_median,ns_mean,ns_std,ns_min
+ * (ns per op over REPS timed runs after WARM warm-up runs; std is the sample
+ * standard deviation).  run_bench.py runs this binary several times and
+ * aggregates across processes.
  *
- * Every kernel is noinline and its rotation parameter is read from a volatile,
- * so nothing is constant-folded.  Outputs are written to memory and folded into
- * a checksum stored to a volatile sink after every run.  3 warm-up runs, then the
- * median of 15 timed runs.
+ * Groups
+ *   apply    : out[i] = R v[i] over AoS arrays (x,y,z adjacent), separate in/out.
+ *              settings: "1M" (2^20 vectors) and "L1_2K" (2048 vectors x 512 calls;
+ *              <= 96 KB working set for the 8-byte types, 48 KB for 4-byte ones).
+ *   compose  : C[i] = A[i] o B[i], independent (throughput).
+ *              "L1_256": 256 elements per array for EVERY method, repeated 4096x.
+ *                        Largest working set = double 3x3: 3 * 256 * 72 B = 54 KB.
+ *              "large_1M": 2^20 elements per array for every method, 1 pass.
+ *                        Working sets: double 3x3 216 MB, double quat 96 MB,
+ *                        int64 quat 96 MB, cube struct 18 MB, cube index 3 MB.
+ *   latency  : x = x o R[i] for i = 0..n-1, each step depends on the previous
+ *              (NCHAIN = 4080 factors, L1-resident, repeated 257x).
+ *              int64 qmul: factors have norm <= 5 (components in -2..2); every 24
+ *              steps x is replaced by ((x.a >> 63) | 1, 0, 0, 0), a unit that
+ *              depends on x, so the chain is never broken and N <= 5^24 = 6e16.
+ *              The reset costs ~2 integer ops per 24 steps and is included.
+ *
+ * All baseline kernels take restrict-qualified pointers and are written so the
+ * compiler can vectorize them.  Every kernel is noinline; rotation parameters
+ * are read from volatiles so nothing is constant-folded; outputs are folded into
+ * a checksum stored to a volatile sink after every run.
  */
 #define _POSIX_C_SOURCE 199309L
 #include "primerot.h"
@@ -23,13 +39,16 @@
 #include <time.h>
 
 #define NOINLINE __attribute__((noinline))
-#define NVEC   (1u << 20)
-#define NSMALL 2048u
-#define NCOMP  4096u
-#define REPS   15
-#define WARM   3
+#define NVEC     (1u << 20)
+#define NSMALL   2048u
+#define NC_L1    256u
+#define NC_BIG   (1u << 20)
+#define NCHAIN   4080u          /* multiple of 24 */
+#define CHAINREP 257u
+#define REPS     15
+#define WARM     3
 
-static volatile double sink_d;
+static volatile double  sink_d;
 static volatile int64_t sink_i;
 
 static double now_ns(void) {
@@ -42,9 +61,34 @@ static int cmpd(const void *a, const void *b) {
 static uint64_t rng = 88172645463325252ull;
 static uint64_t rnd(void) { rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17; return rng; }
 static double rndu(void) { return (double)(rnd() >> 11) / 9007199254740992.0; }
+static void *xmalloc(size_t n) { void *p = malloc(n); if (!p) { fprintf(stderr, "oom\n"); exit(1); } return p; }
 
-/* ------------------------------------------------------------ per-vector kernels */
-NOINLINE static void k_mat_f(const float M[9], const float *in, float *out, size_t n) {
+static void rand_unit_quat(double q[4]) {
+    double n;
+    do {
+        int j; n = 0;
+        for (j = 0; j < 4; j++) { q[j] = 2 * rndu() - 1; n += q[j] * q[j]; }
+    } while (n > 1 || n < 1e-6);
+    n = sqrt(n); q[0] /= n; q[1] /= n; q[2] /= n; q[3] /= n;
+}
+static void quat_to_mat(const double q[4], double M[9]) {
+    double w = q[0], a = q[1], b = q[2], c = q[3];
+    M[0] = 1 - 2*(b*b + c*c); M[1] = 2*(a*b - w*c);     M[2] = 2*(a*c + w*b);
+    M[3] = 2*(a*b + w*c);     M[4] = 1 - 2*(a*a + c*c); M[5] = 2*(b*c - w*a);
+    M[6] = 2*(a*c - w*b);     M[7] = 2*(b*c + w*a);     M[8] = 1 - 2*(a*a + b*b);
+}
+static pr_quat rand_small_iquat(int64_t lim, int64_t maxnorm) {
+    pr_quat q; int64_t n;
+    do {
+        q = pr_quat_make((int64_t)(rnd() % (uint64_t)(2*lim+1)) - lim, (int64_t)(rnd() % (uint64_t)(2*lim+1)) - lim,
+                         (int64_t)(rnd() % (uint64_t)(2*lim+1)) - lim, (int64_t)(rnd() % (uint64_t)(2*lim+1)) - lim);
+        n = pr_quat_norm(q);
+    } while (n == 0 || n > maxnorm);
+    return q;
+}
+
+/* ================================================================ apply kernels */
+NOINLINE static void k_mat_f(const float *restrict M, const float *restrict in, float *restrict out, size_t n) {
     float m0 = M[0], m1 = M[1], m2 = M[2], m3 = M[3], m4 = M[4], m5 = M[5], m6 = M[6], m7 = M[7], m8 = M[8];
     size_t i;
     for (i = 0; i < n; i++) {
@@ -54,7 +98,7 @@ NOINLINE static void k_mat_f(const float M[9], const float *in, float *out, size
         out[3*i+2] = m6*x + m7*y + m8*z;
     }
 }
-NOINLINE static void k_mat_d(const double M[9], const double *in, double *out, size_t n) {
+NOINLINE static void k_mat_d(const double *restrict M, const double *restrict in, double *restrict out, size_t n) {
     double m0 = M[0], m1 = M[1], m2 = M[2], m3 = M[3], m4 = M[4], m5 = M[5], m6 = M[6], m7 = M[7], m8 = M[8];
     size_t i;
     for (i = 0; i < n; i++) {
@@ -64,25 +108,23 @@ NOINLINE static void k_mat_d(const double M[9], const double *in, double *out, s
         out[3*i+2] = m6*x + m7*y + m8*z;
     }
 }
-/* b1) literal sandwich: (q * (0,v)) * conj(q), two Hamilton products */
-NOINLINE static void k_qsandwich_d(const double q[4], const double *in, double *out, size_t n) {
+/* literal sandwich (q * (0,v)) * conj(q) */
+NOINLINE static void k_qsandwich_d(const double *restrict q, const double *restrict in, double *restrict out, size_t n) {
     double w = q[0], a = q[1], b = q[2], c = q[3];
     size_t i;
     for (i = 0; i < n; i++) {
         double x = in[3*i], y = in[3*i+1], z = in[3*i+2];
-        /* t = q * (0, x, y, z) */
         double tw = -a*x - b*y - c*z;
         double tx =  w*x + b*z - c*y;
         double ty =  w*y - a*z + c*x;
         double tz =  w*z + a*y - b*x;
-        /* t * (w, -a, -b, -c), vector part */
         out[3*i]   = -tw*a + tx*w - ty*c + tz*b;
         out[3*i+1] = -tw*b + tx*c + ty*w - tz*a;
         out[3*i+2] = -tw*c - tx*b + ty*a + tz*w;
     }
 }
-/* b2) optimized sandwich: t = 2 (u x v); v' = v + w t + u x t */
-NOINLINE static void k_qrot_fast_d(const double q[4], const double *in, double *out, size_t n) {
+/* optimized: t = 2 (u x v); v' = v + w t + u x t */
+NOINLINE static void k_qrot_fast_d(const double *restrict q, const double *restrict in, double *restrict out, size_t n) {
     double w = q[0], a = q[1], b = q[2], c = q[3];
     size_t i;
     for (i = 0; i < n; i++) {
@@ -93,57 +135,44 @@ NOINLINE static void k_qrot_fast_d(const double q[4], const double *in, double *
         out[3*i+2] = z + w*tz + (a*ty - b*tx);
     }
 }
-/* c) quaternion -> matrix once, then matrix apply (conversion is inside the timing) */
-NOINLINE static void k_q2mat_d(const double q[4], const double *in, double *out, size_t n) {
-    double w = q[0], a = q[1], b = q[2], c = q[3], M[9];
-    M[0] = 1 - 2*(b*b + c*c); M[1] = 2*(a*b - w*c);     M[2] = 2*(a*c + w*b);
-    M[3] = 2*(a*b + w*c);     M[4] = 1 - 2*(a*a + c*c); M[5] = 2*(b*c - w*a);
-    M[6] = 2*(a*c - w*b);     M[7] = 2*(b*c + w*a);     M[8] = 1 - 2*(a*a + b*b);
-    k_mat_d(M, in, out, n);
+NOINLINE static void k_q2mat_d(const double *restrict q, const double *restrict in, double *restrict out, size_t n) {
+    double M[9]; quat_to_mat(q, M); k_mat_d(M, in, out, n);
 }
-/* d) cube layer on float / double;  e) on int32 */
-NOINLINE static void k_cube_f(pr_cube r, const float *in, float *out, size_t n) {
+NOINLINE static void k_cube_f(pr_cube r, const float *restrict in, float *restrict out, size_t n) {
     size_t i; for (i = 0; i < n; i++) pr_cube_apply_f(r, in + 3*i, out + 3*i);
 }
-NOINLINE static void k_cube_d(pr_cube r, const double *in, double *out, size_t n) {
+NOINLINE static void k_cube_d(pr_cube r, const double *restrict in, double *restrict out, size_t n) {
     size_t i; for (i = 0; i < n; i++) pr_cube_apply_d(r, in + 3*i, out + 3*i);
 }
-NOINLINE static void k_cube_i32(pr_cube r, const int32_t *in, int32_t *out, size_t n) {
+NOINLINE static void k_cube_i32(pr_cube r, const int32_t *restrict in, int32_t *restrict out, size_t n) {
     size_t i; for (i = 0; i < n; i++) pr_cube_apply_i32(r, in + 3*i, out + 3*i);
 }
-/* d', e') cube layer, array apply (dispatch once to a specialized loop) */
-NOINLINE static void k_cubeA_f(pr_cube r, const float *in, float *out, size_t n)     { pr_cube_apply_array_f(r, in, out, n); }
-NOINLINE static void k_cubeA_d(pr_cube r, const double *in, double *out, size_t n)   { pr_cube_apply_array_d(r, in, out, n); }
-NOINLINE static void k_cubeA_i32(pr_cube r, const int32_t *in, int32_t *out, size_t n) { pr_cube_apply_array_i32(r, in, out, n); }
-/* f) integer-quaternion matrix on int64 (exact numerators) */
-NOINLINE static void k_imat_i64(const pr_imat *R, const int64_t *in, int64_t *out, size_t n) {
-    pr_imat L = *R; size_t i;
-    for (i = 0; i < n; i++) pr_imat_apply(&L, in + 3*i, out + 3*i);
+NOINLINE static void k_cubeA_f(pr_cube r, const float *restrict in, float *restrict out, size_t n)       { pr_cube_apply_array_f(r, in, out, n); }
+NOINLINE static void k_cubeA_d(pr_cube r, const double *restrict in, double *restrict out, size_t n)     { pr_cube_apply_array_d(r, in, out, n); }
+NOINLINE static void k_cubeA_i32(pr_cube r, const int32_t *restrict in, int32_t *restrict out, size_t n) { pr_cube_apply_array_i32(r, in, out, n); }
+NOINLINE static void k_imat_i64(const pr_imat *R, const int64_t *restrict in, int64_t *restrict out, size_t n) {
+    pr_imat L = *R; size_t i; for (i = 0; i < n; i++) pr_imat_apply(&L, in + 3*i, out + 3*i);
 }
-/* f2) same, then divide by N to get a double output */
-NOINLINE static void k_imat_to_d(const pr_imat *R, const int64_t *in, double *out, size_t n) {
-    pr_imat L = *R; size_t i;
-    for (i = 0; i < n; i++) pr_imat_apply_to_double(&L, in + 3*i, out + 3*i);
+NOINLINE static void k_imat_to_d(const pr_imat *R, const int64_t *restrict in, double *restrict out, size_t n) {
+    pr_imat L = *R; size_t i; for (i = 0; i < n; i++) pr_imat_apply_to_double(&L, in + 3*i, out + 3*i);
 }
-/* f3) checked variant (overflow detection on every multiply/add) */
-NOINLINE static int k_imat_checked(const pr_imat *R, const int64_t *in, int64_t *out, size_t n) {
+NOINLINE static int k_imat_checked(const pr_imat *R, const int64_t *restrict in, int64_t *restrict out, size_t n) {
     pr_imat L = *R; size_t i; int ok = 1;
     for (i = 0; i < n; i++) ok &= pr_imat_apply_checked(&L, in + 3*i, out + 3*i);
     return ok;
 }
 
-/* ------------------------------------------------------------ composition kernels */
-NOINLINE static void c_mat_d(const double *A, const double *B, double *C, size_t n) {
-    size_t t;   /* fully unrolled: 27 mul + 18 add */
+/* ================================================================ compose kernels (throughput) */
+NOINLINE static void c_mat_d(const double *restrict A, const double *restrict B, double *restrict C, size_t n) {
+    size_t t;
     for (t = 0; t < n; t++) {
         const double *a = A + 9*t, *b = B + 9*t; double *c = C + 9*t;
-        double b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3], b4 = b[4], b5 = b[5], b6 = b[6], b7 = b[7], b8 = b[8];
-        c[0] = a[0]*b0 + a[1]*b3 + a[2]*b6; c[1] = a[0]*b1 + a[1]*b4 + a[2]*b7; c[2] = a[0]*b2 + a[1]*b5 + a[2]*b8;
-        c[3] = a[3]*b0 + a[4]*b3 + a[5]*b6; c[4] = a[3]*b1 + a[4]*b4 + a[5]*b7; c[5] = a[3]*b2 + a[4]*b5 + a[5]*b8;
-        c[6] = a[6]*b0 + a[7]*b3 + a[8]*b6; c[7] = a[6]*b1 + a[7]*b4 + a[8]*b7; c[8] = a[6]*b2 + a[7]*b5 + a[8]*b8;
+        c[0] = a[0]*b[0] + a[1]*b[3] + a[2]*b[6]; c[1] = a[0]*b[1] + a[1]*b[4] + a[2]*b[7]; c[2] = a[0]*b[2] + a[1]*b[5] + a[2]*b[8];
+        c[3] = a[3]*b[0] + a[4]*b[3] + a[5]*b[6]; c[4] = a[3]*b[1] + a[4]*b[4] + a[5]*b[7]; c[5] = a[3]*b[2] + a[4]*b[5] + a[5]*b[8];
+        c[6] = a[6]*b[0] + a[7]*b[3] + a[8]*b[6]; c[7] = a[6]*b[1] + a[7]*b[4] + a[8]*b[7]; c[8] = a[6]*b[2] + a[7]*b[5] + a[8]*b[8];
     }
 }
-NOINLINE static void c_quat_d(const double *A, const double *B, double *C, size_t n) {
+NOINLINE static void c_quat_d(const double *restrict A, const double *restrict B, double *restrict C, size_t n) {
     size_t t;
     for (t = 0; t < n; t++) {
         const double *p = A + 4*t, *q = B + 4*t; double *r = C + 4*t;
@@ -153,118 +182,192 @@ NOINLINE static void c_quat_d(const double *A, const double *B, double *C, size_
         r[3] = p[0]*q[3] + p[1]*q[2] - p[2]*q[1] + p[3]*q[0];
     }
 }
-NOINLINE static void c_cube(const pr_cube *A, const pr_cube *B, pr_cube *C, size_t n) {
+NOINLINE static void c_cube(const pr_cube *restrict A, const pr_cube *restrict B, pr_cube *restrict C, size_t n) {
     size_t t; for (t = 0; t < n; t++) C[t] = pr_cube_compose(A[t], B[t]);
 }
-NOINLINE static void c_cube_idx(const uint8_t *A, const uint8_t *B, uint8_t *C, size_t n) {
+NOINLINE static void c_cube_idx(const uint8_t *restrict A, const uint8_t *restrict B, uint8_t *restrict C, size_t n) {
     size_t t; for (t = 0; t < n; t++) C[t] = (uint8_t)pr_cube_index_compose(A[t], B[t]);
 }
-NOINLINE static void c_qmul_i64(const pr_quat *A, const pr_quat *B, pr_quat *C, size_t n) {
+NOINLINE static void c_qmul(const pr_quat *restrict A, const pr_quat *restrict B, pr_quat *restrict C, size_t n) {
     size_t t; for (t = 0; t < n; t++) C[t] = pr_quat_mul(A[t], B[t]);
 }
-NOINLINE static int c_qmul_i64_checked(const pr_quat *A, const pr_quat *B, pr_quat *C, size_t n) {
+NOINLINE static int c_qmul_ck(const pr_quat *restrict A, const pr_quat *restrict B, pr_quat *restrict C, size_t n) {
     size_t t; int ok = 1; for (t = 0; t < n; t++) ok &= pr_quat_mul_checked(A[t], B[t], &C[t]);
     return ok;
 }
 
-/* ------------------------------------------------------------ harness */
-static double sum_f(const float *x, size_t n)   { double s = 0; size_t i; for (i = 0; i < n; i += 97) s += x[i]; return s; }
-static double sum_d(const double *x, size_t n)  { double s = 0; size_t i; for (i = 0; i < n; i += 97) s += x[i]; return s; }
-static int64_t sum_i32(const int32_t *x, size_t n) { int64_t s = 0; size_t i; for (i = 0; i < n; i += 97) s += x[i]; return s; }
-static int64_t sum_i64(const int64_t *x, size_t n) { int64_t s = 0; size_t i; for (i = 0; i < n; i += 97) s += x[i]; return s; }
+/* ================================================================ latency kernels (dependent chain) */
+NOINLINE static void l_mat_d(const double *restrict R, size_t n, double *restrict x) {
+    double x0 = x[0], x1 = x[1], x2 = x[2], x3 = x[3], x4 = x[4], x5 = x[5], x6 = x[6], x7 = x[7], x8 = x[8];
+    size_t t;
+    for (t = 0; t < n; t++) {
+        const double *b = R + 9*t;
+        double y0 = x0*b[0] + x1*b[3] + x2*b[6], y1 = x0*b[1] + x1*b[4] + x2*b[7], y2 = x0*b[2] + x1*b[5] + x2*b[8];
+        double y3 = x3*b[0] + x4*b[3] + x5*b[6], y4 = x3*b[1] + x4*b[4] + x5*b[7], y5 = x3*b[2] + x4*b[5] + x5*b[8];
+        double y6 = x6*b[0] + x7*b[3] + x8*b[6], y7 = x6*b[1] + x7*b[4] + x8*b[7], y8 = x6*b[2] + x7*b[5] + x8*b[8];
+        x0 = y0; x1 = y1; x2 = y2; x3 = y3; x4 = y4; x5 = y5; x6 = y6; x7 = y7; x8 = y8;
+    }
+    x[0] = x0; x[1] = x1; x[2] = x2; x[3] = x3; x[4] = x4; x[5] = x5; x[6] = x6; x[7] = x7; x[8] = x8;
+}
+NOINLINE static void l_quat_d(const double *restrict R, size_t n, double *restrict x) {
+    double w = x[0], a = x[1], b = x[2], c = x[3]; size_t t;
+    for (t = 0; t < n; t++) {
+        const double *q = R + 4*t;
+        double nw = w*q[0] - a*q[1] - b*q[2] - c*q[3];
+        double na = w*q[1] + a*q[0] + b*q[3] - c*q[2];
+        double nb = w*q[2] - a*q[3] + b*q[0] + c*q[1];
+        double nc = w*q[3] + a*q[2] - b*q[1] + c*q[0];
+        w = nw; a = na; b = nb; c = nc;
+    }
+    x[0] = w; x[1] = a; x[2] = b; x[3] = c;
+}
+NOINLINE static pr_cube l_cube(const pr_cube *restrict R, size_t n, pr_cube x) {
+    size_t t; for (t = 0; t < n; t++) x = pr_cube_compose(x, R[t]); return x;
+}
+NOINLINE static int l_cube_idx(const uint8_t *restrict R, size_t n, int x) {
+    size_t t; for (t = 0; t < n; t++) x = pr_cube_index_compose(x, R[t]); return x;
+}
+NOINLINE static pr_quat l_qmul(const pr_quat *restrict R, size_t n, pr_quat x) {
+    size_t t, j;
+    for (t = 0; t < n; t += 24) {
+        for (j = 0; j < 24; j++) x = pr_quat_mul(x, R[t + j]);
+        x = pr_quat_make((x.a >> 63) | 1, 0, 0, 0);       /* dependent renormalization to a unit */
+    }
+    return x;
+}
+NOINLINE static pr_quat l_qmul_ck(const pr_quat *restrict R, size_t n, pr_quat x, int *ok) {
+    size_t t, j; int o = 1;
+    for (t = 0; t < n; t += 24) {
+        for (j = 0; j < 24; j++) o &= pr_quat_mul_checked(x, R[t + j], &x);
+        x = pr_quat_make((x.a >> 63) | 1, 0, 0, 0);
+    }
+    *ok = o; return x;
+}
 
-/* Globals so kernels see runtime values. */
+/* ================================================================ harness */
+typedef void (*runfn)(int);
+static void report(const char *group, const char *method, const char *setting, double ops, runfn fn, int k) {
+    double t[REPS], mean = 0, var = 0; int r;
+    for (r = 0; r < WARM; r++) fn(k);
+    for (r = 0; r < REPS; r++) { double t0 = now_ns(); fn(k); t[r] = (now_ns() - t0) / ops; }
+    for (r = 0; r < REPS; r++) mean += t[r];
+    mean /= REPS;
+    for (r = 0; r < REPS; r++) var += (t[r] - mean) * (t[r] - mean);
+    var /= (REPS - 1);
+    qsort(t, REPS, sizeof t[0], cmpd);
+    printf("%s,%s,%s,%.0f,%.4f,%.4f,%.4f,%.4f\n", group, method, setting, ops, t[REPS / 2], mean, sqrt(var), t[0]);
+    fflush(stdout);
+}
+
+/* ---- apply ---- */
 static float  *Fi, *Fo; static double *Di, *Do; static int32_t *Ii, *Io; static int64_t *Li, *Lo;
 static volatile float  vM_f[9];
 static volatile double vM_d[9], vQ_d[4];
 static volatile int    vCubeIdx;
 static pr_imat gR;
-static size_t g_len, g_reps;        /* vectors per call, calls per run */
+static size_t g_len, g_reps;
 
-enum { K_MAT_F, K_MAT_D, K_QSAND, K_QFAST, K_Q2MAT, K_CUBE_F, K_CUBE_D, K_CUBE_I, K_CUBEA_F, K_CUBEA_D, K_CUBEA_I, K_IMAT, K_IMAT_D, K_IMAT_CK, NK };
+enum { K_MAT_F, K_MAT_D, K_QSAND, K_QFAST, K_Q2MAT, K_CUBE_F, K_CUBE_D, K_CUBE_I, K_CUBEA_F, K_CUBEA_D, K_CUBEA_I,
+       K_IMAT, K_IMAT_D, K_IMAT_CK, NK };
 static const char *knames[NK] = {
-    "a) float  3x3 matrix * vec",
-    "a) double 3x3 matrix * vec",
-    "b) double quat sandwich q v q* (literal)",
-    "b) double quat rotate (optimized 2-cross form)",
-    "c) double quat -> matrix once, then apply",
-    "d) cube layer, float vectors",
-    "d) cube layer, double vectors",
-    "e) cube layer, int32 vectors",
-    "d) cube array-apply (specialized), float",
-    "d) cube array-apply (specialized), double",
-    "e) cube array-apply (specialized), int32",
-    "f) int-quat matrix, int64 vectors (exact)",
-    "f) int-quat matrix + divide by N -> double",
-    "f) int-quat matrix, int64, checked",
+    "a_float_matrix", "a_double_matrix", "b_double_quat_sandwich_literal", "b_double_quat_rotate_fast",
+    "c_double_quat_to_matrix_then_apply", "d_cube_generic_float", "d_cube_generic_double", "e_cube_generic_int32",
+    "d_cube_array_float", "d_cube_array_double", "e_cube_array_int32",
+    "f_intquat_int64", "f_intquat_int64_div_N_to_double", "f_intquat_int64_checked",
 };
-
-static void run_kernel(int k) {
+static void run_apply(int k) {
     float Mf[9]; double Md[9], Qd[4]; pr_cube cube = pr_cube_from_index(vCubeIdx);
     size_t r, i;
     for (i = 0; i < 9; i++) { Mf[i] = vM_f[i]; Md[i] = vM_d[i]; }
     for (i = 0; i < 4; i++) Qd[i] = vQ_d[i];
     for (r = 0; r < g_reps; r++) {
         switch (k) {
-        case K_MAT_F:  k_mat_f(Mf, Fi, Fo, g_len); break;
-        case K_MAT_D:  k_mat_d(Md, Di, Do, g_len); break;
-        case K_QSAND:  k_qsandwich_d(Qd, Di, Do, g_len); break;
-        case K_QFAST:  k_qrot_fast_d(Qd, Di, Do, g_len); break;
-        case K_Q2MAT:  k_q2mat_d(Qd, Di, Do, g_len); break;
-        case K_CUBE_F: k_cube_f(cube, Fi, Fo, g_len); break;
-        case K_CUBE_D: k_cube_d(cube, Di, Do, g_len); break;
-        case K_CUBE_I: k_cube_i32(cube, Ii, Io, g_len); break;
+        case K_MAT_F:   k_mat_f(Mf, Fi, Fo, g_len); break;
+        case K_MAT_D:   k_mat_d(Md, Di, Do, g_len); break;
+        case K_QSAND:   k_qsandwich_d(Qd, Di, Do, g_len); break;
+        case K_QFAST:   k_qrot_fast_d(Qd, Di, Do, g_len); break;
+        case K_Q2MAT:   k_q2mat_d(Qd, Di, Do, g_len); break;
+        case K_CUBE_F:  k_cube_f(cube, Fi, Fo, g_len); break;
+        case K_CUBE_D:  k_cube_d(cube, Di, Do, g_len); break;
+        case K_CUBE_I:  k_cube_i32(cube, Ii, Io, g_len); break;
         case K_CUBEA_F: k_cubeA_f(cube, Fi, Fo, g_len); break;
         case K_CUBEA_D: k_cubeA_d(cube, Di, Do, g_len); break;
         case K_CUBEA_I: k_cubeA_i32(cube, Ii, Io, g_len); break;
-        case K_IMAT:   k_imat_i64(&gR, Li, Lo, g_len); break;
-        case K_IMAT_D: k_imat_to_d(&gR, Li, Do, g_len); break;
+        case K_IMAT:    k_imat_i64(&gR, Li, Lo, g_len); break;
+        case K_IMAT_D:  k_imat_to_d(&gR, Li, Do, g_len); break;
         case K_IMAT_CK: sink_i = k_imat_checked(&gR, Li, Lo, g_len); break;
         }
     }
-    switch (k) {   /* fold output into a volatile sink */
-    case K_MAT_F: case K_CUBE_F: case K_CUBEA_F: sink_d = sum_f(Fo, 3 * g_len); break;
-    case K_CUBE_I: case K_CUBEA_I: sink_i = sum_i32(Io, 3 * g_len); break;
-    case K_IMAT: case K_IMAT_CK: sink_i = sum_i64(Lo, 3 * g_len); break;
-    default: sink_d = sum_d(Do, 3 * g_len); break;
-    }
-}
-
-static double median_ns_per_op(void (*fn)(int), int k, double ops) {
-    double t[REPS]; int r;
-    for (r = 0; r < WARM; r++) fn(k);
-    for (r = 0; r < REPS; r++) { double t0 = now_ns(); fn(k); t[r] = now_ns() - t0; }
-    qsort(t, REPS, sizeof t[0], cmpd);
-    return t[REPS / 2] / ops;
-}
-
-/* composition data */
-static double *cMA, *cMB, *cMC, *cQA, *cQB, *cQC;
-static pr_cube *cCA, *cCB, *cCC;
-static pr_quat *cIA, *cIB, *cIC;
-static uint8_t *cXA, *cXB, *cXC;
-enum { C_MAT, C_QUAT, C_CUBE, C_CUBE_IDX, C_QMUL, C_QMUL_CK, NC };
-static const char *cnames[NC] = {
-    "double 3x3 matrix * matrix",
-    "double quaternion * quaternion",
-    "cube compose (perm/sign struct)",
-    "cube compose (packed index, 24x24 table)",
-    "int64 qmul",
-    "int64 qmul, checked",
-};
-static void run_comp(int k) {
-    size_t r, i; int64_t s = 0; double sd = 0;
-    for (r = 0; r < 256; r++) {
+    {
+        size_t m = 3 * g_len; double s = 0; int64_t si = 0;
         switch (k) {
-        case C_MAT:  c_mat_d(cMA, cMB, cMC, NCOMP); break;
-        case C_QUAT: c_quat_d(cQA, cQB, cQC, NCOMP); break;
-        case C_CUBE: c_cube(cCA, cCB, cCC, NCOMP); break;
-        case C_CUBE_IDX: c_cube_idx(cXA, cXB, cXC, NCOMP); break;
-        case C_QMUL: c_qmul_i64(cIA, cIB, cIC, NCOMP); break;
-        case C_QMUL_CK: sink_i = c_qmul_i64_checked(cIA, cIB, cIC, NCOMP); break;
+        case K_MAT_F: case K_CUBE_F: case K_CUBEA_F: for (i = 0; i < m; i += 97) s += Fo[i]; sink_d = s; break;
+        case K_CUBE_I: case K_CUBEA_I: for (i = 0; i < m; i += 97) si += Io[i]; sink_i = si; break;
+        case K_IMAT: case K_IMAT_CK: for (i = 0; i < m; i += 97) si += Lo[i]; sink_i = si; break;
+        default: for (i = 0; i < m; i += 97) s += Do[i]; sink_d = s; break;
         }
     }
-    for (i = 0; i < NCOMP; i += 31) {
+}
+
+/* ---- compose / latency ---- */
+static size_t c_n, c_reps;
+static double *cMA, *cMB, *cMC, *cQA, *cQB, *cQC;
+static pr_cube *cCA, *cCB, *cCC;
+static uint8_t *cXA, *cXB, *cXC;
+static pr_quat *cIA, *cIB, *cIC;
+enum { C_MAT, C_QUAT, C_CUBE, C_CUBE_IDX, C_QMUL, C_QMUL_CK, NC };
+static const char *cnames[NC] = {
+    "double_matrix", "double_quat", "cube_struct", "cube_index_table", "int64_qmul", "int64_qmul_checked",
+};
+static size_t celem[NC] = { 9 * sizeof(double), 4 * sizeof(double), sizeof(pr_cube), 1, sizeof(pr_quat), sizeof(pr_quat) };
+
+static void comp_alloc(int k, size_t n) {
+    size_t i;
+    switch (k) {
+    case C_MAT:
+        cMA = xmalloc(9 * n * sizeof(double)); cMB = xmalloc(9 * n * sizeof(double)); cMC = xmalloc(9 * n * sizeof(double));
+        for (i = 0; i < n; i++) { double q[4]; rand_unit_quat(q); quat_to_mat(q, cMA + 9*i); rand_unit_quat(q); quat_to_mat(q, cMB + 9*i); }
+        memset(cMC, 0, 9 * n * sizeof(double)); break;
+    case C_QUAT:
+        cQA = xmalloc(4 * n * sizeof(double)); cQB = xmalloc(4 * n * sizeof(double)); cQC = xmalloc(4 * n * sizeof(double));
+        for (i = 0; i < n; i++) { rand_unit_quat(cQA + 4*i); rand_unit_quat(cQB + 4*i); }
+        memset(cQC, 0, 4 * n * sizeof(double)); break;
+    case C_CUBE:
+        cCA = xmalloc(n * sizeof(pr_cube)); cCB = xmalloc(n * sizeof(pr_cube)); cCC = xmalloc(n * sizeof(pr_cube));
+        for (i = 0; i < n; i++) { cCA[i] = pr_cube_from_index((int)(rnd() % 24)); cCB[i] = pr_cube_from_index((int)(rnd() % 24)); }
+        memset(cCC, 0, n * sizeof(pr_cube)); break;
+    case C_CUBE_IDX:
+        cXA = xmalloc(n); cXB = xmalloc(n); cXC = xmalloc(n);
+        for (i = 0; i < n; i++) { cXA[i] = (uint8_t)(rnd() % 24); cXB[i] = (uint8_t)(rnd() % 24); }
+        memset(cXC, 0, n); break;
+    default:
+        cIA = xmalloc(n * sizeof(pr_quat)); cIB = xmalloc(n * sizeof(pr_quat)); cIC = xmalloc(n * sizeof(pr_quat));
+        for (i = 0; i < n; i++) { cIA[i] = rand_small_iquat(1000, INT64_C(4000000)); cIB[i] = rand_small_iquat(1000, INT64_C(4000000)); }
+        memset(cIC, 0, n * sizeof(pr_quat)); break;
+    }
+}
+static void comp_free(int k) {
+    switch (k) {
+    case C_MAT: free(cMA); free(cMB); free(cMC); break;
+    case C_QUAT: free(cQA); free(cQB); free(cQC); break;
+    case C_CUBE: free(cCA); free(cCB); free(cCC); break;
+    case C_CUBE_IDX: free(cXA); free(cXB); free(cXC); break;
+    default: free(cIA); free(cIB); free(cIC); break;
+    }
+}
+static void run_comp(int k) {
+    size_t r, i, step = c_n / 64 + 1; int64_t s = 0; double sd = 0;
+    for (r = 0; r < c_reps; r++) {
+        switch (k) {
+        case C_MAT:      c_mat_d(cMA, cMB, cMC, c_n); break;
+        case C_QUAT:     c_quat_d(cQA, cQB, cQC, c_n); break;
+        case C_CUBE:     c_cube(cCA, cCB, cCC, c_n); break;
+        case C_CUBE_IDX: c_cube_idx(cXA, cXB, cXC, c_n); break;
+        case C_QMUL:     c_qmul(cIA, cIB, cIC, c_n); break;
+        case C_QMUL_CK:  sink_i = c_qmul_ck(cIA, cIB, cIC, c_n); break;
+        }
+    }
+    for (i = 0; i < c_n; i += step) {
         switch (k) {
         case C_MAT: sd += cMC[9*i]; break;
         case C_QUAT: sd += cQC[4*i]; break;
@@ -276,95 +379,95 @@ static void run_comp(int k) {
     sink_d = sd; sink_i = s;
 }
 
-static void *xmalloc(size_t n) { void *p = malloc(n); if (!p) { fprintf(stderr, "oom\n"); exit(1); } return p; }
+/* latency chain state */
+static double *lM, *lQ; static pr_cube *lC; static uint8_t *lX; static pr_quat *lI;
+static void run_lat(int k) {
+    size_t r;
+    switch (k) {
+    case C_MAT: { double x[9] = {1,0,0, 0,1,0, 0,0,1}; for (r = 0; r < CHAINREP; r++) l_mat_d(lM, NCHAIN, x); sink_d = x[0] + x[4]; break; }
+    case C_QUAT: { double x[4] = {1,0,0,0}; for (r = 0; r < CHAINREP; r++) l_quat_d(lQ, NCHAIN, x); sink_d = x[0] + x[3]; break; }
+    case C_CUBE: { pr_cube x = pr_cube_identity(); for (r = 0; r < CHAINREP; r++) x = l_cube(lC, NCHAIN, x); sink_i = x.perm[0] + x.sign[2]; break; }
+    case C_CUBE_IDX: { int x = 0; for (r = 0; r < CHAINREP; r++) x = l_cube_idx(lX, NCHAIN, x); sink_i = x; break; }
+    case C_QMUL: { pr_quat x = pr_quat_make(1,0,0,0); for (r = 0; r < CHAINREP; r++) x = l_qmul(lI, NCHAIN, x); sink_i = x.a; break; }
+    case C_QMUL_CK: { pr_quat x = pr_quat_make(1,0,0,0); int ok = 1, o;
+        for (r = 0; r < CHAINREP; r++) { x = l_qmul_ck(lI, NCHAIN, x, &o); ok &= o; }
+        if (!ok) { fprintf(stderr, "latency chain overflowed\n"); exit(1); }
+        sink_i = x.a; break; }
+    }
+}
+
+static int sanity(void) {
+    double maxdiff = 0, maxrel_int = 0; int bad = 0; size_t i;
+    double *ref = xmalloc(3 * NVEC * sizeof *ref);
+    int ks[3] = {K_QSAND, K_QFAST, K_Q2MAT}, j, pass, M[3][3];
+    g_len = NVEC; g_reps = 1;
+    run_apply(K_MAT_D); memcpy(ref, Do, 3 * NVEC * sizeof *ref);
+    for (j = 0; j < 3; j++) { run_apply(ks[j]); for (i = 0; i < 3 * NVEC; i++) { double d = fabs(Do[i] - ref[i]); if (d > maxdiff) maxdiff = d; } }
+    run_apply(K_MAT_F); for (i = 0; i < 3 * NVEC; i++) if (fabs(Fo[i] - ref[i]) / 1e6 > 1e-5) bad++;
+    run_apply(K_IMAT_D); for (i = 0; i < 3 * NVEC; i++) { double d = fabs(Do[i] - ref[i]) / 1e6; if (d > maxrel_int) maxrel_int = d; }
+    run_apply(K_IMAT); for (i = 0; i < 3 * NVEC; i++) if (Do[i] != (double)Lo[i] / (double)gR.N) bad++;
+    if (!k_imat_checked(&gR, Li, Lo, NVEC)) bad++;
+    pr_cube_to_matrix(pr_cube_from_index(vCubeIdx), M);
+    for (pass = 0; pass < 2; pass++) {
+        run_apply(pass ? K_CUBEA_I : K_CUBE_I); run_apply(pass ? K_CUBEA_F : K_CUBE_F);
+        for (i = 0; i < NVEC; i++) { int r_;
+            for (r_ = 0; r_ < 3; r_++) {
+                int64_t e = (int64_t)M[r_][0]*Ii[3*i] + (int64_t)M[r_][1]*Ii[3*i+1] + (int64_t)M[r_][2]*Ii[3*i+2];
+                if (Io[3*i+r_] != e || Fo[3*i+r_] != (float)e) bad++;
+            } }
+    }
+    free(ref);
+    fprintf(stderr, "sanity: double methods agree to %.2e abs (|v|<=1e6); int-quat K=1000 vs exact max rel err %.2e; mismatches %d\n",
+            maxdiff, maxrel_int, bad);
+    return bad == 0 && maxdiff < 1e-6;
+}
 
 int main(void) {
     size_t i; int k;
-    double res_big[NK], res_small[NK], res_c[NC];
-
     Fi = xmalloc(3 * NVEC * sizeof *Fi); Fo = xmalloc(3 * NVEC * sizeof *Fo);
     Di = xmalloc(3 * NVEC * sizeof *Di); Do = xmalloc(3 * NVEC * sizeof *Do);
     Ii = xmalloc(3 * NVEC * sizeof *Ii); Io = xmalloc(3 * NVEC * sizeof *Io);
     Li = xmalloc(3 * NVEC * sizeof *Li); Lo = xmalloc(3 * NVEC * sizeof *Lo);
     for (i = 0; i < 3 * NVEC; i++) {
-        int32_t v = (int32_t)(rnd() % 2000001) - 1000000;      /* |v| <= 1e6 */
+        int32_t v = (int32_t)(rnd() % 2000001) - 1000000;
         Ii[i] = v; Li[i] = v; Fi[i] = (float)v; Di[i] = (double)v;
     }
-
-    /* A generic rotation: axis (1,2,3), 0.7 rad.  Unit quaternion, matrix, and K=1000 integer quaternion. */
-    {
+    {   /* generic rotation: axis (1,2,3), 0.7 rad; integer version at K = 1000 */
         double ax = 1, ay = 2, az = 3, th = 0.7, n = sqrt(ax*ax + ay*ay + az*az);
-        double s = sin(th / 2) / n, w = cos(th / 2), a = s*ax, b = s*ay, c = s*az;
-        double M[9] = {1 - 2*(b*b + c*c), 2*(a*b - w*c), 2*(a*c + w*b),
-                       2*(a*b + w*c), 1 - 2*(a*a + c*c), 2*(b*c - w*a),
-                       2*(a*c - w*b), 2*(b*c + w*a), 1 - 2*(a*a + b*b)};
-        pr_quat q;
+        double s = sin(th / 2) / n, q[4], M[9]; pr_quat iq;
+        q[0] = cos(th / 2); q[1] = s*ax; q[2] = s*ay; q[3] = s*az; quat_to_mat(q, M);
         for (i = 0; i < 9; i++) { vM_d[i] = M[i]; vM_f[i] = (float)M[i]; }
-        vQ_d[0] = w; vQ_d[1] = a; vQ_d[2] = b; vQ_d[3] = c;
-        if (!pr_quat_from_axis_angle(ax, ay, az, th, 1000.0, &q) || !pr_quat_matrix_checked(q, &gR)) return 1;
-        printf("integer quaternion (K=1000): (%lld,%lld,%lld,%lld), N=%lld; |v|<=1e6 so |Mv| <= %.2e (int64 safe)\n",
-               (long long)q.a, (long long)q.b, (long long)q.c, (long long)q.d, (long long)gR.N,
-               sqrt(3.0) * (double)gR.N * 1e6);
+        for (i = 0; i < 4; i++) vQ_d[i] = q[i];
+        if (!pr_quat_from_axis_angle(ax, ay, az, th, 1000.0, &iq) || !pr_quat_matrix_checked(iq, &gR)) return 1;
     }
-    vCubeIdx = 13;   /* some non-identity cube rotation */
+    vCubeIdx = 13;
+    if (!sanity()) { fprintf(stderr, "SANITY FAILED\n"); return 1; }
 
-    /* ---- sanity: all methods compute the same thing ---- */
-    {
-        double maxdiff = 0, maxdiff_int = 0; int32_t cubeM[3][3]; int bad = 0;
-        g_len = NVEC; g_reps = 1;
-        run_kernel(K_MAT_D); { double *ref = xmalloc(3 * NVEC * sizeof *ref); memcpy(ref, Do, 3 * NVEC * sizeof *ref);
-            int ks[3] = {K_QSAND, K_QFAST, K_Q2MAT}; int j;
-            for (j = 0; j < 3; j++) { run_kernel(ks[j]); for (i = 0; i < 3 * NVEC; i++) { double d = fabs(Do[i] - ref[i]); if (d > maxdiff) maxdiff = d; } }
-            run_kernel(K_MAT_F); for (i = 0; i < 3 * NVEC; i++) { double d = fabs(Fo[i] - ref[i]) / 1e6; if (d > 1e-5) bad++; }
-            run_kernel(K_IMAT_D); for (i = 0; i < 3 * NVEC; i++) { double d = fabs(Do[i] - ref[i]) / 1e6; if (d > maxdiff_int) maxdiff_int = d; }
-            free(ref); }
-        run_kernel(K_IMAT); run_kernel(K_IMAT_D);
-        for (i = 0; i < 3 * NVEC; i++) if (Do[i] != (double)Lo[i] / (double)gR.N) bad++;
-        if (!k_imat_checked(&gR, Li, Lo, NVEC)) bad++;
-        { int Mi[3][3]; pr_cube_to_matrix(pr_cube_from_index(vCubeIdx), Mi);
-          int r_, c_; for (r_ = 0; r_ < 3; r_++) for (c_ = 0; c_ < 3; c_++) cubeM[r_][c_] = Mi[r_][c_]; }
-        { int pass;
-          for (pass = 0; pass < 2; pass++) {
-            run_kernel(pass ? K_CUBEA_I : K_CUBE_I); run_kernel(pass ? K_CUBEA_F : K_CUBE_F);
-            for (i = 0; i < NVEC; i++) { int r_;
-                for (r_ = 0; r_ < 3; r_++) {
-                    int64_t e = (int64_t)cubeM[r_][0]*Ii[3*i] + (int64_t)cubeM[r_][1]*Ii[3*i+1] + (int64_t)cubeM[r_][2]*Ii[3*i+2];
-                    if (Io[3*i+r_] != e || Fo[3*i+r_] != (float)e) bad++;
-                } } } }
-        printf("sanity: double methods agree to %.2e abs (|v|<=1e6); int-quat (K=1000) vs exact: max rel err %.2e; mismatches: %d\n",
-               maxdiff, maxdiff_int, bad);
-        if (bad || maxdiff > 1e-6) { printf("SANITY FAILED\n"); return 1; }
-    }
-
-    /* ---- per-vector benchmarks ---- */
+    printf("group,method,setting,ops_per_run,ns_median,ns_mean,ns_std,ns_min\n");
     g_len = NVEC; g_reps = 1;
-    for (k = 0; k < NK; k++) res_big[k] = median_ns_per_op(run_kernel, k, (double)NVEC);
+    for (k = 0; k < NK; k++) report("apply", knames[k], "1M", (double)NVEC, run_apply, k);
     g_len = NSMALL; g_reps = NVEC / NSMALL;
-    for (k = 0; k < NK; k++) res_small[k] = median_ns_per_op(run_kernel, k, (double)NVEC);
+    for (k = 0; k < NK; k++) report("apply", knames[k], "L1_2K", (double)NVEC, run_apply, k);
+    free(Fi); free(Fo); free(Di); free(Do); free(Ii); free(Io); free(Li); free(Lo);
 
-    /* ---- composition benchmarks ---- */
-    cMA = xmalloc(9 * NCOMP * sizeof *cMA); cMB = xmalloc(9 * NCOMP * sizeof *cMB); cMC = xmalloc(9 * NCOMP * sizeof *cMC);
-    cQA = xmalloc(4 * NCOMP * sizeof *cQA); cQB = xmalloc(4 * NCOMP * sizeof *cQB); cQC = xmalloc(4 * NCOMP * sizeof *cQC);
-    cCA = xmalloc(NCOMP * sizeof *cCA); cCB = xmalloc(NCOMP * sizeof *cCB); cCC = xmalloc(NCOMP * sizeof *cCC);
-    cXA = xmalloc(NCOMP); cXB = xmalloc(NCOMP); cXC = xmalloc(NCOMP);
-    cIA = xmalloc(NCOMP * sizeof *cIA); cIB = xmalloc(NCOMP * sizeof *cIB); cIC = xmalloc(NCOMP * sizeof *cIC);
-    for (i = 0; i < NCOMP; i++) {
-        int j;
-        for (j = 0; j < 9; j++) { cMA[9*i+j] = rndu() - 0.5; cMB[9*i+j] = rndu() - 0.5; }
-        for (j = 0; j < 4; j++) { cQA[4*i+j] = rndu() - 0.5; cQB[4*i+j] = rndu() - 0.5; }
-        cXA[i] = (uint8_t)(rnd() % 24); cXB[i] = (uint8_t)(rnd() % 24);
-        cCA[i] = pr_cube_from_index(cXA[i]); cCB[i] = pr_cube_from_index(cXB[i]);
-        cIA[i] = pr_quat_make((int64_t)(rnd() % 2001) - 1000, (int64_t)(rnd() % 2001) - 1000,
-                              (int64_t)(rnd() % 2001) - 1000, (int64_t)(rnd() % 2001) - 1000);
-        cIB[i] = pr_quat_make((int64_t)(rnd() % 2001) - 1000, (int64_t)(rnd() % 2001) - 1000,
-                              (int64_t)(rnd() % 2001) - 1000, (int64_t)(rnd() % 2001) - 1000);
+    for (k = 0; k < NC; k++) {
+        c_n = NC_L1; c_reps = NVEC / NC_L1; comp_alloc(k, c_n);
+        report("compose", cnames[k], "L1_256", (double)(c_n * c_reps), run_comp, k); comp_free(k);
     }
-    for (k = 0; k < NC; k++) res_c[k] = median_ns_per_op(run_comp, k, 256.0 * NCOMP);
+    for (k = 0; k < NC; k++) {
+        c_n = NC_BIG; c_reps = 1; comp_alloc(k, c_n);
+        report("compose", cnames[k], "large_1M", (double)(c_n * c_reps), run_comp, k); comp_free(k);
+    }
+    fprintf(stderr, "compose working sets (3 arrays): L1_256 max %zu B (double matrix); large_1M: ", 3 * NC_L1 * celem[C_MAT]);
+    for (k = 0; k < NC; k++) fprintf(stderr, "%s %.1f MB%s", cnames[k], 3.0 * NC_BIG * celem[k] / 1048576.0, k + 1 < NC ? ", " : "\n");
 
-    printf("\nPer-vector apply, median of %d runs, ns per vector\n", REPS);
-    printf("%-48s %12s %14s\n", "method", "1M vectors", "2K (L1, x512)");
-    for (k = 0; k < NK; k++) printf("%-48s %12.3f %14.3f\n", knames[k], res_big[k], res_small[k]);
-    printf("\nComposition, median of %d runs, ns per composition (4096-element arrays x256)\n", REPS);
-    for (k = 0; k < NC; k++) printf("%-48s %12.3f\n", cnames[k], res_c[k]);
+    lM = xmalloc(9 * NCHAIN * sizeof *lM); lQ = xmalloc(4 * NCHAIN * sizeof *lQ);
+    lC = xmalloc(NCHAIN * sizeof *lC); lX = xmalloc(NCHAIN); lI = xmalloc(NCHAIN * sizeof *lI);
+    for (i = 0; i < NCHAIN; i++) {
+        double q[4]; rand_unit_quat(q); memcpy(lQ + 4*i, q, sizeof q); quat_to_mat(q, lM + 9*i);
+        lX[i] = (uint8_t)(rnd() % 24); lC[i] = pr_cube_from_index(lX[i]);
+        lI[i] = rand_small_iquat(2, 5);
+    }
+    for (k = 0; k < NC; k++) report("latency", cnames[k], "chain_4080", (double)(NCHAIN * CHAINREP), run_lat, k);
     return 0;
 }

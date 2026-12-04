@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Rotations Have Prime Factors: A Machine-Checked Exact Arithmetic for 3D Rotations"
+title: "Rational Rotations Have Prime Factors: A Machine-Checked Proof and an Exact Rotation Library"
 authors:
   - family-names: Mohamed
     given-names: Abduallah
@@ -10,6 +10,7 @@ date-released: 2026-12-03
 repository-code: "https://github.com/abduallahmohamed/math"
 license: Apache-2.0
 type: software
+url: "https://abduallahmohamed.com"
 keywords:
   - rotations
   - quaternions

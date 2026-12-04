@@ -28,3 +28,6 @@ Primes as Orthogonal Basis - Google Gemini.pdf
 
 # OS
 .DS_Store
+
+# Benchmark binaries
+prime-rotations/primerot/build/

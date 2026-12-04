@@ -7,7 +7,8 @@ set_option linter.style.header false
 # Part C — counting integer quaternions of prime norm, and a factorisation example
 
 The number of integer (Lipschitz) quaternions of norm `p` is `8 (p + 1)` for an odd prime `p`
-(Jacobi's four-square theorem).  We verify this by kernel computation for `p = 3, 5, 7, 13`.
+(Jacobi's four-square theorem).  This file verifies it by kernel computation for
+`p = 3, 5, 7, 13`; the general statement is `card_quatsOfNorm_prime` in `Count3.lean`.
 -/
 
 namespace PrimeRotations
@@ -49,10 +50,10 @@ theorem card_quatsOfNorm_thirteen : (quatsOfNorm 13).card = 8 * (13 + 1) := by d
 
 /-! ### Peeling a prime factor (soundness direction and a worked example)
 
-The existence half of the peeling step (for every odd prime `p ∣ N q` with `q` primitive there
-is `π` of norm `p` with `conj π * q ≡ 0 (mod p)`) is **not** formalised here.  What is proved:
-whenever `q = π * r`, left-multiplying by `conj π` gives exactly `N(π) • r`, so dividing by
-`N(π)` recovers the cofactor. -/
+Here: whenever `q = π * r`, left-multiplying by `conj π` gives exactly `N(π) • r`, so dividing by
+`N(π)` recovers the cofactor.  The existence half of the peeling step (for every odd prime
+`p ∣ N q` with `q ≢ 0 (mod p)` there is `π` of norm `p` with `conj π * q ≡ 0 (mod p)`) is proved
+in `Factor.lean` (`exists_prime_norm_conj_mul`, `exists_prime_left_factor`). -/
 
 /-- If `q = π * r` then `conj π * q = N(π) • r` (explicit-product form). -/
 theorem conj_qmul_qmul (π r : ℤ × ℤ × ℤ × ℤ) :

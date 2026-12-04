@@ -222,11 +222,12 @@ theorem rotation_factorization_unique (q : ℍ[ℤ]) (hq : Primitive q) (l l' : 
   intro i h₁ h₂
   rw [fi i h₁ h₂, rotQ_mul, rotQ_mul, rotQ_star]
 
-/-! ### Counting prime words (computational instances only)
+/-! ### Counting prime words: definition and kernel-checked instances
 
 The number of primitive integer quaternions of norm `p ^ k` is `8 (p + 1) p ^ (k - 1)`, i.e.
-`(p + 1) p ^ (k - 1)` up to the 8 units.  Only the instances below are verified, by kernel
-computation; the general statement is `card_primQuatsOfNorm_prime_pow` in `Count3.lean`. -/
+`(p + 1) p ^ (k - 1)` up to the 8 units.  The general theorem is
+`card_primQuatsOfNorm_prime_pow` in `Count3.lean` (and `ncard_rotQ_image_primSet` in
+`RotLevel.lean` for rotations); the instances below are independent kernel computations. -/
 
 /-- Integer quaternions of norm `n` that are not divisible by `p`. -/
 def primQuatsOfNorm (p : ℤ) (n : ℕ) : Finset (ℤ × ℤ × ℤ × ℤ) :=

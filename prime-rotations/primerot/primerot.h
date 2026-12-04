@@ -14,10 +14,22 @@
  *      integer vector gives an exact integer vector; the true rotated vector
  *      is that result divided by N.
  *   3. Approximation: round(K * unit quaternion) -> integer quaternion whose
- *      rotation is within 2*sqrt(2)/K (Frobenius) of the target, for K >= 2.
+ *      rotation is within 2*sqrt(2)*asin(1/K) ~ 2.83/K (Frobenius) of the
+ *      target.  That bound is derived on paper (rounding moves the 4-vector by
+ *      at most 1, so its direction moves by at most asin(1/K)); it is NOT
+ *      machine-checked.  The Lean development proves a weaker 36/K entrywise.
+ *
+ * REPRODUCIBILITY.  pr_quat_from_axis_angle uses libm sin/cos/sqrt, which are
+ * not correctly rounded, so the rounded integer q can differ across platforms
+ * or libm versions when K*component lands near a half-integer.  Everything
+ * else in the integer layer (qmul, norm, matrix, apply, checked and int128
+ * variants) is pure integer arithmetic: bit-reproducible on every platform for
+ * given integer inputs, as long as the bounds below are respected.
  *
  * ----------------------------------------------------------------------------
- * OVERFLOW LIMITS (int64, INT64_MAX = 2^63-1 ~ 9.22e18).  Proven bounds:
+ * OVERFLOW LIMITS (int64, INT64_MAX = 2^63-1 ~ 9.22e18).  Bounds derived by
+ * hand (Cauchy-Schwarz); conditions marked "safe if" are sufficient, not
+ * necessary.
  *
  *  (a) Norm.  N = a^2+b^2+c^2+d^2 must be <= INT64_MAX.  Each component is then
  *      <= sqrt(N) <= 3.04e9.  For q = round(K * unit quaternion), N ~ K^2, so
@@ -26,25 +38,29 @@
  *  (b) Matrix M(q).  Every entry and every intermediate of the formula is
  *      bounded by N in absolute value (each row of M has Euclidean length N,
  *      and |2(bc-ad)| <= b^2+c^2+a^2+d^2).  So pr_quat_matrix never overflows
- *      when (a) holds.
+ *      if (a) holds (pr_quat_matrix_checked checks exactly (a)).
  *
  *  (c) Apply M(q) to v.  By Cauchy-Schwarz every partial sum of row_i . v is
  *      bounded by N * |v|_2 <= sqrt(3) * N * V, where V = max |v_i|.
- *      Safe iff  sqrt(3) * N * V <= INT64_MAX, i.e.  N * V <= 5.32e18:
+ *      Safe if  sqrt(3) * N * V <= INT64_MAX, i.e.  N * V <= 5.32e18:
  *          K = 2^10 (N ~ 2^20):  V <= 5.0e12
  *          K = 2^16 (N ~ 2^32):  V <= 1.2e9
  *          K = 2^20 (N ~ 2^40):  V <= 4.8e6
  *          K = 2^24 (N ~ 2^48):  V <= 1.8e4
  *      pr_imat_apply_i128 (when __int128 exists) is safe for ALL int64 v
- *      as long as (a) holds: sqrt(3) * 2^63 * 2^63 < 2^127.
+ *      if (a) holds: sqrt(3) * 2^63 * 2^63 < 2^127.
  *
  *  (d) Composition.  |components of p*q| and all partial sums are bounded by
  *      sqrt(N(p) N(q)) (Cauchy-Schwarz), and N(pq) = N(p) N(q).  So
- *      pr_quat_mul is safe iff the PRODUCT norm satisfies (a).  Composing n
- *      quaternions of norm ~K^2 gives N ~ K^(2n): need n * log2(K) <= 31.5.
- *          2+k (norm 5):       n <= 27
- *          K = 1000:           n <= 3
- *          K = 2^16:           n <= 1  (cannot compose even two)
+ *      pr_quat_mul is safe if the PRODUCT norm satisfies (a); the result can
+ *      then also be passed to pr_quat_matrix.  A product of n factors, each of
+ *      norm ~K^2 (i.e. n-1 multiplications), has N ~ K^(2n); it fits if
+ *      n * log2(K) <= 31.5:
+ *          factors 2+k (norm 5):  product of up to 27 factors (5^27 = 7.45e18)
+ *          K = 1000 (N ~ 1e6):    product of up to 3 factors
+ *          K = 2^16 (N ~ 2^32):   1 factor only (the product of two overflows)
+ *      pr_quat_mul_checked returns 1 iff N(p) N(q) <= INT64_MAX, so a
+ *      successful result is always safe for pr_quat_norm / pr_quat_matrix.
  *      Dividing out the gcd of the components (pr_quat_reduce) keeps the same
  *      rotation but rarely helps for generic products.  Exact composition
  *      genuinely needs ~2n*log2(K) bits; there is no free lunch.
@@ -54,7 +70,12 @@
  *
  *  Unchecked functions assume the caller respects these limits (overflow is
  *  undefined behaviour in C).  *_checked variants return 0 on overflow and 1
- *  on success, and never overflow internally.
+ *  on success, and never overflow internally.  Exact conditions:
+ *    pr_quat_norm_checked, pr_quat_matrix_checked:  1 iff N <= INT64_MAX.
+ *    pr_quat_mul_checked:                          1 iff N(p) N(q) <= INT64_MAX.
+ *    pr_imat_apply_checked:  1 iff no product or partial sum, in evaluation
+ *      order m0*v0, +m1*v1, +m2*v2, overflows (conservative: it may reject a
+ *      case whose final value would fit after cancellation).
  * ----------------------------------------------------------------------------
  */
 #ifndef PRIMEROT_H
@@ -280,19 +301,70 @@ PR_INLINE pr_quat pr_quat_mul(pr_quat p, pr_quat q) {
                         p.a*q.c - p.b*q.d + p.c*q.a + p.d*q.b,
                         p.a*q.d + p.b*q.c - p.c*q.b + p.d*q.a);
 }
-PR_INLINE int pr_quat_mul_checked(pr_quat p, pr_quat q, pr_quat *out) {
-    int64_t A[4], r[4];
-    int64_t x0[4], x1[4], x2[4], x3[4];
-    if (q.b == INT64_MIN || q.c == INT64_MIN || q.d == INT64_MIN) return 0;
-    A[0] = p.a; A[1] = p.b; A[2] = p.c; A[3] = p.d;
-    x0[0] =  q.a; x0[1] = -q.b; x0[2] = -q.c; x0[3] = -q.d;
-    x1[0] =  q.b; x1[1] =  q.a; x1[2] =  q.d; x1[3] = -q.c;
-    x2[0] =  q.c; x2[1] = -q.d; x2[2] =  q.a; x2[3] =  q.b;
-    x3[0] =  q.d; x3[1] =  q.c; x3[2] = -q.b; x3[3] =  q.a;
-    if (!pr__dot_ok(4, A, x0, &r[0]) || !pr__dot_ok(4, A, x1, &r[1]) ||
-        !pr__dot_ok(4, A, x2, &r[2]) || !pr__dot_ok(4, A, x3, &r[3])) return 0;
+/* Checked Hamilton product.  Returns 1 iff N(p) * N(q) <= INT64_MAX (exact
+ * integer comparison), in which case *out = p*q and also pr_quat_norm(*out),
+ * pr_quat_matrix(*out) are overflow-free.  Returns 0 otherwise and leaves *out
+ * untouched.  Never overflows internally.
+ * Why "iff": if N(p)N(q) fits, Cauchy-Schwarz bounds every product term and
+ * partial sum by sqrt(N(p)N(q)), so nothing overflows; and N(pq) = N(p)N(q).
+ * Implementations with identical results: a portable one (overflow builtins)
+ * and, where __int128 exists, two faster exact ones: compare N(p) N(q) directly
+ * when every component is in [-2^31, 2^31), else compute in int128 when every
+ * component is in [-2^62, 2^62).  The test suite checks they all agree. */
+PR_INLINE int pr__quat_mul_checked_portable(pr_quat p, pr_quat q, pr_quat *out) {
+    int64_t P[4][4], r[4], n, t;
+    int i;
+    /* P[i][j] = p_i * q_j, checked */
+    const int64_t pp[4] = {p.a, p.b, p.c, p.d}, qq[4] = {q.a, q.b, q.c, q.d};
+    for (i = 0; i < 16; i++) if (!pr__mul_ok(pp[i >> 2], qq[i & 3], &P[i >> 2][i & 3])) return 0;
+    /* r0 = aa' - bb' - cc' - dd';  r1 = ab' + ba' + cd' - dc';
+       r2 = ac' - bd' + ca' + db';  r3 = ad' + bc' - cb' + da' */
+    if (!pr__sub_ok(P[0][0], P[1][1], &t) || !pr__sub_ok(t, P[2][2], &t) || !pr__sub_ok(t, P[3][3], &r[0])) return 0;
+    if (!pr__add_ok(P[0][1], P[1][0], &t) || !pr__add_ok(t, P[2][3], &t) || !pr__sub_ok(t, P[3][2], &r[1])) return 0;
+    if (!pr__sub_ok(P[0][2], P[1][3], &t) || !pr__add_ok(t, P[2][0], &t) || !pr__add_ok(t, P[3][1], &r[2])) return 0;
+    if (!pr__add_ok(P[0][3], P[1][2], &t) || !pr__sub_ok(t, P[2][1], &t) || !pr__add_ok(t, P[3][0], &r[3])) return 0;
+    if (!pr__dot_ok(4, r, r, &n)) return 0;   /* product norm must fit too */
     *out = pr_quat_make(r[0], r[1], r[2], r[3]);
     return 1;
+}
+PR_INLINE int pr_quat_mul_checked(pr_quat p, pr_quat q, pr_quat *out) {
+#if defined(__SIZEOF_INT128__)
+#define PR__SMALL31(x) ((uint64_t)(x) + ((uint64_t)1 << 31) < ((uint64_t)1 << 32))
+#define PR__SMALL62(x) ((uint64_t)(x) + ((uint64_t)1 << 62) < ((uint64_t)1 << 63))
+    if (PR__SMALL31(p.a) & PR__SMALL31(p.b) & PR__SMALL31(p.c) & PR__SMALL31(p.d) &
+        PR__SMALL31(q.a) & PR__SMALL31(q.b) & PR__SMALL31(q.c) & PR__SMALL31(q.d)) {
+        /* |components| <= 2^31, so each norm <= 2^64: held in u128. */
+        /* each square <= 2^62 fits int64; sums done unsigned */
+        unsigned __int128 np = (unsigned __int128)((uint64_t)(p.a*p.a) + (uint64_t)(p.b*p.b)) + ((uint64_t)(p.c*p.c) + (uint64_t)(p.d*p.d));
+        unsigned __int128 nq = (unsigned __int128)((uint64_t)(q.a*q.a) + (uint64_t)(q.b*q.b)) + ((uint64_t)(q.c*q.c) + (uint64_t)(q.d*q.d));
+        /* np, nq <= 2^64, so np * nq <= 2^128 - could wrap only at exactly 2^128,
+           i.e. np = nq = 2^64; that case clearly fails the test below. */
+        if (np > (unsigned __int128)INT64_MAX || nq > (unsigned __int128)INT64_MAX) {
+            if (np != 0 && nq != 0) return 0;
+        } else if (np * nq > (unsigned __int128)INT64_MAX) return 0;
+        *out = pr_quat_mul(p, q);   /* safe: N(p) N(q) <= INT64_MAX (or a factor is 0) */
+        return 1;
+    }
+    if (PR__SMALL62(p.a) & PR__SMALL62(p.b) & PR__SMALL62(p.c) & PR__SMALL62(p.d) &
+        PR__SMALL62(q.a) & PR__SMALL62(q.b) & PR__SMALL62(q.c) & PR__SMALL62(q.d)) {
+        typedef __int128 i128; typedef unsigned __int128 u128;
+        /* |terms| < 2^124, sums < 2^126: exact in i128 */
+        i128 r0 = (i128)p.a*q.a - (i128)p.b*q.b - (i128)p.c*q.c - (i128)p.d*q.d;
+        i128 r1 = (i128)p.a*q.b + (i128)p.b*q.a + (i128)p.c*q.d - (i128)p.d*q.c;
+        i128 r2 = (i128)p.a*q.c - (i128)p.b*q.d + (i128)p.c*q.a + (i128)p.d*q.b;
+        i128 r3 = (i128)p.a*q.d + (i128)p.b*q.c - (i128)p.c*q.b + (i128)p.d*q.a;
+        /* if the norm fits, every |r_i| <= sqrt(INT64_MAX) < 2^32, so rejecting
+           |r_i| > 2^32 is safe; afterwards each square <= 2^64 (no overflow) */
+        const i128 lim = (i128)1 << 32;
+        if (r0 > lim || r0 < -lim || r1 > lim || r1 < -lim || r2 > lim || r2 < -lim || r3 > lim || r3 < -lim) return 0;
+        if ((u128)(r0*r0) + (u128)(r1*r1) + (u128)(r2*r2) + (u128)(r3*r3) > (u128)INT64_MAX) return 0;
+        *out = pr_quat_make((int64_t)r0, (int64_t)r1, (int64_t)r2, (int64_t)r3);
+        return 1;
+    }
+#undef PR__SMALL62
+#undef PR__SMALL31
+#endif
+    return pr__quat_mul_checked_portable(p, q, out);
 }
 
 PR_INLINE int64_t pr__gcd(int64_t x, int64_t y) {
@@ -319,7 +391,7 @@ PR_INLINE pr_imat pr_quat_matrix(pr_quat q) {
     R.N = aa + bb + cc + dd;
     return R;
 }
-/* By bound (b), the matrix is overflow-free iff the norm is. */
+/* By bound (b), the matrix is overflow-free if the norm is (and pr_imat holds N). */
 PR_INLINE int pr_quat_matrix_checked(pr_quat q, pr_imat *R) {
     int64_t N;
     if (!pr_quat_norm_checked(q, &N)) return 0;
@@ -403,7 +475,9 @@ PR_INLINE void pr_imat_apply_to_double(const pr_imat *R, const int64_t v[3], dou
 /* q = round(K * (cos(t/2), sin(t/2) * axis/|axis|)).  Returns 0 if the axis is
  * zero, K is not in [1, 3.0e9], or the rounded quaternion is zero.
  * Error: rotation(q) differs from the exact rotation by at most
- * 2*sqrt(2) * asin(1/K)  (Frobenius norm) ~ 2.83/K. */
+ * 2*sqrt(2) * asin(1/K)  (Frobenius norm) ~ 2.83/K  (paper derivation, not
+ * machine-checked).  Uses libm sin/cos: q may differ across platforms (see
+ * REPRODUCIBILITY at the top). */
 PR_INLINE int pr_quat_from_axis_angle(double ax, double ay, double az, double angle,
                                       double K, pr_quat *out) {
     double n = sqrt(ax*ax + ay*ay + az*az), s, c;

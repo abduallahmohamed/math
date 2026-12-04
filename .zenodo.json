@@ -1,0 +1,18 @@
+{
+  "title": "Rational Rotations Have Prime Factors: A Machine-Checked Proof and an Exact Rotation Library",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>Every rotation of R^3 with rational matrix entries is a product of <em>prime rotations</em>, the rotations induced by integer quaternions of prime norm. This release contains a Lean 4 + Mathlib formalization of this result, with no <code>sorry</code> and only the standard axioms. It proves existence; uniqueness up to unit migration for primitive products of odd primes; the parametrization of SO(3,Q) by integer quaternions; the exact count of primitive quaternions of norm p^k; and an explicit error bound for approximating real rotations.</p><p>It also contains a tested header-only C99 library for exact rotations, with an octahedral fast path, overflow-checked integer arithmetic and benchmarks; a Python reference implementation; and the paper (LaTeX + PDF).</p><p>The classical theory is due to Lipschitz, Hurwitz and Pall. The contribution is the mechanization and the engineering artifact. The project folder is <code>prime-rotations/</code>.</p>",
+  "creators": [
+    {"name": "Mohamed, Abduallah"},
+    {"name": "Claude (Anthropic)", "affiliation": "AI system: Claude Opus 5.5 and Claude Fable 5.2"},
+    {"name": "Gemini (Google)", "affiliation": "AI system"}
+  ],
+  "keywords": ["rotations", "quaternions", "SO(3)", "Lean 4", "formal verification", "number theory", "Hurwitz quaternions", "exact arithmetic"],
+  "license": "cc-by-4.0",
+  "related_identifiers": [
+    {"identifier": "https://github.com/abduallahmohamed/math", "relation": "isSupplementTo", "resource_type": "software"},
+    {"identifier": "https://abduallahmohamed.com", "relation": "isDocumentedBy", "resource_type": "other"}
+  ],
+  "notes": "Code (Lean, C, Python) is licensed under Apache-2.0 (prime-rotations/LICENSE); the paper is CC BY 4.0 (prime-rotations/paper/LICENSE)."
+}
