@@ -1,5 +1,7 @@
 # primerot v1.2 — differential testing, coverage, mutation testing, comparison representations, cross-platform CI
 
+> **Note on the octahedral index table.** Composing the 24 cube rotations through the group's 24×24 Cayley table is a long-established technique (Rubik's-cube solvers such as Kociemba's two-phase solver and min2phase, voxel engines, GAP, the `cube-rotations` crate). Its speed over general rotation products is the expected space-for-time trade-off on a finite group, not a contribution of this library. The fair same-group comparison is table versus signed-permutation struct: 4.2–4.4× in throughput and 2.6× in latency.
+
 This file has two parts:
 - **v1.2 sections** (this part): new work, and a fresh, clock-calibrated -O2 benchmark run on the same Apple M3, produced on 2026-12-04 by `python3 run_bench.py --procs 10`.
 - **The complete v1.1 report**, archived unchanged at the end. Its CSVs are in `v1.1/`. Its absolute timings were measured at a reduced clock; see "Clock" below. Its paired ratios are the comparable quantity.

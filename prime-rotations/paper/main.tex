@@ -32,7 +32,7 @@
 \title{Rational Rotations Have Prime Factors:\\
 A Machine-Checked Proof and an Exact Rotation Library}
 \author{Abduallah Mohamed\\\small\url{https://abduallahmohamed.com} \and Claude (Anthropic)\thanks{AI system: Claude Opus 5.5 and Claude Fable 5.2.} \and Gemini (Google)\thanks{AI system.}}
-\date{December 2026 --- version 1.4}
+\date{December 2026 --- version 1.5}
 
 \begin{document}
 \sloppy
@@ -50,14 +50,13 @@ axioms. It also proves that, for an odd prime $p$, exactly $4(p+1)p^{k-1}$ disti
 from primitive quaternions of norm $p^k$, and it gives an essentially tight error bound, $2\sqrt2/K$ in the Frobenius norm, for approximating real
 rotations by exact rational ones. Separately, we provide a header-only C99 library. It is tested, not verified,
 and it is differentially tested against the Lean definitions on 20{,}760 cases, with $100\%$ line and
-$99.6\%$ branch coverage. On an Apple M3, composing rotations of the cube through a $24\times24$ table
-takes $0.29$\,ns, which is $4.8\times$ faster than a double-precision quaternion product and $7.6\times$
-faster than a double-precision matrix product (95\% confidence intervals exclude~$1$). Preliminary runs on x86-64 and ARM64 Linux
-show the same ordering, with ratios of $4.4$--$7.9\times$ and $7.6$--$15.8\times$. Applying an exact integer rotation to a vector costs
+$99.6\%$ branch coverage. For the 24 rotations of the cube, the library uses the standard technique of
+composing through the group's precomputed $24\times24$ Cayley table, as Rubik's-cube solvers and voxel engines do. We report its
+measured cost as a baseline for engineers, not as a contribution. Applying an exact integer rotation to a vector costs
 $1.3$--$2.9\times$ as much as a double-precision matrix, depending on the platform. In return it gives exact, bit-reproducible integer
-results within documented overflow bounds. Among exact encodings, the integer quaternion dominates a rational matrix
-with a common denominator. For general rotations, however, it is \emph{less} compact than standard ``smallest-three'' quantization. All methods are $O(1)$ per
-vector, so every gain is a constant factor.
+results within documented overflow bounds, as integer arithmetic does in general. As the operation counts predict, the integer quaternion is cheaper than an
+exact rational matrix with a common denominator. For general rotations, however, it is \emph{less} compact than standard ``smallest-three''
+quantization. All methods are $O(1)$ per vector, so every gain is a constant factor.
 \end{abstract}
 
 \section{Introduction}
@@ -72,7 +71,7 @@ that must be certified or reproduced bit-for-bit across machines.
 This paper formalizes classical results on integer quaternions, phrased as an \emph{exact} arithmetic for
 rotations, and builds an engineering library on top. It contains no new mathematics: every
 theorem below has a classical counterpart, and our contribution is that each is machine-checked and stated
-for rotations. The organizing fact is classical. Under the Euler--Rodrigues map, an integer quaternion
+for rotations. The organizing fact is classical. Under the Euler--Rodrigues map~\cite{rodrigues,cayley1846}, an integer quaternion
 $q=a+bi+cj+dk$ induces the rational rotation $M(q)/\N(q)$, where $\N(q)=a^2+b^2+c^2+d^2$. The
 arithmetic of integer quaternions then becomes an arithmetic of rotations.
 \begin{itemize}
@@ -85,7 +84,7 @@ arithmetic of integer quaternions then becomes an arithmetic of rotations.
 \begin{enumerate}
   \item A Lean~4/Mathlib formalization (about 3,600 lines) of:
   \begin{itemize}
-    \item the octahedral group, proved to be both $\SO(3,\mathbb{Z})$ and the rotation group of the cube (Theorem~\ref{thm:cube});
+    \item the octahedral group, proved to be both $\SO(3,\mathbb{Z})$ and the rotation group of the cube (classical; Theorem~\ref{thm:cube});
     \item the integer-quaternion parametrization of $\SO(3,\mathbb{Q})$;
     \item existence (Theorem~\ref{thm:main}) of prime factorizations of rotations, and their uniqueness for primitive products of odd primes (Theorems~\ref{thm:unique} and~\ref{thm:uniquerot});
     \item an essentially tight approximation bound, $2\sqrt2/K$ in the Frobenius norm (Theorem~\ref{thm:approx});
@@ -103,9 +102,18 @@ arithmetic of integer quaternions then becomes an arithmetic of rotations.
 The mathematics of integer quaternions is classical:
 \begin{itemize}
   \item Lipschitz~\cite{lipschitz}, Hurwitz~\cite{hurwitz} and Pall~\cite{pall}, with a modern treatment in Conway and Smith~\cite{conwaysmith};
-  \item the use of prime-norm rotations as generators, which underlies the work of Lubotzky, Phillips and Sarnak~\cite{lps} and the ``golden gates'' of Parzanchevski and Sarnak~\cite{psgg}.
+  \item the use of prime-norm rotations as generators, which underlies the work of Lubotzky, Phillips and Sarnak~\cite{lps} and the ``golden gates'' of Parzanchevski and Sarnak~\cite{psgg};
+  \item the Euler--Rodrigues parametrization of rotations by quaternions~\cite{rodrigues,cayley1846}, and the fact that the 24 signed permutations of determinant~$1$ are $\SO(3,\mathbb{Z})$, the rotation group of the cube;
+  \item exact rational approximation of rotations for robust geometric computation, by Canny, Donald and Ressler~\cite{cdr} and by Milenkovic and Milenkovic~\cite{milenkovic}.
 \end{itemize}
-Our contribution is the mechanization, its phrasing for rotations, and the engineering artifact. Our search of Mathlib, the Lean FLT project, Isabelle's AFP, HOL Light, Coq and PVS (Section~\ref{sec:related}) found no earlier mechanized proof of these factorization, uniqueness or counting results, whether stated for quaternions or for rotations.
+The engineering techniques we use are also standard, and we claim none of them:
+\begin{itemize}
+  \item composing the 24 cube rotations through the group's Cayley table~\cite{cayley1854}, with a 5-bit orientation code. Rubik's-cube solvers~\cite{kociembasw,min2phase}, voxel engines, group-theory software such as GAP, and libraries such as \texttt{cube-rotations}~\cite{cuberotations} do the same;
+  \item integer and fixed-point arithmetic for reproducibility;
+  \item smallest-three quaternion quantization~\cite{fiedler};
+  \item differential testing~\cite{mckeeman} and mutation testing~\cite{demillo}.
+\end{itemize}
+Our contribution is the mechanization, its phrasing for rotations, and a tested engineering artifact that packages these standard techniques behind the formal specification. Our search of Mathlib, the Lean FLT project, Isabelle's AFP, HOL Light, Coq and PVS (Section~\ref{sec:related}) found no earlier mechanized proof of these factorization, uniqueness or counting results, whether stated for quaternions or for rotations.
 
 \section{The two layers}
 
@@ -377,7 +385,9 @@ already comes from an integer quaternion.
 
 \section{Approximating arbitrary rotations}
 
-A real rotation, such as $37.5^\circ$ about the axis $(1,2,3)$, is rarely rational. We approximate it
+A real rotation, such as $37.5^\circ$ about the axis $(1,2,3)$, is rarely rational. Rational approximation of rotations for exact
+computation goes back to Canny, Donald and Ressler~\cite{cdr} and to Milenkovic and Milenkovic~\cite{milenkovic}. We use the simplest such
+scheme, without claiming it is optimal in bit size; our contribution here is the machine-checked error bound. We approximate it
 by rounding its unit quaternion at scale $K$.
 
 \begin{theorem}[\lean{round\_rotation\_frobenius}, \lean{round\_rotation\_frobenius\_norm}]\label{thm:approx}
@@ -395,7 +405,8 @@ The proof rests on an exact identity (\lean{frob\_identity}), proved by \texttt{
 \sum_{i,j}\big(\N(u)M(x)-\N(x)M(u)\big)_{ij}^2 \;=\; 8\,\N(x)\N(u)\big(\N(x)\N(u)-(x\cdot u)^2\big).
 \]
 For unit $u$ this says that $\|R(x)-R(u)\|_F=2\sqrt2\,\sin\varphi$, where $\varphi$ is the angle between $x$
-and $u$ in $\mathbb{R}^4$. Rounding moves $Ku$ by at most $1$, so $\sin\varphi\le1/K$.
+and $u$ in $\mathbb{R}^4$. This is the standard chordal-distance relation between rotations and quaternions~\cite{huynh}; we formalize it as a
+polynomial identity. Rounding moves $Ku$ by at most $1$, so $\sin\varphi\le1/K$.
 \begin{itemize}
   \item \emph{The bound is essentially tight.} Over 2,000 random axis-angle samples, the measured maximum error is $2.40/K$ to $2.69/K$, against the proved $2\sqrt2/K\approx2.83/K$.
   \item \emph{It is informative for every $K\ge2$.} The entrywise bound is then at most $\sqrt2<2$.
@@ -504,7 +515,7 @@ Composition (ns) & Throughput, L1 & Throughput, large & Latency (chain)\\
 double $3\times3$ matrix & 2.22 [2.22, 2.22] & 3.35 [3.34, 3.36] & 3.30 [3.30, 3.30]\\
 double quaternion & 1.40 [1.39, 1.40] & 1.40 [1.40, 1.41] & 4.00 [3.99, 4.00]\\
 octahedral, perm/sign struct & 1.24 [1.23, 1.25] & 1.30 [1.29, 1.30] & 5.08 [5.08, 5.08]\\
-octahedral, index ($24\times24$ table) & \textbf{0.29 [0.29, 0.29]} & \textbf{0.29 [0.29, 0.29]} & \textbf{1.99 [1.99, 1.99]}\\
+octahedral, Cayley table ($24\times24$) & 0.29 [0.29, 0.29] & 0.29 [0.29, 0.29] & 1.99 [1.99, 1.99]\\
 exact integer quaternion (\texttt{int64}) & 2.74 [2.74, 2.75] & 2.75 [2.75, 2.76] & 3.22 [3.22, 3.23]\\
 \quad overflow-checked & 5.26 [5.23, 5.27] & 5.35 [5.34, 5.36] & 8.40 [8.30, 8.53]\\
 exact rational matrix (\texttt{int64}) & 4.53 [4.53, 4.55] & 4.85 [4.79, 4.96] & 4.98 [4.95, 5.17]\\
@@ -529,7 +540,7 @@ double quaternion (optimized) & 0.92 [0.92, 0.92] & 0.95 [0.95, 0.95]\\
 octahedral, generic per-vector, float & 0.40 [0.40, 0.40] & 0.49 [0.48, 0.51]\\
 octahedral, array apply, float & 0.27 [0.27, 0.28] & 0.28 [0.28, 0.29]\\
 octahedral, array apply, double & 0.38 [0.36, 0.40] & 0.56 [0.55, 0.57]\\
-octahedral, array apply, \texttt{int32} & \textbf{0.26 [0.24, 0.27]} & \textbf{0.24 [0.24, 0.25]}\\
+octahedral, array apply, \texttt{int32} & 0.26 [0.24, 0.27] & 0.24 [0.24, 0.25]\\
 exact integer quaternion (\texttt{int64}) & 1.50 [1.50, 1.50] & 1.56 [1.56, 1.57]\\
 \quad overflow-checked & 2.75 [2.65, 2.76] & 2.58 [2.54, 2.59]\\
 exact rational matrix (\texttt{int64}) & 1.50 [1.50, 1.50] & 1.56 [1.56, 1.57]\\
@@ -578,7 +589,7 @@ Max.\ error $\varepsilon$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-5}$ & $10^
 integer quaternion (canonical sign), bits & 39 & 51 & 63 & 75 & 91\\
 \quad scale $K$ needed & 256 & 2550 & 25214 & 257601 & 2643022\\
 exact rational matrix (9 numerators $+$ denominator), bits & 179 & --- & --- & --- & 439\\
-smallest-three quantization, bits & \textbf{29} & \textbf{41} & \textbf{50} & \textbf{59} & \textbf{71}\\
+smallest-three quantization~\cite{fiedler}, bits & \textbf{29} & \textbf{41} & \textbf{50} & \textbf{59} & \textbf{71}\\
 float32 quaternion, bits & 128 & 128 & 128 & 128 & 128\\
 Q1.30 fixed-point quaternion, bits (error $2.5\times10^{-9}$) & 128 & 128 & 128 & 128 & 128\\
 \bottomrule
@@ -598,7 +609,7 @@ We compared two alternatives that an engineer might choose instead (Tables~\ref{
         error is $3.7\times10^{-8}$ after $10^3$ compositions and $1.3\times10^{-6}$ after $10^6$, with norm drift $1.8\times10^{-7}$. Composition is
         $1.3\times$ slower than the exact integer quaternion, and $2.6\times$ slower than a double quaternion.
 \end{itemize}
-So among exact encodings, the integer quaternion dominates the rational matrix: the same apply cost, cheaper composition, and less storage.
+So among exact encodings, the integer quaternion beats the rational matrix, as the operation counts predict (16 versus 27 multiplications, 4 versus 10 integers): the same apply cost, cheaper composition, and less storage.
 Among reproducible ones, it trades overflow for exactness, while fixed point trades exactness for boundedness.
 
 \paragraph{Cross-checking the C library against Lean.}
@@ -628,8 +639,9 @@ This is strong evidence, but not proof, that the C code agrees with the specific
         hand-picked fault of the listed kinds escapes the tests.
   \item \emph{Bugs that need specific input combinations.} The tests do not rule these out. The integer functions are straight-line
         polynomial arithmetic of fixed degree with no data-dependent loops, so a wrong result needs either a wrong formula or an overflow.
-        A wrong formula would have to agree with Lean on all 20{,}760 corpus points, including random ones in five magnitude bands;
-        for a fixed-degree polynomial identity, that is implausible unless the formulas are equal. Overflow is excluded by the checked functions, whose
+        A wrong formula would have to agree with Lean on all 20{,}760 corpus points. For the randomly sampled points, in five magnitude bands,
+        the Schwartz--Zippel argument~\cite{schwartz} makes agreement of two distinct fixed-degree polynomials improbable. This argument does not
+        cover the structured boundary cases, which are checked individually. Overflow is excluded by the checked functions, whose
         boundary behaviour is tested on both sides of every documented limit.
   \item \emph{Out of scope.} Compiler miscompilation, and platform behaviour outside the C99 integer model, such as non-two's-complement
         representations, are not covered. Three compilers and three architectures (Section~\ref{sec:xplat}) give some diversity.
@@ -677,7 +689,7 @@ Q1.30 fixed compose vs.\ \texttt{int64} quaternion, L1 / large & 0.75 / 0.75 & 0
 \begin{itemize}
   \item \emph{Robust across all three platforms:}
   \begin{itemize}
-    \item octahedral index composition is $4.4$--$7.9\times$ faster than a double quaternion product and $7.6$--$15.8\times$ faster than a double matrix product;
+    \item Cayley-table composition in the 24-element group is $4.4$--$7.9\times$ faster than a general double quaternion product and $7.6$--$15.8\times$ faster than a general matrix product. This is the expected space-for-time trade-off; at large array sizes it is partly a data-width effect;
     \item exact integer application is slower than a double matrix, by $1.3$--$2.9\times$;
     \item the exact rational matrix composes more slowly than the integer quaternion.
   \end{itemize}
@@ -690,9 +702,18 @@ Q1.30 fixed compose vs.\ \texttt{int64} quaternion, L1 / large & 0.75 / 0.75 & 0
 
 \paragraph{Interpretation.}
 \begin{itemize}
-  \item \emph{Octahedral composition.} The index table is $4.8\times$ faster than a double quaternion product, and $7.6\times$ (in L1) to
-        $11.4\times$ (large arrays) faster than a double matrix product in throughput. In latency it is $1.66\times$ faster than a matrix chain. It is exact.
-        It is, however, a lookup in a finite group of 24 elements, not a general rotation product.
+  \item \emph{Octahedral composition.} The index table is the group's Cayley table, a long-established technique~\cite{cayley1854,kociembasw,cuberotations}.
+        It is a lookup in a 576-byte, L1-resident table for a 24-element group, not a rotation algorithm and not a general rotation product.
+        \begin{itemize}
+          \item \emph{Same-group comparison.} Against the same group stored as signed permutations, the table is $4.2$--$4.4\times$ faster in throughput and $2.6\times$
+                in latency (Table~\ref{tab:comp}).
+          \item \emph{Against general products.} A lookup costs about $1.2$ cycles of throughput and $8$ cycles in a dependent chain, against
+                16 multiplications and 12 additions for a quaternion product and 27 and 18 for a matrix product. Hence the expected ratios: $4.8\times$ against
+                a double quaternion product and $7.6\times$ against a double matrix product in L1. The $11.4\times$ figure for large arrays mostly reflects moving
+                3 bytes per element instead of 216.
+        \end{itemize}
+        What this work adds is the proof that the 24 table elements are exactly $\SO(3,\mathbb{Z})$ (Theorem~\ref{thm:cube}). The C table itself is checked
+        exhaustively, all 576 products, against the struct composition; it is not part of the Lean differential test.
   \item \emph{Octahedral application.} The \texttt{int32} array loop is $1.08$--$1.19\times$ faster than a float matrix. The float array loop
         ties the float matrix. The generic per-vector function is slower.
   \item \emph{Exact integer layer.} Applying a rotation costs about $2.7$--$2.9\times$ a double matrix, and the checked version about
@@ -709,7 +730,7 @@ The exactness, reproducibility, overflow and storage guidance below is platform-
 
 \paragraph{Use exact rotations for:}
 \begin{itemize}
-  \item voxel, tile and grid worlds with 24 orientations: 5-bit codes and the fastest composition;
+  \item voxel, tile and grid worlds with 24 orientations: the standard 5-bit code and Cayley-table composition that such engines already use. The library provides a tested table tied to Theorem~\ref{thm:cube};
   \item lockstep simulation and replays: bit-identical integer results on every machine;
   \item exact geometry and CAD predicates: no epsilons;
   \item crystallographic symmetry;
@@ -764,7 +785,7 @@ Ross and Selinger~\cite{rossselinger} gave optimal approximations of $z$-rotatio
 as a compressed rotation encoding that can be composed without decoding. We leave this to future work.
 
 \paragraph{Rotation sampling and compression.}
-Uniform deterministic grids on $\SO(3)$, for example via the Hopf fibration~\cite{yershova}, and quantization schemes such as ``smallest three'' encode rotations compactly. Their codes are not closed under composition.
+Uniform deterministic grids on $\SO(3)$, for example via the Hopf fibration~\cite{yershova}, and quantization schemes such as ``smallest three''~\cite{fiedler} encode rotations compactly. Their codes are not closed under composition.
 
 \paragraph{Formal proofs and prior mechanizations.}
 Our development builds on Lean~4~\cite{lean4} and Mathlib~\cite{mathlib}. To substantiate the
@@ -881,6 +902,19 @@ take legal or ethical responsibility for a publication; that responsibility rest
 \bibitem{afpquat} L.~C.~Paulson. Quaternions. \emph{Archive of Formal Proofs}, 2018. \url{https://isa-afp.org/entries/Quaternions.html}.
 \bibitem{gabriellimaggesi} A.~Gabrielli and M.~Maggesi. Formalizing basic quaternionic analysis. In \emph{ITP 2017}, LNCS 10499, 225--240.
 \bibitem{coqrobot} R.~Affeldt and C.~Cohen. Formal foundations of 3D geometry to model robot manipulators. In \emph{CPP 2017}, 30--42.
+\bibitem{cayley1854} A.~Cayley. On the theory of groups, as depending on the symbolic equation $\theta^n=1$. \emph{Philosophical Magazine} 7 (1854), 40--47.
+\bibitem{rodrigues} O.~Rodrigues. Des lois g\'eom\'etriques qui r\'egissent les d\'eplacements d'un syst\`eme solide dans l'espace. \emph{J.\ Math.\ Pures Appl.} 5 (1840), 380--440.
+\bibitem{cayley1846} A.~Cayley. Sur quelques propri\'et\'es des d\'eterminants gauches. \emph{J.\ reine angew.\ Math.} 32 (1846), 119--123.
+\bibitem{cdr} J.~Canny, B.~R.~Donald and E.~K.~Ressler. A rational rotation method for robust geometric algorithms. In \emph{Proc.\ 8th ACM Symposium on Computational Geometry}, 1992, 251--260.
+\bibitem{milenkovic} V.~Milenkovic and V.~Milenkovic. Rational orthogonal approximations to orthogonal matrices. \emph{Computational Geometry} 7 (1997), 25--35.
+\bibitem{huynh} D.~Q.~Huynh. Metrics for 3D rotations: comparison and analysis. \emph{J.\ Math.\ Imaging and Vision} 35 (2009), 155--164.
+\bibitem{mckeeman} W.~M.~McKeeman. Differential testing for software. \emph{Digital Technical Journal} 10(1) (1998), 100--107.
+\bibitem{demillo} R.~A.~DeMillo, R.~J.~Lipton and F.~G.~Sayward. Hints on test data selection: help for the practicing programmer. \emph{IEEE Computer} 11(4) (1978), 34--41.
+\bibitem{schwartz} J.~T.~Schwartz. Fast probabilistic algorithms for verification of polynomial identities. \emph{J.\ ACM} 27(4) (1980), 701--717.
+\bibitem{kociembasw} H.~Kociemba. RubiksCube-TwophaseSolver (software), \texttt{symmetries.py}, group table \texttt{mult\_sym}. \url{https://github.com/hkociemba/RubiksCube-TwophaseSolver}.
+\bibitem{min2phase} S.~Chen. min2phase (software), \texttt{CubieCube.java}, table \texttt{SymMult}. \url{https://github.com/cs0x7f/min2phase}.
+\bibitem{cuberotations} \texttt{cube-rotations} 1.0.0 (Rust crate, 2024), 24- and 48-element lookup tables. \url{https://docs.rs/cube-rotations/1.0.0}.
+\bibitem{fiedler} G.~Fiedler. Snapshot compression. \emph{Gaffer On Games} (web article), 2015. \url{https://gafferongames.com/post/snapshot_compression/}.
 \end{thebibliography}
 
 \end{document}

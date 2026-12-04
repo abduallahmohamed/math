@@ -12,7 +12,7 @@ Every rotation of ℝ³ with rational matrix entries is a product of *prime rota
 |---|---|
 | [`paper/`](paper/) | The paper: LaTeX and PDF, CC BY 4.0. |
 | [`lean/PrimeRotations/`](lean/PrimeRotations/) | Lean 4 + Mathlib formalization, about 3,600 lines. No `sorry`; only the axioms `propext`, `Classical.choice` and `Quot.sound`. |
-| [`primerot/`](primerot/) | Header-only C99 library with tests (784,034 checks), a byte-for-byte cross-check against the Lean definitions, and benchmarks. **Tested, not formally verified.** |
+| [`primerot/`](primerot/) | Header-only C99 library with tests (784,089 checks), a 20,760-case byte-for-byte differential test against the Lean definitions, and benchmarks. **Tested, not formally verified.** |
 | [`prime_rotations.py`](prime_rotations.py) | Python reference implementation. |
 
 ## Machine-checked results (Lean 4)
@@ -29,36 +29,39 @@ Every rotation of ℝ³ with rational matrix entries is a product of *prime rota
   - A rotation determines its primitive quaternion up to sign.
   - The uniqueness theorem is also stated directly for rotations.
 - **Counting** (`Count3.lean`, `RotLevel.lean`): for an odd prime p, there are exactly 8(p+1)·p^(k−1) primitive quaternions of norm p^k, giving 4(p+1)·p^(k−1) distinct rotations.
-- **Approximation** (`ApproxTight.lean`): rounding K·u, for a unit quaternion u and K > 1, gives an exact rotation within 2√2/K of the target in the Frobenius norm. This is essentially tight: measured errors are up to 2.68/K. The proof rests on the identity ‖R(x)−R(u)‖_F = 2√2·sin φ.
+- **Approximation** (`ApproxTight.lean`): rounding K·u, for a unit quaternion u and K > 1, gives an exact rotation within 2√2/K of the target in the Frobenius norm. Measured maxima are 2.40–2.69/K, so the bound is nearly tight. The proof rests on the identity ‖R(x)−R(u)‖_F = 2√2·sin φ.
 
 **Limits:**
 - Uniqueness fails at the prime 2 in the Lipschitz order, for example (1+i)(1+j) = (1+j)(1+k).
 
-## Engineering results (Apple M3, clang -O2)
+## Engineering results (Apple M3, clang -O2, full clock)
 
-Each figure is the median of 10 processes with a 95% bootstrap confidence interval. All baselines use `restrict`, and the machine was otherwise quiet.
+Each figure is the median of 10 processes with a 95% bootstrap confidence interval. All baselines use `restrict`. The load average was 1.7–2.0 from desktop processes; a calibration row confirmed the full 4.04 GHz clock.
 
-| Composition | ns |
+| Composition (in L1) | ns |
 |---|---|
-| Cube rotation, 24×24 index table | **0.49 [0.49, 0.50]** |
-| Double quaternion product | 2.41 [2.41, 2.41] |
-| Double 3×3 matrix product | 3.75 [3.75, 3.75] |
-| Exact integer quaternion (int64) | 5.11 [5.11, 5.11] |
+| Cube rotation, 24×24 Cayley table | 0.29 [0.29, 0.29] |
+| Cube rotation, signed-permutation struct | 1.24 [1.23, 1.25] |
+| Double quaternion product | 1.40 [1.39, 1.40] |
+| Double 3×3 matrix product | 2.22 [2.22, 2.22] |
+| Exact integer quaternion (int64) | 2.74 [2.74, 2.75] |
 
-| Apply to a vector (in L1 cache) | ns |
+| Apply to a vector (in L1) | ns |
 |---|---|
-| Cube layer, int32, array loop | **0.42 [0.40, 0.45]** |
-| Float 3×3 matrix | 0.48 [0.47, 0.53] |
-| Double 3×3 matrix | 0.90 [0.90, 0.91] |
-| Exact integer quaternion (int64) | 2.78 [2.78, 2.79] |
+| Cube layer, int32, array loop | 0.26 [0.24, 0.27] |
+| Float 3×3 matrix | 0.28 [0.27, 0.29] |
+| Double 3×3 matrix | 0.51 [0.51, 0.52] |
+| Exact integer quaternion (int64) | 1.50 [1.50, 1.50] |
 
 What these numbers mean:
-- **Cube-rotation composition** is 4.9× faster than a double quaternion product and 7.6× faster than a double matrix product, and exact. Paired confidence intervals exclude 1. It is a lookup in a 24-element group, not a general rotation product.
-- **The exact integer layer** is about 3× slower than a double matrix when applying a rotation. In exchange, its integer results are bit-reproducible within the documented overflow bounds. The axis–angle input step uses the platform's `sin`/`cos`.
+- **Cube-rotation composition uses the group's Cayley table,** a long-established technique (Rubik's-cube solvers, voxel engines, group-theory software). It is a lookup in a 24-element group, not a general rotation product, so its speed over general products is the expected space-for-time trade-off. Our contribution here is the proof that these 24 elements are exactly SO(3,ℤ), not the speed.
+  - The fair same-group comparison is table versus signed-permutation struct: 4.2× faster in throughput, 2.6× in latency.
+  - Against general double products it is 4.8× faster than a quaternion product and 7.6× faster than a matrix product.
+- **The exact integer layer** is about 2.7–2.9× slower than a double matrix when applying a rotation on the M3, and 1.3–2.9× across platforms. In exchange, its integer results are bit-reproducible within the documented overflow bounds, as with any integer arithmetic. The axis–angle input step uses the platform's `sin`/`cos`.
 - **Storage:** for general rotations, the integer encoding needs 10–20 more bits than standard "smallest-three" quantization.
 - **No asymptotic speedup:** every method is O(1) per vector.
 
-See [`primerot/RESULTS.md`](primerot/RESULTS.md) for all rows, chain latencies and the storage table. Section 7 of the paper is a guide for engineers.
+See [`primerot/RESULTS.md`](primerot/RESULTS.md) for all rows, chain latencies, the storage table and the x86-64 and ARM64 runs. Section 7 of the paper is a guide for engineers.
 
 ## Prior work
 
