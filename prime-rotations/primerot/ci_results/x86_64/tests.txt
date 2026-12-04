@@ -1,0 +1,6 @@
+    K=1e+08    max err=2.687e-08  err*K=2.687
+784089 checks, 0 failures
+ALL TESTS PASSED
+[-DPR_NO_BUILTINS] ALL TESTS PASSED
+[-DPR_NO_INT128] ALL TESTS PASSED
+alt_reps tests: 442850 checks, 0 failures

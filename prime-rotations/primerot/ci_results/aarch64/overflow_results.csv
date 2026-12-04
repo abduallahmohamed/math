@@ -1,0 +1,17 @@
+family,method,chains,median_factors,min_factors,max_factors,mean_factors
+odd prime norm p<=97,quaternion, checked,2000,10,9,13,10.416
+odd prime norm p<=97,quaternion, checked + content gcd,2000,10,9,14,10.489
+odd prime norm p<=97,ratmat, checked,2000,10,9,13,10.416
+odd prime norm p<=97,ratmat, checked + gcd reduce,2000,10,9,14,10.489
+prime norm p<=97 incl. 2,quaternion, checked,2000,10,9,13,10.426
+prime norm p<=97 incl. 2,quaternion, checked + content gcd,2000,10,9,14,10.500
+prime norm p<=97 incl. 2,ratmat, checked,2000,10,9,13,10.426
+prime norm p<=97 incl. 2,ratmat, checked + gcd reduce,2000,10,9,14,10.505
+K=1000 approximations,quaternion, checked,2000,3,3,3,3.000
+K=1000 approximations,quaternion, checked + content gcd,2000,3,3,3,3.000
+K=1000 approximations,ratmat, checked,2000,3,3,3,3.000
+K=1000 approximations,ratmat, checked + gcd reduce,2000,3,3,3,3.000
+norm-2 factors only (the 24 of norm 2),quaternion, checked,2000,62,62,62,62.000
+norm-2 factors only (the 24 of norm 2),quaternion, checked + content gcd,2000,200,200,200,200.000
+norm-2 factors only (the 24 of norm 2),ratmat, checked,2000,62,62,62,62.000
+norm-2 factors only (the 24 of norm 2),ratmat, checked + gcd reduce,2000,200,200,200,200.000

@@ -1,0 +1,7 @@
+cross-check: 20760 cases (15250 Q: qnorm+rotInt, 5510 P: qmul+qnorm)
+  int128 text identical to Lean:        20760 / 20760
+  int64 checked text identical to Lean: 18888 / 18888 (cases fitting int64)
+  overflow correctly reported:          1872 / 1872 (cases beyond int64)
+  failures: 0
+CROSS-CHECK PASSED
+Python oracle == Lean output (byte-identical)
