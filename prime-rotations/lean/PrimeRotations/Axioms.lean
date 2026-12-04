@@ -69,3 +69,11 @@ open PrimeRotations
 #print axioms red_mul_eq_zero_iff
 #print axioms backtrack_orbit
 #print axioms card_primQuats_seven_sq
+#print axioms primSet_step
+#print axioms ncard_normSq_eq_zero
+#print axioms exists_param
+#print axioms ncard_normSet_prime
+#print axioms ncard_primSet_prime_pow
+#print axioms ncard_primitive_prime_pow
+#print axioms card_primQuatsOfNorm_prime_pow
+#print axioms card_quatsOfNorm_prime

@@ -226,7 +226,7 @@ theorem rotation_factorization_unique (q : ℍ[ℤ]) (hq : Primitive q) (l l' : 
 
 The number of primitive integer quaternions of norm `p ^ k` is `8 (p + 1) p ^ (k - 1)`, i.e.
 `(p + 1) p ^ (k - 1)` up to the 8 units.  Only the instances below are verified, by kernel
-computation; the general statement is not formalised. -/
+computation; the general statement is `card_primQuatsOfNorm_prime_pow` in `Count3.lean`. -/
 
 /-- Integer quaternions of norm `n` that are not divisible by `p`. -/
 def primQuatsOfNorm (p : ℤ) (n : ℕ) : Finset (ℤ × ℤ × ℤ × ℤ) :=

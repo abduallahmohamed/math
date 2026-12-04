@@ -5,10 +5,11 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Towards counting rotations of prime word length `k` (partial)
+# Towards counting rotations of prime word length `k`
 
-The general count `#{primitive q : N(q) = p ^ k} = 8 (p + 1) p ^ (k - 1)` is **not** proved here.
-What is proved is the combinatorial heart of the recursion `p ^ k → p ^ (k + 1)`:
+The general count `#{primitive q : N(q) = p ^ k} = 8 (p + 1) p ^ (k - 1)` is proved in
+`PrimeRotations/Count3.lean`.  This file has the combinatorial heart of the recursion
+`p ^ k → p ^ (k + 1)`:
 among the quaternions `π` of norm `p`, those for which `π * r` stops being primitive
 ("backtracking") form exactly one orbit `{ε * π₀ : ε a unit}` (`backtrack_orbit`),
 plus one more kernel-checked instance of the count.

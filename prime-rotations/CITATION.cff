@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Rotations Have Prime Factors: A Machine-Checked Exact Arithmetic for 3D Rotations"
+authors:
+  - family-names: Mohamed
+    given-names: Abduallah
+  - name: "Claude (Anthropic)"
+  - name: "Gemini (Google)"
+date-released: 2026-12-03
+repository-code: "https://github.com/abduallahmohamed/math"
+license: Apache-2.0
+type: software
+keywords:
+  - rotations
+  - quaternions
+  - Lean 4
+  - formal verification
+  - SO(3)
+  - number theory

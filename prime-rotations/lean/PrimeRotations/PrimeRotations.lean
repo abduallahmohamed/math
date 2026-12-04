@@ -6,3 +6,4 @@ import PrimeRotations.Unique
 import PrimeRotations.Surj
 import PrimeRotations.Approx
 import PrimeRotations.Count2
+import PrimeRotations.Count3

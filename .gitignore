@@ -6,17 +6,25 @@ lean/**/.lake/
 *.o
 *.out
 *.dSYM/
-primerot/test_primerot
-primerot/bench_primerot
-primerot/bench
-primerot/test
+prime-rotations/primerot/test_primerot
+prime-rotations/primerot/bench_primerot
+prime-rotations/primerot/bench
+prime-rotations/primerot/test
 
 # Python
 __pycache__/
 *.pyc
 
 # Source material kept out of the repo (flawed Gemini chat export)
-*.pdf
+Primes as Orthogonal Basis - Google Gemini.pdf
+
+# LaTeX build files (main.pdf is tracked)
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
 
 # OS
 .DS_Store
