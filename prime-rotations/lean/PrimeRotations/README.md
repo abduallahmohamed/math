@@ -18,6 +18,7 @@ Toolchain: see `lean-toolchain` (Lean `v4.37.0-rc2`, Mathlib `v4.37.0-rc2`).
 | `Unique.lean` | Uniqueness up to unit migration | `left_prime_factor_unique`, `factorization_unique`, `rotation_factorization_unique` |
 | `Surj.lean` | Surjectivity onto SO(3, ℚ) | `exists_int_quat_of_SO3`, `SO3_eq_prod_prime_rotations` |
 | `Approx.lean` | Rounding error bound over ℝ | `round_rotation_error` (max-entry error ≤ 36 / K, K ≥ 2) |
+| `ApproxTight.lean` | Tight Frobenius rounding bound | `frob_identity`, `round_rotation_frobSq` (≤ 8/K²), `round_rotation_frobenius` / `round_rotation_frobenius_norm` (≤ 2√2/K, K > 1), `round_rotation_arcsin`, `round_rotation_entry` |
 | `Count2.lean` | Backtracking | `red_mul_eq_zero_iff`, `backtrack_orbit` |
 | `Count3.lean` | General counts | `ncard_normSet_prime` / `card_quatsOfNorm_prime` (8(p+1)), `primSet_step`, `card_primQuatsOfNorm_prime_pow`, `ncard_primitive_prime_pow` (8(p+1)p^(k-1)), `ncard_normSq_eq_zero` |
 | `RotLevel.lean` | Rotation-level statements | `eq_or_eq_neg_of_rotQ_eq`, `eq_or_eq_neg_of_rotRat_eq`, `factorization_unique_of_rotRat_eq`, `rotation_factorization_unique_of_rotRat_eq`, `ncard_rotQ_image_primSet` / `ncard_rotRat_image_primSet` (4(p+1)p^(k-1)), `closure_RX_RY_RZ`, `card_rot_norm_two` |

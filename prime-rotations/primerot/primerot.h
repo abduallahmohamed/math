@@ -14,10 +14,16 @@
  *      integer vector gives an exact integer vector; the true rotated vector
  *      is that result divided by N.
  *   3. Approximation: round(K * unit quaternion) -> integer quaternion whose
- *      rotation is within 2*sqrt(2)*asin(1/K) ~ 2.83/K (Frobenius) of the
- *      target.  That bound is derived on paper (rounding moves the 4-vector by
- *      at most 1, so its direction moves by at most asin(1/K)); it is NOT
- *      machine-checked.  The Lean development proves a weaker 36/K entrywise.
+ *      rotation is within 2*sqrt(2)/K ~ 2.83/K (Frobenius norm) of the target,
+ *      for every K > 1.  This bound is machine-checked in Lean
+ *      (round_rotation_frobenius in lean/PrimeRotations/ApproxTight.lean, for
+ *      exact real inputs and Mathlib's `round`).  It supersedes the earlier
+ *      paper-only 2*sqrt(2)*asin(1/K) bound, which it implies.
+ *      Scope: the Lean statement uses Mathlib's `round` (ties go up) on exact
+ *      reals; this C code uses llround (ties away from zero) on K*u computed
+ *      in double with libm.  The proof only uses |q_i - K u_i| <= 1/2, which
+ *      both roundings satisfy, but the C inputs carry floating-point error of
+ *      order 1e-16 relative, so the C result is covered up to that error.
  *
  * REPRODUCIBILITY.  pr_quat_from_axis_angle uses libm sin/cos/sqrt, which are
  * not correctly rounded, so the rounded integer q can differ across platforms
@@ -435,6 +441,22 @@ PR_INLINE void pr_imat_apply_i128(const pr_imat *R, const int64_t v[3], pr_i128 
 /* Hamilton product with 128-bit output: safe for any int64 inputs, so two
  * quaternions of norm up to 2^63 can be composed (result norm up to 2^126;
  * compute that norm yourself in wider arithmetic if needed). */
+/* 128-bit norm and matrix: exact whenever every |component| < 2^62
+ * (squares < 2^124, all intermediates < 2^126).  For quaternions whose N or
+ * matrix exceeds int64 (where the *_checked int64 functions return 0). */
+typedef struct { pr_i128 m[3][3]; pr_i128 N; } pr_imat128;
+PR_INLINE pr_i128 pr_quat_norm_i128(pr_quat q) {
+    return (pr_i128)q.a*q.a + (pr_i128)q.b*q.b + (pr_i128)q.c*q.c + (pr_i128)q.d*q.d;
+}
+PR_INLINE pr_imat128 pr_quat_matrix_i128(pr_quat q) {
+    pr_imat128 R;
+    pr_i128 a = q.a, b = q.b, c = q.c, d = q.d, aa = a*a, bb = b*b, cc = c*c, dd = d*d;
+    R.m[0][0] = aa + bb - cc - dd; R.m[0][1] = 2*(b*c - a*d);     R.m[0][2] = 2*(b*d + a*c);
+    R.m[1][0] = 2*(b*c + a*d);     R.m[1][1] = aa - bb + cc - dd; R.m[1][2] = 2*(c*d - a*b);
+    R.m[2][0] = 2*(b*d - a*c);     R.m[2][1] = 2*(c*d + a*b);     R.m[2][2] = aa - bb - cc + dd;
+    R.N = aa + bb + cc + dd;
+    return R;
+}
 typedef struct { pr_i128 a, b, c, d; } pr_quat128;
 PR_INLINE pr_quat128 pr_quat_mul_i128(pr_quat p, pr_quat q) {
     pr_quat128 r;
@@ -475,8 +497,9 @@ PR_INLINE void pr_imat_apply_to_double(const pr_imat *R, const int64_t v[3], dou
 /* q = round(K * (cos(t/2), sin(t/2) * axis/|axis|)).  Returns 0 if the axis is
  * zero, K is not in [1, 3.0e9], or the rounded quaternion is zero.
  * Error: rotation(q) differs from the exact rotation by at most
- * 2*sqrt(2) * asin(1/K)  (Frobenius norm) ~ 2.83/K  (paper derivation, not
- * machine-checked).  Uses libm sin/cos: q may differ across platforms (see
+ * 2*sqrt(2)/K  (Frobenius norm) ~ 2.83/K, K > 1: proved in Lean
+ * (round_rotation_frobenius; see the scope note at the top).  Uses libm
+ * sin/cos: q may differ across platforms (see
  * REPRODUCIBILITY at the top). */
 PR_INLINE int pr_quat_from_axis_angle(double ax, double ay, double az, double angle,
                                       double K, pr_quat *out) {

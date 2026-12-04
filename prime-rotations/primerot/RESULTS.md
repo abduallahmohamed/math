@@ -1,216 +1,288 @@
-# primerot — exact 3D rotations in C: tests, benchmarks, storage
+# primerot v1.1 — exact 3D rotations in C: tests, C-to-Lean cross-check, benchmarks, storage
 
-Everything in this file comes from a single run set, produced on 2026-12-03:
-- `python3 run_bench.py --procs 5`: tests, then 5 benchmark processes per optimization level
-- `build/storage`: the storage table
+All numbers in this file come from one clean run set on 2026-12-04, produced by:
+- `python3 run_bench.py --procs 10`, which runs the tests, then the cross-check, then 10 benchmark processes at -O2
+- `build/storage`, which produces the storage table (unchanged from v1.0 and re-verified byte-identical)
 
-The raw data is in `bench_results.csv`, `bench_summary.csv` and `storage_results.csv`.
+The raw data is in:
+- `bench_results.csv`: per process and per benchmark
+- `bench_summary.csv`: across processes, with CIs
+- `paired_ratios.csv`
+- `storage_results.csv`
+- `bench_env.txt`: machine state before and after the run
+- `lean_crosscheck.txt`: Lean output
+
+The two layers are called "octahedral" (the 24 rotations of the cube, i.e. the rotation group of the octahedron) and "integer-quaternion". In the code the octahedral layer is `pr_cube_*`.
 
 ## Files
 
 | file | purpose |
 |---|---|
-| `primerot.h` | header-only C99 library: cube layer, integer quaternions, approximation, checked and `__int128` variants, overflow and reproducibility docs |
+| `primerot.h` | header-only C99 library: octahedral layer, integer quaternions, approximation, checked and `__int128` variants (now including `pr_quat_norm_i128` and `pr_quat_matrix_i128`), overflow and reproducibility docs |
 | `test_primerot.c` | correctness tests |
-| `bench_primerot.c` | timing kernels; prints one CSV row per benchmark |
-| `run_bench.py` | builds, tests (aborts on any failure), runs `--procs` processes per optimization level interleaved, writes `bench_results.csv` (per process) and `bench_summary.csv` (across processes), prints the tables |
-| `storage_primerot.c` | bits per rotation vs. error; writes `storage_results.csv` |
+| `cross_check.c` | C-to-Lean cross-check against `lean_crosscheck.txt` |
+| `../lean/PrimeRotations/CrossCheck.lean` | `#eval`s the Lean definitions to produce `lean_crosscheck.txt`. It is not imported by the library root `PrimeRotations.lean` |
+| `bench_primerot.c` | timing kernels; prints one CSV row per benchmark; `argv[1]` rotates the kernel order |
+| `run_bench.py` | builds; runs the tests and the cross-check (aborts on any failure); records machine state; runs N benchmark processes; writes the CSVs and tables |
+| `storage_primerot.c` | bits per rotation vs. error |
 
-## Setup
+## Setup and machine state
 
 - **Machine:** Apple M3 (4 P-cores + 4 E-cores, 128 KB L1D per P-core, 16 MB L2), macOS 26 (Darwin 25.5).
-- **Compiler:** Homebrew clang 19.1.6.
-- **Build flags:** `-std=c99 -O2` and `-std=c99 -O3 -mcpu=native`, both with `-Wall -Wextra -Werror`.
-- **Machine load:** the benchmarks are single-threaded, but the machine was not idle. Another agent's Lean build was using about one core throughout.
-- **Disclosure about the previous version of this file:** a hung AddressSanitizer test process of mine (left over from my own earlier test loop) was busy-spinning on one core during the earlier benchmark runs. It was found and killed before this run set.
+- **Compiler and flags:** Homebrew clang 19.1.6, `-std=c99 -O2 -Wall -Wextra -Werror`.
+- **This run is -O2 only.** v1.0 found -O2 and -O3 -mcpu=native indistinguishable for every kernel. `run_bench.py --configs O2,O3native` reproduces both.
+
+**Checks before timing (`ps -Ao pcpu,comm -r` and `uptime`):**
+- No Lean or lake processes, no benchmark or test processes of mine, no stray processes.
+- About a minute before the run, one Safari WebContent process was at about 116% CPU. I waited until it dropped, sampling every 10 s, before starting.
+- What remained during the run was desktop and screen-sharing overhead: WindowServer about 33–40%, avconferenced about 20–25%, Screen Sharing about 14–19%.
+- The "after" snapshot shows another Safari WebContent process at 81% (ps `%CPU` is a decaying average), so some browser activity overlapped the end of the run.
+- The benchmark is single-threaded, and the machine has 8 cores.
+
+**Load average:** 2.57 (1 min) before the run and 2.69 after. Full snapshots:
+
+```
+[before] 0:36  up 86 days,  6:46, 2 users, load averages: 2.57 2.98 3.41
+      PID  %CPU     ELAPSED COMM
+      647  32.8 86-06:22:50 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+    91135  20.5 64-16:08:40 /usr/libexec/avconferenced
+    92377  14.0 64-16:06:13 /System/Applications/Utilities/Screen Sharing.app/Contents/MacOS/Screen Sharing
+    40233   9.4 02-08:02:02 /System/Library/PrivateFrameworks/XprotectFramework.framework/Versions/A/XPCServices/XprotectService.xpc/Contents/MacOS/XprotectService
+    37472   9.1 02-17:03:01 /System/Library/Frameworks/VideoToolbox.framework/Versions/A/XPCServices/VTDecoderXPCService.xpc/Contents/MacOS/VTDecoderXPCService
+    90456   6.8       12:12 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+      669   6.8 86-06:22:49 /usr/sbin/coreaudiod
+    70200   1.9 09-16:18:23 /System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari
+[after] 0:36  up 86 days,  6:47, 2 users, load averages: 2.69 2.97 3.39
+      PID  %CPU     ELAPSED COMM
+    50221  81.0    17:07:19 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+      647  40.1 86-06:23:21 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+    91135  24.8 64-16:09:11 /usr/libexec/avconferenced
+    92377  18.8 64-16:06:44 /System/Applications/Utilities/Screen Sharing.app/Contents/MacOS/Screen Sharing
+    90456   9.9       12:43 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+    37472   9.6 02-17:03:32 /System/Library/Frameworks/VideoToolbox.framework/Versions/A/XPCServices/VTDecoderXPCService.xpc/Contents/MacOS/VTDecoderXPCService
+      669   6.4 86-06:23:20 /usr/sbin/coreaudiod
+    55788   3.0    09:31:14 /Applications/Claude.app/Contents/MacOS/Claude
+```
 
 ## Correctness
 
-**Result: 624,026 checks, 0 failures.** `run_bench.py` builds and runs the tests before any timing and aborts on failure. The tests were also run separately with Homebrew clang 19 and Apple clang 15, at -O0, -O2 and -O3 -mcpu=native, each with `-fsanitize=undefined -fno-sanitize-recover=all`; all pass. They also build cleanly with `-Wall -Wextra -Werror -pedantic`. AddressSanitizer's runtime does not initialize on this machine, so it was not used.
+**Unit tests (`test_primerot.c`): 784,034 checks, 0 failures.**
+- Run by `run_bench.py` before timing.
+- Also run with Homebrew clang 19 and Apple clang 15, at -O0, -O2 and -O3 -mcpu=native, each with `-fsanitize=undefined -fno-sanitize-recover=all`; also `-Wall -Wextra -Werror -pedantic`.
+- AddressSanitizer's runtime does not initialize on this machine, so it was not used.
 
-What the tests cover:
-- **Cube group.**
-  - 24 distinct rotations, all with det +1. A brute-force pass over the 48 signed permutations finds exactly 24 with det +1.
-  - Closure over all 576 products. `compose` equals the integer matrix product. Inverse equals the transpose.
-  - The packed-index table and inverse table agree with `compose` and `inverse`.
-  - Per-vector apply and the 24-loop array apply equal matrix × vector for int32, int64, float and double.
-- **Python reference outputs.** All six cube test points of `prime_rotations.py` match: (1,0,0) Z-then-X → (0,0,1); (3,4,0) Z → (-4,3,0); and the other four. The 3-4-5 case works: q = 2+k gives M·(5,0,0) = (15,20,0) with N = 5, so the result is (3,4,0). 3+2k gives 5/13 and 12/13. 1+i, 1+j and 1+k give exactly 2·RX, 2·RY and 2·RZ. The Python factorization word multiplies to (−65,26,18,−40), N = 6825.
-- **Quaternion identities.** 20,000 random pairs:
-  - M(pq) = M(p)M(q), N(pq) = N(p)N(q), MᵀM = N²I, det M = N³
-  - M(pq)v = M(p)(M(q)v), q·q* = N
-  - checked results equal unchecked results; `__int128` results equal int64 results
-- **Overflow checks.**
-  - Norm, matrix and apply are each tested on both sides of their limits.
-  - The product (2e9,2e9,0,0)² = (0, 8e18, 0, 0) has components that fit but a norm that does not; `pr_quat_mul_checked` rejects it.
-  - Every successful checked product passes `pr_quat_matrix_checked` (20,000 random cases).
-  - On 200,000 random, near-boundary and extreme inputs (components at ±2³¹, ±2⁶², INT64_MIN/MAX, zero factors), the fast `__int128` paths, the portable path, and an independent 128-bit evaluation of the exact criterion N(p)·N(q) ≤ INT64_MAX all agree.
-  - A product of 27 factors 2+k fits (5²⁷ = 7.45e18); a product of 28 factors is rejected.
-- **Approximation error.** Maximum over 2000 random axis-angles, Frobenius norm of the rotation-matrix error:
+The coverage is as in v1.0:
+- octahedral group closure, compose, inverse, index table, every apply path
+- all Python reference points: (1,0,0) Z-then-X → (0,0,1); (3,4,0) Z → (−4,3,0); the 3-4-5 rotation of (5,0,0) → (3,4,0)
+- the 2+k, 3+2k and 1+i/j/k matrices
+- M(pq) = M(p)M(q), MᵀM = N²I and det = N³ on 20,000 random pairs
+- every checked function on both sides of its limit
+- `pr_quat_mul_checked` (two `__int128` fast paths) equals the portable path and an independent exact evaluation of N(p)·N(q) ≤ INT64_MAX, on 200,000 random, near-boundary and extreme inputs
 
-  | K | 1e1 | 1e2 | 1e3 | 1e4 | 1e5 | 1e6 | 1e7 | 1e8 |
-  |---|---|---|---|---|---|---|---|---|
-  | max err | 2.50e-1 | 2.48e-2 | 2.46e-3 | 2.49e-4 | 2.53e-5 | 2.40e-6 | 2.52e-7 | 2.69e-8 |
-  | max err · K | 2.50 | 2.48 | 2.46 | 2.49 | 2.53 | 2.40 | 2.52 | 2.69 |
+### C-to-Lean cross-check
 
-  - The 2.4–2.7/K figures are **maxima over these samples, in the Frobenius norm**. They are measurements, not a bound.
-  - The test asserts err ≤ 2√2·asin(1/K) ≈ 2.83/K. That bound is **derived on paper** (rounding moves the scaled 4-vector by at most 1, so its direction moves by at most asin(1/K)). It is **not machine-checked**. The Lean development proves a weaker bound, 36/K per matrix entry.
+**Result: 108 cases. All 108 match Lean exactly (int128 text), all 89 int64-fitting cases match via the checked int64 functions, and all 19 beyond-int64 cases report overflow. 0 failures.**
 
-**Benchmark sanity check before timing.**
-- All double methods agree to 7e-10 absolute on |v| ≤ 1e6.
-- The cube kernels equal the integer matrix exactly.
-- The int-quaternion→double output equals the exact integer result ÷ N.
-- The K = 1000 approximation is within 1.5e-3 relative of the exact rotation.
+How it works:
+- **Lean side.** `CrossCheck.lean` uses `#eval` on the Lean definitions `rotInt`, `qnorm`, `qmul` and the Mathlib product on `ℍ[ℤ]`, all exact integers. It runs over a fixed, deterministically generated list:
+  - 68 single quaternions → N and the 9 matrix entries
+  - 40 products → the 4 components and the product norm
+  - one line of text per case
+
+  It was run with `lake env lean CrossCheck.lean` against the current build. In all 40 product cases, the Mathlib `ℍ[ℤ]` product equals `qmul` (Lean prints `H ok`).
+- **The cases.**
+  - small and named: 0, units, 2+k, 3+2k, 1+i/j/k, the Python factorization word, the K = 1000 benchmark quaternion
+  - random components up to 1e3, 1e6 and 1e9
+  - N at the int64 limit: (3037000499,0,0,0) with N = 9.2233720309e18 ≤ INT64_MAX, and (3037000500,0,0,0) just above; a four-component quaternion with N maximal ≤ INT64_MAX and its +1 neighbour just above; (2³¹,2³¹,0,0) with N = 2⁶³ = INT64_MAX + 1; all four components near 2^30.5; components near 2^31.5
+  - products whose norm sits just below and just above the checked-multiply limit: (2+k)·(s,0,0,0) with s = ⌊√(MAX/5)⌋ and s+1, and the same with 3+2k
+  - the product of 27 factors 2+k (fits) and of 28 factors (does not)
+  - (2e9,2e9,0,0)², whose components fit in int64 but whose norm does not
+  - 2³¹·2³¹, where the component 2⁶² fits but the norm 2¹²⁴ does not
+- **C side.** `cross_check.c` parses each line's inputs, recomputes every value with `primerot.h`, re-prints the line in the same format, and compares the text byte for byte:
+  - **With the `__int128` functions:** 108/108 lines identical.
+  - **With the int64 checked functions** (`pr_quat_norm_checked`, `pr_quat_matrix_checked`, `pr_quat_mul_checked` plus its portable path): in the 89 cases where every value fits in int64, they succeed and their text is identical (89/89). In the 19 cases where a value exceeds int64, they report overflow: 19/19, with no wrong numbers returned and no false overflow reports.
+- **Sensitivity check.** Changing one digit in two Lean lines makes the program report 4 mismatches and fail.
+
+### Approximation error, and the Lean-proved bound
+
+The bound is **machine-checked in Lean**:
+- **Theorem:** `round_rotation_frobenius` in `lean/PrimeRotations/ApproxTight.lean` proves ‖R(round(K·u)) − R(u)‖_F ≤ **2√2/K** for every unit quaternion u and every K > 1.
+- **What it replaces:** v1.0's 2√2·asin(1/K) bound, which was only derived on paper. The Lean result is sharper and implies it (`round_rotation_arcsin`).
+- **The test now asserts it:** `test_primerot.c` checks err ≤ 2√2/K, with 1e-12 slack for double rounding inside the test.
+
+Measured maximum Frobenius error. These are **maxima over the samples, not bounds**:
+
+| K | 1e1 | 1e2 | 1e3 | 1e4 | 1e5 | 1e6 | 1e7 | 1e8 |
+|---|---|---|---|---|---|---|---|---|
+| max err (2000 samples) | 2.50e-1 | 2.48e-2 | 2.46e-3 | 2.49e-4 | 2.53e-5 | 2.40e-6 | 2.52e-7 | 2.69e-8 |
+| max err · K | 2.50 | 2.48 | 2.46 | 2.49 | 2.53 | 2.40 | 2.52 | 2.69 |
+
+The bound was also tested at small K, where it is tightest, with 20,000 samples each. Maximum err·K was 2.43 / 2.41 / 2.58 / 2.68 / 2.50 / 2.65 / 2.61 / 2.64 at K = 1.5 / 2 / 2.5 / 3 / 4 / 5 / 7 / 9, all below 2√2 ≈ 2.828.
+
+**Scope of the Lean link.**
+- The Lean theorem is about exact real inputs and Mathlib's `round`, which rounds ties up.
+- `pr_quat_from_axis_angle` uses `llround`, which rounds ties away from zero, on K·u computed in double with libm.
+- The proof only needs |qᵢ − K·uᵢ| ≤ 1/2, which both rounding rules satisfy. The C inputs carry floating-point error of order 1e-16, so the C result is covered up to that error.
+- The cross-check links the *integer* definitions (`rotInt`, `qnorm`, `qmul`) exactly. The *approximation* is linked through the shared bound, not by bit-level comparison.
 
 ## Reproducibility
 
-- **Integer layer:** qmul, norm, matrix, apply, and their checked and `__int128` variants are pure integer arithmetic. Given the same integer inputs and within the documented bounds, they are bit-reproducible on every platform.
-- **Approximation:** `pr_quat_from_axis_angle` calls libm `sin`, `cos` and `sqrt`, which are not correctly rounded. When K·component lands near a half-integer, the rounded integer quaternion can differ across platforms or libm versions. To share an exact rotation, share the integer q, not the axis-angle.
+- **Integer layer:** qmul, norm, matrix, apply, and their checked and `__int128` variants are pure integer arithmetic. Within the documented bounds they are bit-reproducible on every platform, and they agree exactly with the Lean definitions on the 108 cross-check cases.
+- **Approximation:** `pr_quat_from_axis_angle` uses libm `sin`, `cos` and `sqrt`, which are not correctly rounded. When K·component lands near a half-integer, the rounded integer quaternion can differ across platforms. Share the integer q, not the axis-angle.
 - **Timings:** these are specific to this machine, compiler and system load.
 
 ## Benchmark method
 
-**What each process measures.**
-- **Timing:** for each row, 3 warm-up runs, then 15 timed runs, in ns per operation.
-- **Statistics:** the process reports the median, mean, sample standard deviation and minimum of those 15 runs (`bench_results.csv`).
-- **Repetition:** the binary is run as 5 separate processes per optimization level, interleaved (O2, O3, O2, …).
+**Per process.**
+- For each benchmark row: 3 warm-up runs, then 15 timed runs, in ns per operation.
+- The process reports the median, mean, sample standard deviation and min of those 15 runs (`bench_results.csv`).
+- 10 separate processes are run. Process i passes offset i, which rotates the order of kernels within each group, so no kernel always runs first or last.
 
-**How to read a table cell:** `median of the 5 medians ± std of the 5 medians / min of all mins / mean of the 5 means / median within-process std`. All values are ns per operation. A large ± with a small within-process std means one process was disturbed as a whole, usually by other load.
+**Across processes** (`bench_summary.csv`), each table row gives:
+- **median** of the 10 process medians
+- **95% CI** for that median: *percentile bootstrap over the 10 process medians, 10,000 resamples* (seed 1). With n = 10, the bootstrap median takes only a few distinct values, so the CI endpoints land on or between order statistics, and the interval can be narrow when processes agree closely. The exact order-statistic interval for n = 10 is [x₍₂₎, x₍₉₎] at 97.9% coverage; it is wider and can be recomputed from `bench_results.csv`.
+- **min** of the mins; **mean** of the means; **sd** of the 10 medians; **median within-process sd**
+
+**Paired comparisons** (`paired_ratios.csv`).
+- Each ratio is baseline time ÷ candidate time, with both times from the **same process**, so slow drift on the machine cancels.
+- Reported: median of the 10 per-process ratios and its 95% percentile bootstrap CI (10,000 resamples).
+- A difference counts as **statistically supported** when the CI excludes 1.0. The per-process ratios are in the CSV.
 
 **Fairness.**
 - All kernels, baselines included, take `restrict` pointers and are written so the compiler can vectorize them.
 - Every kernel is `noinline`, and rotation parameters are read from `volatile`s, so nothing is constant-folded.
 - Outputs go to memory and are folded into a checksum stored to a `volatile` sink after every run.
+- Before timing, a sanity check confirms all methods compute the same rotation: double methods agree to 7e-10 absolute, octahedral kernels equal the integer matrix exactly, and int-quaternion→double equals the exact integer result ÷ N.
 
 **Inputs.**
 - **Vectors:** integer coordinates in [−1e6, 1e6], stored as float, double, int32 and int64.
-- **Generic rotation:** axis (1,2,3), angle 0.7 rad. Its integer version is the K = 1000 approximation (939, 92, 183, 275), N = 999,299. The largest possible |Mv| is about 1.7e12, well inside int64.
-- **Cube rotation:** index 13.
+- **Generic rotation:** axis (1,2,3), angle 0.7 rad. Its integer version is the K = 1000 approximation (939, 92, 183, 275), N = 999,299.
+- **Octahedral rotation:** index 13.
 
 **Settings.**
-- **apply / 1M:** 2²⁰ vectors in AoS layout with separate in/out arrays (12 MB per float array, 24 MB per double or int64 array).
-- **apply / L1_2K:** 2048 vectors × 512 calls. Working set ≤ 96 KB for 8-byte types and 48 KB for 4-byte types, against a 128 KB L1D.
-- **compose / L1_256:** C[i] = A[i]∘B[i] with **256 elements per array for every method**, repeated 4096×. The largest working set (3 arrays of double 3×3) is 54 KB; double and int64 quaternions are 24 KB; cube struct 4.5 KB; cube index 768 B. Everything is L1-resident.
-- **compose / large_1M:** 2²⁰ elements per array for every method, one pass. Working sets are 216 MB (double matrix), 96 MB (double and int64 quaternion), 18 MB (cube struct) and 3 MB (cube index). The cube index set is the only one that fits in the 16 MB L2.
-- **latency / chain_4080:** x = x∘R[i] for i = 0…4079, with every step depending on the previous one, repeated 257× (1,048,560 steps).
-  - Double R are random rotation matrices or unit quaternions.
-  - **int64 overflow control:** the factors have components in −2…2 and norm 1…5. After every 24 steps, x is replaced by ((x.a >> 63) | 1, 0, 0, 0), a unit quaternion that still depends on x, so the dependency chain is never broken and N ≤ 5²⁴ ≈ 6e16. The reset costs about 2 integer ops per 24 steps and is included in the time.
+- **apply / 1M:** 2²⁰ vectors in AoS layout with separate in/out arrays (12–24 MB per array).
+- **apply / L1_2K:** 2048 vectors × 512 calls (≤ 96 KB working set, against a 128 KB L1D).
+- **compose / L1_256:** C[i] = A[i]∘B[i] with **256 elements per array for every method**, repeated 4096×. The largest working set (3 arrays of double 3×3) is 54 KB, so everything is L1-resident.
+- **compose / large_1M:** 2²⁰ elements per array for every method, one pass. Working sets are 216 MB (double matrix), 96 MB (double and int64 quaternion), 18 MB (octahedral struct) and 3 MB (octahedral index).
+- **latency / chain_4080:** x = x∘R[i] for i = 0…4079, each step depending on the previous one, repeated 257× (1,048,560 steps).
+  - **int64 overflow control:** factors have components in −2…2 and norm 1…5. Every 24 steps, x is replaced by ((x.a >> 63) | 1, 0, 0, 0), a unit quaternion that still depends on x, so the chain is never broken and N ≤ 5²⁴ ≈ 6e16. The reset costs about 2 integer ops per 24 steps and is included in the time.
 
-### Per-vector apply, 1M vectors (ns per vector)
+## Results (ns per operation, -O2, 10 processes)
 
-| method | -O2 | -O3 -mcpu=native |
-|---|---|---|
-| a) float 3×3 matrix · vec | 0.498 ± 0.007 / 0.489 / 0.510 / 0.013 | 0.503 ± 0.008 / 0.488 / 0.518 / 0.009 |
-| a) double 3×3 matrix · vec | 0.960 ± 0.032 / 0.938 / 0.988 / 0.052 | 0.973 ± 0.020 / 0.939 / 1.000 / 0.065 |
-| b) double q v q* (literal, 2 Hamilton products) | 1.912 ± 0.057 / 1.896 / 1.978 / 0.092 | 1.938 ± 0.062 / 1.903 / 1.994 / 0.086 |
-| b) double quaternion, optimized (t = 2u×v; v + wt + u×t) | 1.658 ± 0.012 / 1.641 / 1.686 / 0.072 | 1.666 ± 0.032 / 1.644 / 1.712 / 0.077 |
-| c) double quaternion → matrix once, then apply | 0.969 ± 0.019 / 0.936 / 1.023 / 0.128 | 0.964 ± 0.050 / 0.938 / 1.012 / 0.089 |
-| d) cube, float, generic per-vector `pr_cube_apply_f` | 0.909 ± 0.070 / 0.800 / 0.944 / 0.093 | 0.944 ± 0.088 / 0.802 / 0.972 / 0.106 |
-| d) cube, double, generic per-vector | 1.252 ± 0.193 / 1.123 / 1.336 / 0.099 | 1.276 ± 0.064 / 1.125 / 1.286 / 0.121 |
-| e) cube, int32, generic per-vector | 0.900 ± 0.136 / 0.795 / 0.944 / 0.070 | 0.918 ± 0.292 / 0.797 / 1.057 / 0.131 |
-| d) cube, float, array apply (24 specialized loops) | 0.507 ± 0.076 / 0.484 / 0.562 / 0.048 | 0.532 ± 0.085 / 0.484 / 0.585 / 0.067 |
-| d) cube, double, array apply | 0.822 ± 0.139 / 0.792 / 0.914 / 0.060 | 0.944 ± 0.169 / 0.796 / 0.986 / 0.062 |
-| e) cube, int32, array apply | 0.432 ± 0.103 / 0.407 / 0.494 / 0.044 | 0.474 ± 0.072 / 0.406 / 0.527 / 0.056 |
-| f) int-quaternion matrix, int64 (exact numerators) | 3.139 ± 0.927 / 2.885 / 3.582 / 0.251 | 3.476 ± 1.144 / 2.886 / 3.896 / 0.158 |
-| f) same, then ÷N → double | 3.261 ± 0.675 / 2.896 / 3.564 / 0.276 | 3.491 ± 1.541 / 2.907 / 4.542 / 0.436 |
-| f) same, overflow-checked | 4.743 ± 1.339 / 4.478 / 5.874 / 0.428 | 4.892 ± 1.760 / 4.446 / 6.085 / 0.763 |
+### Per-vector apply, 1M vectors
 
-### Per-vector apply, 2K vectors, L1-resident (ns per vector)
+| method | median of 10 process medians | 95% CI (bootstrap) | min | mean | sd of medians | median in-process sd |
+|---|---|---|---|---|---|---|
+| a) float 3×3 matrix · vec | 0.497 | [0.493, 0.505] | 0.487 | 0.523 | 0.009 | 0.025 |
+| a) double 3×3 matrix · vec | 0.968 | [0.953, 0.975] | 0.938 | 1.000 | 0.024 | 0.083 |
+| b) double q v q* (literal, 2 Hamilton products) | 1.913 | [1.911, 1.916] | 1.897 | 1.962 | 0.019 | 0.081 |
+| b) double quaternion, optimized (t = 2u×v; v + wt + u×t) | 1.659 | [1.656, 1.669] | 1.641 | 1.698 | 0.017 | 0.088 |
+| c) double quaternion → matrix once, then apply | 0.958 | [0.955, 0.963] | 0.935 | 0.987 | 0.010 | 0.078 |
+| d) octahedral, float, generic per-vector `pr_cube_apply_f` | 0.957 | [0.928, 0.971] | 0.799 | 0.928 | 0.037 | 0.099 |
+| d) octahedral, double, generic per-vector | 1.282 | [1.260, 1.307] | 1.121 | 1.278 | 0.026 | 0.095 |
+| e) octahedral, int32, generic per-vector | 0.914 | [0.901, 0.970] | 0.794 | 0.930 | 0.051 | 0.085 |
+| d) octahedral, float, array apply (24 specialized loops) | 0.536 | [0.495, 0.563] | 0.482 | 0.541 | 0.035 | 0.025 |
+| d) octahedral, double, array apply | 0.897 | [0.843, 0.954] | 0.791 | 0.924 | 0.060 | 0.065 |
+| e) octahedral, int32, array apply | 0.477 | [0.428, 0.522] | 0.406 | 0.495 | 0.053 | 0.062 |
+| f) int-quaternion matrix, int64 (exact numerators) | 3.193 | [2.898, 3.862] | 2.870 | 3.302 | 0.435 | 0.074 |
+| f) same, then ÷N → double | 3.131 | [2.942, 3.388] | 2.890 | 3.198 | 0.354 | 0.108 |
+| f) same, overflow-checked | 4.669 | [4.646, 4.697] | 4.463 | 4.742 | 0.106 | 0.102 |
 
-| method | -O2 | -O3 -mcpu=native |
-|---|---|---|
-| a) float 3×3 matrix · vec | 0.481 ± 0.168 / 0.454 / 0.698 / 0.026 | 0.501 ± 0.069 / 0.448 / 0.528 / 0.024 |
-| a) double 3×3 matrix · vec | 0.917 ± 0.513 / 0.893 / 1.224 / 0.029 | 0.908 ± 0.141 / 0.892 / 0.967 / 0.030 |
-| b) double q v q* (literal, 2 Hamilton products) | 1.868 ± 0.988 / 1.852 / 2.405 / 0.072 | 1.885 ± 0.050 / 1.852 / 1.934 / 0.076 |
-| b) double quaternion, optimized (t = 2u×v; v + wt + u×t) | 1.614 ± 0.530 / 1.595 / 1.950 / 0.080 | 1.611 ± 0.035 / 1.595 / 1.636 / 0.010 |
-| c) double quaternion → matrix once, then apply | 0.936 ± 0.161 / 0.895 / 1.016 / 0.046 | 0.940 ± 0.033 / 0.895 / 0.954 / 0.037 |
-| d) cube, float, generic per-vector `pr_cube_apply_f` | 0.709 ± 0.115 / 0.702 / 0.789 / 0.030 | 0.708 ± 0.013 / 0.702 / 0.724 / 0.021 |
-| d) cube, double, generic per-vector | 0.812 ± 0.157 / 0.799 / 0.921 / 0.042 | 0.814 ± 0.110 / 0.797 / 0.918 / 0.009 |
-| e) cube, int32, generic per-vector | 0.711 ± 0.003 / 0.705 / 0.737 / 0.005 | 0.711 ± 0.097 / 0.704 / 0.780 / 0.008 |
-| d) cube, float, array apply (24 specialized loops) | 0.502 ± 0.030 / 0.447 / 0.516 / 0.016 | 0.483 ± 0.031 / 0.450 / 0.516 / 0.026 |
-| d) cube, double, array apply | 0.676 ± 0.036 / 0.560 / 0.683 / 0.020 | 0.668 ± 0.045 / 0.582 / 0.708 / 0.033 |
-| e) cube, int32, array apply | 0.386 ± 0.078 / 0.254 / 0.406 / 0.031 | 0.424 ± 0.043 / 0.331 / 0.426 / 0.014 |
-| f) int-quaternion matrix, int64 (exact numerators) | 2.796 ± 0.038 / 2.776 / 2.866 / 0.029 | 2.813 ± 0.281 / 2.779 / 2.980 / 0.078 |
-| f) same, then ÷N → double | 2.813 ± 0.019 / 2.786 / 2.853 / 0.025 | 2.809 ± 0.081 / 2.787 / 2.858 / 0.038 |
-| f) same, overflow-checked | 4.801 ± 0.049 / 4.718 / 4.848 / 0.093 | 4.442 ± 0.175 / 4.396 / 4.554 / 0.078 |
+### Per-vector apply, 2K vectors, L1-resident
 
-### Composition throughput, L1-resident (256 elements per array for every method) (ns per composition)
+| method | median of 10 process medians | 95% CI (bootstrap) | min | mean | sd of medians | median in-process sd |
+|---|---|---|---|---|---|---|
+| a) float 3×3 matrix · vec | 0.483 | [0.472, 0.528] | 0.447 | 0.526 | 0.132 | 0.010 |
+| a) double 3×3 matrix · vec | 0.898 | [0.895, 0.911] | 0.892 | 0.972 | 0.223 | 0.010 |
+| b) double q v q* (literal, 2 Hamilton products) | 1.860 | [1.859, 1.862] | 1.852 | 1.940 | 0.177 | 0.009 |
+| b) double quaternion, optimized (t = 2u×v; v + wt + u×t) | 1.601 | [1.601, 1.603] | 1.595 | 1.620 | 0.026 | 0.006 |
+| c) double quaternion → matrix once, then apply | 0.911 | [0.907, 0.948] | 0.895 | 0.935 | 0.035 | 0.015 |
+| d) octahedral, float, generic per-vector `pr_cube_apply_f` | 0.706 | [0.704, 0.707] | 0.703 | 0.709 | 0.002 | 0.004 |
+| d) octahedral, double, generic per-vector | 0.812 | [0.806, 0.814] | 0.795 | 0.814 | 0.005 | 0.010 |
+| e) octahedral, int32, generic per-vector | 0.708 | [0.707, 0.709] | 0.704 | 0.709 | 0.001 | 0.004 |
+| d) octahedral, float, array apply (24 specialized loops) | 0.465 | [0.459, 0.480] | 0.446 | 0.471 | 0.016 | 0.006 |
+| d) octahedral, double, array apply | 0.653 | [0.624, 0.684] | 0.588 | 0.659 | 0.047 | 0.015 |
+| e) octahedral, int32, array apply | 0.422 | [0.398, 0.446] | 0.280 | 0.422 | 0.028 | 0.019 |
+| f) int-quaternion matrix, int64 (exact numerators) | 2.783 | [2.781, 2.785] | 2.777 | 2.795 | 0.012 | 0.008 |
+| f) same, then ÷N → double | 2.793 | [2.792, 2.795] | 2.784 | 2.805 | 0.002 | 0.012 |
+| f) same, overflow-checked | 4.779 | [4.773, 4.782] | 4.699 | 4.911 | 0.333 | 0.021 |
 
-| method | -O2 | -O3 -mcpu=native |
-|---|---|---|
-| double 3×3 matrix | 3.858 ± 0.782 / 3.830 / 4.213 / 0.028 | 3.846 ± 0.275 / 3.831 / 3.983 / 0.027 |
-| double quaternion | 2.409 ± 0.653 / 2.401 / 2.695 / 0.004 | 2.413 ± 0.236 / 2.403 / 2.544 / 0.020 |
-| cube, perm/sign struct | 2.121 ± 0.584 / 2.102 / 2.375 / 0.012 | 2.099 ± 0.237 / 2.078 / 2.221 / 0.019 |
-| cube, packed index (24×24 table) | 0.518 ± 0.084 / 0.507 / 0.556 / 0.003 | 0.503 ± 0.073 / 0.501 / 0.538 / 0.004 |
-| int64 qmul | 5.139 ± 0.124 / 5.095 / 5.290 / 0.073 | 5.157 ± 0.309 / 5.096 / 5.296 / 0.071 |
-| int64 qmul, checked (incl. product norm) | 9.137 ± 0.022 / 8.975 / 9.234 / 0.053 | 8.846 ± 0.957 / 8.807 / 9.451 / 0.123 |
+### Composition throughput, L1-resident (256 elements per array for every method)
 
-### Composition throughput, large (2²⁰ elements per array for every method) (ns per composition)
+| method | median of 10 process medians | 95% CI (bootstrap) | min | mean | sd of medians | median in-process sd |
+|---|---|---|---|---|---|---|
+| double 3×3 matrix | 3.746 | [3.745, 3.753] | 3.736 | 3.777 | 0.009 | 0.010 |
+| double quaternion | 2.411 | [2.409, 2.413] | 2.402 | 2.417 | 0.004 | 0.006 |
+| octahedral, perm/sign struct | 2.146 | [2.128, 2.151] | 2.097 | 2.145 | 0.017 | 0.007 |
+| octahedral, packed index (24×24 table) | 0.493 | [0.492, 0.495] | 0.489 | 0.496 | 0.002 | 0.004 |
+| int64 qmul | 5.110 | [5.105, 5.113] | 5.096 | 5.114 | 0.004 | 0.011 |
+| int64 qmul, checked (incl. product norm) | 9.136 | [9.128, 9.139] | 8.922 | 9.123 | 0.064 | 0.027 |
 
-| method | -O2 | -O3 -mcpu=native |
-|---|---|---|
-| double 3×3 matrix | 4.021 ± 0.306 / 3.980 / 4.320 / 0.333 | 4.045 ± 0.777 / 3.974 / 4.596 / 0.127 |
-| double quaternion | 2.449 ± 0.400 / 2.411 / 2.890 / 0.134 | 2.459 ± 0.287 / 2.405 / 2.684 / 0.176 |
-| cube, perm/sign struct | 2.255 ± 0.947 / 2.228 / 2.776 / 0.069 | 2.271 ± 0.482 / 2.221 / 2.509 / 0.068 |
-| cube, packed index (24×24 table) | 0.511 ± 0.263 / 0.507 / 0.788 / 0.004 | 0.509 ± 0.139 / 0.506 / 0.597 / 0.006 |
-| int64 qmul | 5.197 ± 1.058 / 5.107 / 6.020 / 0.062 | 5.287 ± 1.465 / 5.099 / 8.137 / 0.278 |
-| int64 qmul, checked (incl. product norm) | 9.438 ± 1.493 / 9.278 / 10.175 / 0.226 | 9.252 ± 2.059 / 9.027 / 11.059 / 0.162 |
+### Composition throughput, large (2²⁰ elements per array for every method)
+
+| method | median of 10 process medians | 95% CI (bootstrap) | min | mean | sd of medians | median in-process sd |
+|---|---|---|---|---|---|---|
+| double 3×3 matrix | 4.000 | [3.976, 4.020] | 3.932 | 4.083 | 0.022 | 0.137 |
+| double quaternion | 2.426 | [2.423, 2.435] | 2.408 | 2.457 | 0.006 | 0.066 |
+| octahedral, perm/sign struct | 2.247 | [2.245, 2.252] | 2.220 | 2.259 | 0.006 | 0.034 |
+| octahedral, packed index (24×24 table) | 0.511 | [0.510, 0.514] | 0.507 | 0.514 | 0.003 | 0.005 |
+| int64 qmul | 5.147 | [5.136, 5.178] | 5.097 | 5.176 | 0.034 | 0.063 |
+| int64 qmul, checked (incl. product norm) | 9.381 | [9.349, 9.404] | 9.230 | 9.387 | 0.036 | 0.097 |
 
 ### Composition latency, dependent chain x = x∘R[i] (ns per step)
 
-| method | -O2 | -O3 -mcpu=native |
-|---|---|---|
-| double 3×3 matrix | 5.733 ± 0.153 / 5.715 / 5.836 / 0.026 | 5.730 ± 1.360 / 5.713 / 6.384 / 0.035 |
-| double quaternion | 7.462 ± 0.187 / 7.409 / 7.558 / 0.054 | 7.427 ± 1.492 / 7.408 / 8.107 / 0.034 |
-| cube, perm/sign struct | 9.530 ± 0.228 / 8.927 / 9.651 / 0.147 | 9.455 ± 0.044 / 9.437 / 9.550 / 0.062 |
-| cube, packed index (24×24 table) | 3.707 ± 0.151 / 2.665 / 3.724 / 0.084 | 3.697 ± 0.147 / 3.077 / 3.912 / 0.011 |
-| int64 qmul | 6.094 ± 0.204 / 5.978 / 6.210 / 0.065 | 6.003 ± 0.031 / 5.981 / 6.038 / 0.029 |
-| int64 qmul, checked (incl. product norm) | 15.332 ± 0.513 / 15.184 / 15.634 / 0.183 | 15.275 ± 0.116 / 15.087 / 15.317 / 0.090 |
+| method | median of 10 process medians | 95% CI (bootstrap) | min | mean | sd of medians | median in-process sd |
+|---|---|---|---|---|---|---|
+| double 3×3 matrix | 5.725 | [5.723, 5.732] | 5.713 | 5.758 | 0.105 | 0.011 |
+| double quaternion | 7.438 | [7.429, 7.442] | 7.394 | 7.465 | 0.057 | 0.015 |
+| octahedral, perm/sign struct | 9.459 | [9.446, 9.467] | 9.434 | 9.465 | 0.011 | 0.018 |
+| octahedral, packed index (24×24 table) | 3.697 | [3.696, 3.701] | 3.688 | 3.703 | 0.005 | 0.009 |
+| int64 qmul | 6.003 | [5.998, 6.005] | 5.978 | 6.005 | 0.006 | 0.012 |
+| int64 qmul, checked (incl. product norm) | 15.220 | [15.216, 15.233] | 15.178 | 16.046 | 0.355 | 0.018 |
 
-### Speedups against the `restrict` baselines (ratio of median-of-medians)
+### Paired ratios (same-process baseline ÷ candidate)
 
-| comparison (baseline time ÷ cube time; >1 = cube faster) | setting | -O2 / -O3 native |
-|---|---|---|
-| cube array float vs float matrix | 1M | 0.98× / 0.95× |
-| cube array float vs float matrix | L1_2K | 0.96× / 1.04× |
-| cube array int32 vs float matrix | 1M | 1.15× / 1.06× |
-| cube array int32 vs float matrix | L1_2K | 1.24× / 1.18× |
-| cube array double vs double matrix | 1M | 1.17× / 1.03× |
-| cube array double vs double matrix | L1_2K | 1.36× / 1.36× |
-| cube generic float vs float matrix | 1M | 0.55× / 0.53× |
-| cube generic float vs float matrix | L1_2K | 0.68× / 0.71× |
-| cube generic double vs double matrix | 1M | 0.77× / 0.76× |
-| cube generic double vs double matrix | L1_2K | 1.13× / 1.11× |
-| cube index compose vs double quaternion | L1_256 | 4.65× / 4.79× |
-| cube index compose vs double quaternion | large_1M | 4.79× / 4.83× |
-| cube index compose vs double matrix | L1_256 | 7.45× / 7.64× |
-| cube index compose vs double matrix | large_1M | 7.87× / 7.94× |
-| cube struct compose vs double quaternion | L1_256 | 1.14× / 1.15× |
-| cube struct compose vs double matrix | L1_256 | 1.82× / 1.83× |
-| cube index chain vs double matrix chain | chain_4080 | 1.55× / 1.55× |
-| cube index chain vs double quaternion chain | chain_4080 | 2.01× / 2.01× |
-| cube struct chain vs double matrix chain | chain_4080 | 0.60× / 0.61× |
-| int64 qmul vs double quaternion (throughput, L1) | L1_256 | 0.47× / 0.47× |
-| int64 qmul chain vs double quaternion chain | chain_4080 | 1.22× / 1.24× |
-| int64 apply vs double matrix (L1) | L1_2K | 0.33× / 0.32× |
-| int64 apply vs float matrix (L1) | L1_2K | 0.17× / 0.18× |
+| comparison (baseline ÷ candidate; > 1 = candidate faster) | setting | median ratio | 95% CI | CI excludes 1? |
+|---|---|---|---|---|
+| octahedral array apply int32 vs float matrix | L1_2K | 1.160 | [1.112, 1.219] | **yes** |
+| octahedral array apply int32 vs double matrix | L1_2K | 2.122 | [2.032, 2.259] | **yes** |
+| octahedral array apply float vs float matrix | L1_2K | 1.040 | [0.985, 1.153] | no (not supported) |
+| octahedral array apply float vs double matrix | L1_2K | 1.941 | [1.869, 2.003] | **yes** |
+| octahedral array apply double vs float matrix | L1_2K | 0.732 | [0.702, 0.829] | **yes** |
+| octahedral array apply double vs double matrix | L1_2K | 1.390 | [1.317, 1.460] | **yes** |
+| octahedral array apply int32 vs float matrix | 1M | 1.057 | [0.952, 1.171] | no (not supported) |
+| octahedral array apply int32 vs double matrix | 1M | 2.032 | [1.845, 2.238] | **yes** |
+| octahedral array apply float vs float matrix | 1M | 0.928 | [0.879, 1.019] | no (not supported) |
+| octahedral array apply float vs double matrix | 1M | 1.793 | [1.712, 1.969] | **yes** |
+| octahedral array apply double vs float matrix | 1M | 0.553 | [0.520, 0.612] | **yes** |
+| octahedral array apply double vs double matrix | 1M | 1.081 | [1.017, 1.173] | **yes** |
+| octahedral generic apply float vs float matrix | L1_2K | 0.685 | [0.668, 0.736] | **yes** |
+| octahedral generic apply float vs float matrix | 1M | 0.524 | [0.510, 0.545] | **yes** |
+| octahedral index compose vs double quaternion | L1_256 | 4.887 | [4.880, 4.895] | **yes** |
+| octahedral index compose vs double matrix | L1_256 | 7.597 | [7.583, 7.613] | **yes** |
+| octahedral index compose vs double quaternion | large_1M | 4.745 | [4.731, 4.765] | **yes** |
+| octahedral index compose vs double matrix | large_1M | 7.799 | [7.765, 7.871] | **yes** |
+| int64 qmul chain vs double quaternion chain | chain_4080 | 1.239 | [1.238, 1.240] | **yes** |
+| octahedral index chain vs double matrix chain | chain_4080 | 1.549 | [1.548, 1.550] | **yes** |
+| int64 apply vs double matrix apply | L1_2K | 0.323 | [0.322, 0.327] | **yes** |
+| int64 apply vs double matrix apply | 1M | 0.301 | [0.248, 0.335] | **yes** |
 
 ## Storage vs. error
 
-Error is the **maximum Frobenius error of the rotation matrix over 10,000 random rotations**, uniform on SO(3) with a fixed seed. Run `build/storage`; the output is `storage_results.csv`.
+This table is unchanged from v1.0. Re-running `build/storage` reproduces `storage_results.csv` byte for byte.
+
+Error is the maximum Frobenius error of the rotation matrix over 10,000 random rotations, uniform on SO(3) with a fixed seed.
 
 How each encoding is counted:
-- **(a) Integer quaternion.** q = round(K·q̂), with K known to the decoder, so |components| ≤ K.
-  - *Signed:* 4 × (ceil(log₂(K+1)) + 1) bits, the minimum two's-complement width that holds [−K, K]. The formula ceil(log₂K + 1) + 1 in the review brief gives one bit more per component except when K is a power of two.
-  - *Canonical:* use q ~ −q to make a ≥ 0, then store 4 magnitudes plus 3 sign bits: 4·ceil(log₂(K+1)) + 3.
-  - *How K is chosen:* bisection, then an exhaustive downward scan. All K ≤ 5000 are checked; above that, the window [0.95K*, K*) is scanned, capped at 3000 values. The scan is needed because the maximum error is not strictly monotone in K. A smaller K outside the scanned window cannot be ruled out.
-- **(b) Smallest-three.**
-  - Flip q so its largest-magnitude component is positive, drop that component, and record which one it was in 2 bits.
-  - Quantize the other three uniformly to b bits on [−1/√2, 1/√2], using 2^b levels that include both endpoints.
-  - Reconstruct the dropped component as √(1 − Σ). Total 3b + 2 bits; b is the smallest value that meets ε.
-- **(c) float32 quaternion:** 128 bits; the rotation is M(q)/|q|² computed from the stored floats.
-- **(d) Cube index:** 5 bits. Exact, but **only for the 24 cube rotations**; it is not a general encoding.
+- **(a) Integer quaternion.** q = round(K·q̂), with K known to the decoder.
+  - *Signed:* 4 × (ceil(log₂(K+1)) + 1) bits, the minimum two's-complement width for [−K, K].
+  - *Canonical:* use q ~ −q to make a ≥ 0, then 4 magnitudes plus 3 sign bits: 4·ceil(log₂(K+1)) + 3.
+  - *How K is chosen:* bisection, then an exhaustive downward scan. All K ≤ 5000 are checked; above that, the window [0.95K*, K*) is scanned, capped at 3000 values. The maximum error is not strictly monotone in K, so a smaller passing K outside the window cannot be ruled out.
+- **(b) Smallest-three.** Flip so the largest-magnitude component is positive, drop it and store its position in 2 bits, quantize the other three uniformly to b bits on [−1/√2, 1/√2], and reconstruct the dropped one as √(1 − Σ). Total 3b + 2 bits.
+- **(c) float32 quaternion:** 128 bits.
+- **(d) Octahedral index:** 5 bits, exact for the 24 rotations only; not a general encoding.
 
-| ε (max Frobenius error) | (a) int-quat K | its max err | (a) bits, signed | (a) bits, canonical q~−q | (b) smallest-three b | its max err | (b) bits = 3b+2 | (c) float32 quat | (d) cube index |
+| ε (max Frobenius error) | (a) int-quat K | its max err | (a) bits, signed | (a) bits, canonical q~−q | (b) smallest-three b | its max err | (b) bits = 3b+2 | (c) float32 quat | (d) octahedral index |
 |---|---|---|---|---|---|---|---|---|---|
 | 1e-02 | 256 | 1.00e-02 | 40 | 39 | 9 | 9.80e-03 | **29** | 128 (err 1.3e-07) | 5 (exact, 24 rotations only) |
 | 1e-03 | 2550 | 1.00e-03 | 52 | 51 | 13 | 5.54e-04 | **41** | 128 (err 1.3e-07) | 5 (exact, 24 rotations only) |
@@ -218,66 +290,64 @@ How each encoding is counted:
 | 1e-05 | 257601 | 9.99e-06 | 76 | 75 | 19 | 9.74e-06 | **59** | 128 (err 1.3e-07) | 5 (exact, 24 rotations only) |
 | 1e-06 | 2643022 | 9.81e-07 | 92 | 91 | 23 | 6.05e-07 | **71** | 128 (err 1.3e-07) | 5 (exact, 24 rotations only) |
 
-What this table says:
-- **Smallest-three beats the integer quaternion at every ε,** by 10–20 bits per rotation: 29 vs 39 bits at 1e-2, 71 vs 91 bits at 1e-6.
-- **The integer quaternion's advantage is not compactness.** It is exact composition and exact application, both in integer arithmetic.
-- **float32 costs 128 bits** for about 1.3e-7 error. The 71-bit smallest-three encoding already reaches 6e-7.
+**What this table says:** smallest-three uses 10–20 fewer bits than the integer quaternion at every ε. The integer quaternion's value is exact composition and application, not compactness.
 
 ## Interpretation
 
-**Big-O.** Every method is O(1) per vector and O(1) per composition in fixed dimension 3. All differences are constant factors, up to roughly 8× here.
+**Big-O.** Every method is O(1) per vector and O(1) per composition in fixed dimension 3. All differences are constant factors.
 
-### Where the cube layer wins, against fair `restrict` baselines
+### Statistically supported (paired 95% CI excludes 1)
 
-- **Composition, packed index.** One lookup in a 576-byte table: **0.51 ns** throughput. That is:
-  - **4.7–4.8× faster than a double quaternion product**
-  - **7.5–7.9× faster than a double 3×3 matrix product**
+- **Octahedral index compose vs double quaternion:** 4.89× faster (L1) and 4.75× (large).
+- **Octahedral index compose vs double 3×3 matrix:** 7.60× faster (L1) and 7.80× (large). The CIs are narrow, about ±0.5%.
+- **Octahedral index chain vs double matrix chain:** 1.55× faster (3.70 vs 5.73 ns per step).
+- **int64 qmul chain vs double quaternion chain:** 1.24× faster (6.00 vs 7.44 ns per step). Integer multiply-add latency is lower than the chained FMA latency.
+- **Octahedral array apply, double vs double matrix:** 1.39× faster in L1, and **1.08× [1.02, 1.17]** at 1M. The 1M advantage is supported but small.
+- **Octahedral array apply, int32 vs float matrix, in L1:** 1.16× [1.11, 1.22].
+- **Octahedral array apply vs double matrix:** int32 is 2.0–2.1× faster and float 1.8–1.9× faster, at both sizes. This mostly reflects halving the data width, not the octahedral structure.
+- **Slower, also supported:**
+  - generic per-vector octahedral apply: 0.69× (L1) and 0.52× (1M) of the float matrix's speed
+  - int64 apply: 0.32× (L1) and 0.30× (1M) of the double matrix's speed, i.e. about 3.1–3.3× slower
+  - double array apply vs float matrix: 0.73× and 0.55× (different data widths)
 
-  These ratios hold in both the L1-resident and the large setting, so this kernel is compute-bound, not memory-bound. In a dependent chain the packed index takes 3.7 ns per step: **1.55× faster than a matrix chain and 2.0× faster than a quaternion chain.** The 3.7 ns is load latency plus the ×24 index arithmetic.
-- **Apply, double vectors.** The array apply is **1.36× faster** than a double matrix in L1. In the 1M setting it is 1.03–1.17× faster, depending on optimization level, within the noise.
-- **Apply, int32 vs float matrix:** 1.06–1.24× faster.
-- **Apply, float vs float matrix:** a **tie** (0.95–1.04×). Both kernels appear limited by load, store and deinterleave throughput, not arithmetic.
+### Not supported (CI includes 1)
 
-### Where the cube layer does not win
+- **Octahedral array apply, float vs float matrix:** 1.04× [0.99, 1.15] in L1 and 0.93× [0.88, 1.02] at 1M. This is a **tie**.
+- **Octahedral array apply, int32 vs float matrix, at 1M:** 1.06× [0.95, 1.17].
 
-- **Generic per-vector apply** (`pr_cube_apply_*`, runtime indices): it does not vectorize. It is **1.4–1.9× slower than the float matrix**. Against the double matrix it is slower at 1M and slightly faster in L1.
-- **Perm/sign struct compose:** only 1.14× faster than a double quaternion in throughput. In a dependent chain it is the slowest method measured, at **9.5 ns per step (0.6× the matrix chain)**, because each step is a chain of dependent byte loads. Use the packed index for composition.
+### Other observations
 
-### Where the integer-quaternion layer loses
+- **Perm/sign struct compose:** it is the slowest dependent chain (9.46 ns per step, about 0.6× the matrix chain). Its throughput is only about 1.1× a double quaternion. Use the packed index for composition.
+- **Division by N:** converting int-quaternion output to double adds about 0.01 ns (0.4%) in L1: 2.793 vs 2.783 ns, with non-overlapping CIs. That is negligible here because the divides overlap with the integer multiplies.
+- **Checked int64 apply:** 1.72× unchecked (4.78 vs 2.78 ns, L1).
+- **Checked qmul:** about 9.1–9.4 ns, against 5.1 ns unchecked. The checked chain is 15.2 ns per step.
+- **Bimodal 1M int64 rows.** The int64 apply rows at 1M stay bimodal even on this quieter machine: median 3.19 ns, CI [2.90, 3.86], min 2.87 ns. So v1.0's bimodality was not caused by the Lean build or the stray process; its cause (memory placement, core migration, or something else) was not isolated. The L1 figure, 2.78 ns with a CI of ±0.002, is the stable compute cost.
 
-- **Apply:** 2.8 ns per vector in L1, **3.0× a double matrix and 5.8× a float matrix.** These are scalar 64-bit multiplies; NEON has no 64×64-bit integer vector multiply. The 1M rows have a large across-process spread (±0.7–1.8 ns). In-cache 2.8 ns is the stable figure.
-- **Division by N:** converting to a double output costs **no measurable extra** here (2.81 vs 2.80 ns in L1). The divides overlap with the integer multiplies; in a loop that is not already multiply-bound they would show up.
-- **Checked apply:** about 4.4–4.8 ns, **1.6–1.7× unchecked**.
-- **Composition throughput:** int64 qmul is 5.1 ns, **2.1× slower than a double quaternion product**. Checked qmul, which now also checks the product norm, is 8.8–9.4 ns.
-- **Composition latency:** int64 qmul is *faster* than a double quaternion chain, 6.0–6.1 vs 7.4–7.5 ns, because integer multiply-add latency is lower than the chained FMA latency. The checked version is 15.3 ns per step.
-- **Integer size:** N multiplies with every factor. At K = 1000 only a product of 3 factors fits in int64; with 2+k, a product of 27. Beyond that you need `__int128`, bignums, or re-approximation, which gives up exactness.
-- **Storage:** 10–20 more bits than smallest-three at equal error.
+## Changes from v1.0
 
-### What the integer layer buys
+Statistics, Lean link and tests:
+- **Statistics:** 10 processes instead of 5, bootstrap CIs, kernel order rotated per process, and same-process paired ratios with CIs.
+- **Lean link:** new byte-for-byte C-to-Lean cross-check of `rotInt`, `qnorm` and `qmul` (and `ℍ[ℤ]` multiplication) on 108 cases, including the int64 boundaries, plus overflow detection for every case beyond int64.
+- **Approximation bound:** the bound is now **2√2/K, machine-checked in Lean** (`round_rotation_frobenius`), replacing the paper-only 2√2·asin(1/K). The test asserts it, and also at small K (1.5–9).
+- **New functions:** `pr_quat_norm_i128` and `pr_quat_matrix_i128` in `primerot.h`.
 
-- **Exactness:** rotated vectors are exact (integer numerator over N), with no drift under composition.
-- **Reproducibility:** results are bit-reproducible for given integer inputs.
-- **Exact equality testing:** you can test exactly whether two rotation sequences are equal.
-
-## Changes from the previous version of this file
-
-- **Fair baselines:** all baseline kernels now use `restrict`, and the double matrix×matrix baseline is 3.85 ns (it was 5.34). So cube-index compose vs matrix is **7.5–7.9×, not the ~10× claimed before.** Against the double quaternion it is 4.7–4.8× (was 4.4×).
-- **Composition settings:** the earlier "4096-element" composition was not L1-resident for the matrix and quaternion kernels. It is replaced by an equal L1-resident setting (256 elements, ≤ 54 KB) and an equal large setting (2²⁰ elements). Results barely differ between the two.
-- **New latency benchmark:** it shows the struct-form cube compose is the slowest in a dependent chain, and int64 qmul beats the double quaternion chain.
-- **`pr_quat_mul_checked` semantics:** it now returns 1 **iff N(p)·N(q) ≤ INT64_MAX**, so a successful result is always safe for `pr_quat_matrix`. Previously a product with fitting components but an overflowing norm was accepted. With an `__int128` fast path it costs about 9 ns; the earlier unchecked-norm version was 8.5 ns.
-- **Wording:** overflow wording now distinguishes "safe if" (sufficient conditions) from the exact "iff" conditions of the checked functions, and says "a product of n factors" instead of "n compositions".
-- **Spread:** every row now reports spread, both within each process and across processes.
+Changes to v1.0's claims:
+- **int32 array apply vs float matrix at 1M:** v1.0 said 1.06–1.24× faster. That holds only in L1 (1.16×). **At 1M the difference is not statistically supported.**
+- **Double array apply vs double matrix at 1M:** v1.0 called it "within noise". It is now **supported but small** (1.08×, CI [1.02, 1.17]).
+- **Float array apply vs float matrix:** a tie, confirmed (not supported in either direction).
+- **Composition speedups:** confirmed and slightly larger, 4.75–4.89× vs quaternion and 7.6–7.8× vs matrix. The latency results are confirmed.
 
 ## Overflow limits
 
-This summarizes `primerot.h`. The bounds are derived by hand via Cauchy–Schwarz and are sufficient conditions unless marked iff.
+This summarizes `primerot.h`. The bounds are derived by hand via Cauchy–Schwarz and are sufficient conditions unless marked iff. The C-to-Lean cross-check exercises them at the boundary.
 
 | quantity | condition | example |
 |---|---|---|
-| norm N = a²+b²+c²+d² | `pr_quat_norm_checked`: 1 **iff** N ≤ INT64_MAX ≈ 9.22e18 | K ≤ ~3.0e9 |
+| norm N = a²+b²+c²+d² | `pr_quat_norm_checked`: 1 **iff** N ≤ INT64_MAX ≈ 9.22e18 | (3037000499,0,0,0) fits; (3037000500,0,0,0) and (2³¹,2³¹,0,0) do not |
 | matrix M(q) (entries and intermediates ≤ N) | safe if N ≤ INT64_MAX; `pr_quat_matrix_checked` checks exactly that | — |
 | apply M(q)·v, int64 (partial sums ≤ N·‖v‖₂) | safe if √3·N·V ≤ INT64_MAX (N·V ≤ 5.3e18) | K = 2¹⁰ → V ≤ 5e12; K = 2¹⁶ → V ≤ 1.2e9; K = 2²⁰ → V ≤ 4.8e6; K = 2²⁴ → V ≤ 1.8e4 |
 | apply, `pr_imat_apply_i128` | safe for any int64 v if N ≤ INT64_MAX | √3·2¹²⁶ < 2¹²⁷ |
+| norm and matrix, `pr_quat_norm_i128` / `pr_quat_matrix_i128` | exact if every \|component\| < 2⁶² | — |
 | qmul (components and partial sums ≤ √(N(p)N(q))) | safe if N(p)·N(q) ≤ INT64_MAX; `pr_quat_mul_checked` returns 1 **iff** that holds | a product of n factors of norm ~K² fits if n·log₂K ≤ 31.5: K = 1000 → 3 factors; 2+k → 27 factors; K = 2¹⁶ → 1 factor |
 | `pr_imat_apply_checked` | 1 iff no product or partial sum overflows in evaluation order (conservative) | — |
-| cube layer on integers | coordinates > INT_MIN | — |
+| octahedral layer on integers | coordinates > INT_MIN | — |

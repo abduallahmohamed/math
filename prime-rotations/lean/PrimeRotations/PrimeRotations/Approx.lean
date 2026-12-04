@@ -15,6 +15,9 @@ For a real unit quaternion `u` and `K ≥ 2`, round `K • u` coordinatewise to 
 quaternion `q`.  Then `q ≠ 0` and every entry of the exact rational rotation `rotRat q` differs
 from the corresponding entry of the true rotation `rotMat u` by at most `36 / K`
 (max-entry norm): `round_rotation_error`.
+
+This is a crude bound; the sharp one (`2 √2 / K` in Frobenius norm, hence also entrywise,
+for `K > 1`) is in `ApproxTight.lean`.
 -/
 
 open Matrix

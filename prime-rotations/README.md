@@ -11,8 +11,8 @@ Every rotation of ℝ³ with rational matrix entries is a product of *prime rota
 | Path | What |
 |---|---|
 | [`paper/`](paper/) | The paper: LaTeX and PDF, CC BY 4.0. |
-| [`lean/PrimeRotations/`](lean/PrimeRotations/) | Lean 4 + Mathlib formalization, about 3,200 lines. No `sorry`; only the axioms `propext`, `Classical.choice` and `Quot.sound`. |
-| [`primerot/`](primerot/) | Header-only C99 library with tests and benchmarks. **Tested, not formally verified.** |
+| [`lean/PrimeRotations/`](lean/PrimeRotations/) | Lean 4 + Mathlib formalization, about 3,400 lines. No `sorry`; only the axioms `propext`, `Classical.choice` and `Quot.sound`. |
+| [`primerot/`](primerot/) | Header-only C99 library with tests (784,034 checks), a byte-for-byte cross-check against the Lean definitions, and benchmarks. **Tested, not formally verified.** |
 | [`prime_rotations.py`](prime_rotations.py) | Python reference implementation. |
 
 ## Machine-checked results (Lean 4)
@@ -29,32 +29,31 @@ Every rotation of ℝ³ with rational matrix entries is a product of *prime rota
   - A rotation determines its primitive quaternion up to sign.
   - The uniqueness theorem is also stated directly for rotations.
 - **Counting** (`Count3.lean`, `RotLevel.lean`): for an odd prime p, there are exactly 8(p+1)·p^(k−1) primitive quaternions of norm p^k, giving 4(p+1)·p^(k−1) distinct rotations.
-- **Approximation** (`Approx.lean`): rounding K·u, for a unit quaternion u and K ≥ 2, gives an exact rotation within 36/K of the target, entrywise.
+- **Approximation** (`ApproxTight.lean`): rounding K·u, for a unit quaternion u and K > 1, gives an exact rotation within 2√2/K of the target in the Frobenius norm. This is essentially tight: measured errors are up to 2.68/K. The proof rests on the identity ‖R(x)−R(u)‖_F = 2√2·sin φ.
 
 **Limits:**
 - Uniqueness fails at the prime 2 in the Lipschitz order, for example (1+i)(1+j) = (1+j)(1+k).
-- The approximation constant is loose: measured maxima are 2.4–2.7/K in the Frobenius norm.
 
 ## Engineering results (Apple M3, clang -O2)
 
-Each figure is the median of 5 processes ± the standard deviation across them. All baselines use `restrict`.
+Each figure is the median of 10 processes with a 95% bootstrap confidence interval. All baselines use `restrict`, and the machine was otherwise quiet.
 
 | Composition | ns |
 |---|---|
-| Cube rotation, 24×24 index table | **0.52 ± 0.08** |
-| Double quaternion product | 2.41 ± 0.65 |
-| Double 3×3 matrix product | 3.86 ± 0.78 |
-| Exact integer quaternion (int64) | 5.14 ± 0.12 |
+| Cube rotation, 24×24 index table | **0.49 [0.49, 0.50]** |
+| Double quaternion product | 2.41 [2.41, 2.41] |
+| Double 3×3 matrix product | 3.75 [3.75, 3.75] |
+| Exact integer quaternion (int64) | 5.11 [5.11, 5.11] |
 
 | Apply to a vector (in L1 cache) | ns |
 |---|---|
-| Cube layer, int32, array loop | **0.39 ± 0.08** |
-| Float 3×3 matrix | 0.48 ± 0.17 |
-| Double 3×3 matrix | 0.92 ± 0.51 |
-| Exact integer quaternion (int64) | 2.80 ± 0.04 |
+| Cube layer, int32, array loop | **0.42 [0.40, 0.45]** |
+| Float 3×3 matrix | 0.48 [0.47, 0.53] |
+| Double 3×3 matrix | 0.90 [0.90, 0.91] |
+| Exact integer quaternion (int64) | 2.78 [2.78, 2.79] |
 
 What these numbers mean:
-- **Cube-rotation composition** is 4.7× faster than a double quaternion product and 7.5× faster than a double matrix product, and exact. It is a lookup in a 24-element group, not a general rotation product.
+- **Cube-rotation composition** is 4.9× faster than a double quaternion product and 7.6× faster than a double matrix product, and exact. Paired confidence intervals exclude 1. It is a lookup in a 24-element group, not a general rotation product.
 - **The exact integer layer** is about 3× slower than a double matrix when applying a rotation. In exchange, its integer results are bit-reproducible within the documented overflow bounds. The axis–angle input step uses the platform's `sin`/`cos`.
 - **Storage:** for general rotations, the integer encoding needs 10–20 more bits than standard "smallest-three" quantization.
 - **No asymptotic speedup:** every method is O(1) per vector.

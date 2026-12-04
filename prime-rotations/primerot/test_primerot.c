@@ -346,27 +346,27 @@ static void test_overflow_checks(void) {
     }
 }
 
+static double approx_max_err(double K, int nsamp);
 static void test_approximation(void) {
     double K; double prev = 1e9; int ki = 0;
+    /* small K, where the bound is loosest relative to typical errors: K = 1.5 .. 9 */
+    {
+        static const double Ks[] = {1.5, 2, 2.5, 3, 4, 5, 7, 9}; int k;
+        for (k = 0; k < 8; k++) {
+            double w = approx_max_err(Ks[k], 20000);
+            if (k == 0) printf("  small K (max over 20000 samples): err*K =");
+            printf(" %.3f@K=%g", w * Ks[k], Ks[k]);
+            if (k == 7) printf("   (bound 2*sqrt(2) = 2.828)\n");
+            CHECK(w <= 2.0 * sqrt(2.0) / Ks[k] + 1e-12, "Lean bound 2*sqrt(2)/K at small K=%g (err*K=%.3f)", Ks[k], w * Ks[k]);
+        }
+    }
     printf("  approximation error vs K (max over 2000 random axis-angles, Frobenius norm):\n");
     for (K = 10; K <= 1e8; K *= 10, ki++) {
-        double worst = 0; int t;
-        rng = 12345;
-        for (t = 0; t < 2000; t++) {
-            double ax = rand_unit() - 0.5, ay = rand_unit() - 0.5, az = rand_unit() - 0.5;
-            double th = (rand_unit() * 2 - 1) * 3.14159265358979, n = sqrt(ax*ax+ay*ay+az*az);
-            double x = ax/n, y = ay/n, z = az/n, c = cos(th), s = sin(th), C = 1 - c;
-            double T[3][3] = {{c + x*x*C, x*y*C - z*s, x*z*C + y*s},
-                              {y*x*C + z*s, c + y*y*C, y*z*C - x*s},
-                              {z*x*C - y*s, z*y*C + x*s, c + z*z*C}};
-            double A[3][3], e = 0; pr_quat q; int i, j;
-            CHECK(pr_quat_from_axis_angle(ax, ay, az, th, K, &q), "approx K=%g", K);
-            pr_quat_to_double_matrix(q, A);
-            for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) e += (A[i][j]-T[i][j])*(A[i][j]-T[i][j]);
-            e = sqrt(e); if (e > worst) worst = e;
-        }
+        double worst = approx_max_err(K, 2000);
         printf("    K=%-8.0e max err=%.3e  err*K=%.3f\n", K, worst, worst * K);
-        CHECK(worst <= 2.0 * sqrt(2.0) * asin(1.0 / K) + 1e-12, "error bound K=%g", K);
+        /* machine-checked bound (Lean: round_rotation_frobenius): <= 2 sqrt(2) / K
+           for K > 1; 1e-12 slack covers double rounding in this test only */
+        CHECK(worst <= 2.0 * sqrt(2.0) / K + 1e-12, "Lean bound 2*sqrt(2)/K, K=%g", K);
         CHECK(worst < prev, "error must shrink");
         if (ki > 0) CHECK(worst < prev / 5, "error should shrink ~10x per 10x K");
         prev = worst;
@@ -379,6 +379,26 @@ static void test_approximation(void) {
         CHECK(pr_quat_from_axis_angle(0, 0, 1, 3.14159265358979 / 2, 1000, &q) &&
               q.a == 707 && q.d == 707 && q.b == 0 && q.c == 0, "approx 90z");
     }
+}
+
+/* max Frobenius error of the K-approximation over nsamp random axis-angles (seed fixed) */
+static double approx_max_err(double K, int nsamp) {
+        double worst = 0; int t;
+        rng = 12345;
+        for (t = 0; t < nsamp; t++) {
+            double ax = rand_unit() - 0.5, ay = rand_unit() - 0.5, az = rand_unit() - 0.5;
+            double th = (rand_unit() * 2 - 1) * 3.14159265358979, n = sqrt(ax*ax+ay*ay+az*az);
+            double x = ax/n, y = ay/n, z = az/n, c = cos(th), s = sin(th), C = 1 - c;
+            double T[3][3] = {{c + x*x*C, x*y*C - z*s, x*z*C + y*s},
+                              {y*x*C + z*s, c + y*y*C, y*z*C - x*s},
+                              {z*x*C - y*s, z*y*C + x*s, c + z*z*C}};
+            double A[3][3], e = 0; pr_quat q; int i, j;
+            CHECK(pr_quat_from_axis_angle(ax, ay, az, th, K, &q), "approx K=%g", K);
+            pr_quat_to_double_matrix(q, A);
+            for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) e += (A[i][j]-T[i][j])*(A[i][j]-T[i][j]);
+            e = sqrt(e); if (e > worst) worst = e;
+        }
+        return worst;
 }
 
 int main(void) {

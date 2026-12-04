@@ -85,3 +85,10 @@ open PrimeRotations
 #print axioms ncard_rotRat_image_primSet
 #print axioms closure_RX_RY_RZ
 #print axioms card_rot_norm_two
+#print axioms frob_identity
+#print axioms round_rotation_frobSq
+#print axioms round_rotation_frobenius
+#print axioms round_rotation_arcsin
+#print axioms round_rotation_entry
+#print axioms round_rotation_entry_three
+#print axioms round_rotation_frobenius_norm

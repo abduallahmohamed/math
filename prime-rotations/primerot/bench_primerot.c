@@ -6,8 +6,9 @@
  * Output: one CSV row per benchmark on stdout
  *   group,method,setting,ops_per_run,ns_median,ns_mean,ns_std,ns_min
  * (ns per op over REPS timed runs after WARM warm-up runs; std is the sample
- * standard deviation).  run_bench.py runs this binary several times and
- * aggregates across processes.
+ * standard deviation).  Optional argv[1] = integer offset that rotates the order
+ * of kernels within each group.  run_bench.py runs this binary as several
+ * processes (offset = process index) and aggregates across processes.
  *
  * Groups
  *   apply    : out[i] = R v[i] over AoS arrays (x,y,z adjacent), separate in/out.
@@ -422,8 +423,8 @@ static int sanity(void) {
     return bad == 0 && maxdiff < 1e-6;
 }
 
-int main(void) {
-    size_t i; int k;
+int main(int argc, char **argv) {
+    size_t i; int k, kk, off = argc > 1 ? atoi(argv[1]) : 0;
     Fi = xmalloc(3 * NVEC * sizeof *Fi); Fo = xmalloc(3 * NVEC * sizeof *Fo);
     Di = xmalloc(3 * NVEC * sizeof *Di); Do = xmalloc(3 * NVEC * sizeof *Do);
     Ii = xmalloc(3 * NVEC * sizeof *Ii); Io = xmalloc(3 * NVEC * sizeof *Io);
@@ -445,17 +446,19 @@ int main(void) {
 
     printf("group,method,setting,ops_per_run,ns_median,ns_mean,ns_std,ns_min\n");
     g_len = NVEC; g_reps = 1;
-    for (k = 0; k < NK; k++) report("apply", knames[k], "1M", (double)NVEC, run_apply, k);
+    /* kernel order within each group is rotated by `off` (argv[1]) so that no kernel
+       always runs first/last; run_bench.py passes the process index */
+    for (kk = 0; kk < NK; kk++) { k = (kk + off) % NK; report("apply", knames[k], "1M", (double)NVEC, run_apply, k); }
     g_len = NSMALL; g_reps = NVEC / NSMALL;
-    for (k = 0; k < NK; k++) report("apply", knames[k], "L1_2K", (double)NVEC, run_apply, k);
+    for (kk = 0; kk < NK; kk++) { k = (kk + off) % NK; report("apply", knames[k], "L1_2K", (double)NVEC, run_apply, k); }
     free(Fi); free(Fo); free(Di); free(Do); free(Ii); free(Io); free(Li); free(Lo);
 
-    for (k = 0; k < NC; k++) {
-        c_n = NC_L1; c_reps = NVEC / NC_L1; comp_alloc(k, c_n);
+    for (kk = 0; kk < NC; kk++) {
+        k = (kk + off) % NC; c_n = NC_L1; c_reps = NVEC / NC_L1; comp_alloc(k, c_n);
         report("compose", cnames[k], "L1_256", (double)(c_n * c_reps), run_comp, k); comp_free(k);
     }
-    for (k = 0; k < NC; k++) {
-        c_n = NC_BIG; c_reps = 1; comp_alloc(k, c_n);
+    for (kk = 0; kk < NC; kk++) {
+        k = (kk + off) % NC; c_n = NC_BIG; c_reps = 1; comp_alloc(k, c_n);
         report("compose", cnames[k], "large_1M", (double)(c_n * c_reps), run_comp, k); comp_free(k);
     }
     fprintf(stderr, "compose working sets (3 arrays): L1_256 max %zu B (double matrix); large_1M: ", 3 * NC_L1 * celem[C_MAT]);
@@ -468,6 +471,6 @@ int main(void) {
         lX[i] = (uint8_t)(rnd() % 24); lC[i] = pr_cube_from_index(lX[i]);
         lI[i] = rand_small_iquat(2, 5);
     }
-    for (k = 0; k < NC; k++) report("latency", cnames[k], "chain_4080", (double)(NCHAIN * CHAINREP), run_lat, k);
+    for (kk = 0; kk < NC; kk++) { k = (kk + off) % NC; report("latency", cnames[k], "chain_4080", (double)(NCHAIN * CHAINREP), run_lat, k); }
     return 0;
 }

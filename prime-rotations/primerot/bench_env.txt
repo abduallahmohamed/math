@@ -1,0 +1,20 @@
+[before] 0:36  up 86 days,  6:46, 2 users, load averages: 2.57 2.98 3.41
+      PID  %CPU     ELAPSED COMM
+      647  32.8 86-06:22:50 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+    91135  20.5 64-16:08:40 /usr/libexec/avconferenced
+    92377  14.0 64-16:06:13 /System/Applications/Utilities/Screen Sharing.app/Contents/MacOS/Screen Sharing
+    40233   9.4 02-08:02:02 /System/Library/PrivateFrameworks/XprotectFramework.framework/Versions/A/XPCServices/XprotectService.xpc/Contents/MacOS/XprotectService
+    37472   9.1 02-17:03:01 /System/Library/Frameworks/VideoToolbox.framework/Versions/A/XPCServices/VTDecoderXPCService.xpc/Contents/MacOS/VTDecoderXPCService
+    90456   6.8       12:12 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+      669   6.8 86-06:22:49 /usr/sbin/coreaudiod
+    70200   1.9 09-16:18:23 /System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari
+[after] 0:36  up 86 days,  6:47, 2 users, load averages: 2.69 2.97 3.39
+      PID  %CPU     ELAPSED COMM
+    50221  81.0    17:07:19 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+      647  40.1 86-06:23:21 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+    91135  24.8 64-16:09:11 /usr/libexec/avconferenced
+    92377  18.8 64-16:06:44 /System/Applications/Utilities/Screen Sharing.app/Contents/MacOS/Screen Sharing
+    90456   9.9       12:43 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+    37472   9.6 02-17:03:32 /System/Library/Frameworks/VideoToolbox.framework/Versions/A/XPCServices/VTDecoderXPCService.xpc/Contents/MacOS/VTDecoderXPCService
+      669   6.4 86-06:23:20 /usr/sbin/coreaudiod
+    55788   3.0    09:31:14 /Applications/Claude.app/Contents/MacOS/Claude

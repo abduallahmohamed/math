@@ -31,7 +31,7 @@
 \title{Rational Rotations Have Prime Factors:\\
 A Machine-Checked Proof and an Exact Rotation Library}
 \author{Abduallah Mohamed\\\small\url{https://abduallahmohamed.com} \and Claude (Anthropic)\thanks{AI system: Claude Opus 5.5 and Claude Fable 5.2.} \and Gemini (Google)\thanks{AI system.}}
-\date{December 2026}
+\date{December 2026 --- version 1.1}
 
 \begin{document}
 \sloppy
@@ -45,11 +45,11 @@ migration, and a rotation determines its primitive quaternion up to sign. The un
 of integer quaternions is classical, due to Lipschitz, Hurwitz and Pall. We machine-check these
 statements, phrased for rotations, in Lean~4 with Mathlib. The development has no \texttt{sorry} and uses only the three standard
 axioms. It also proves that, for an odd prime $p$, exactly $4(p+1)p^{k-1}$ distinct rotations come
-from primitive quaternions of norm $p^k$, and it gives an explicit error bound for approximating real
+from primitive quaternions of norm $p^k$, and it gives an essentially tight error bound, $2\sqrt2/K$ in the Frobenius norm, for approximating real
 rotations by exact rational ones. Separately, we provide a header-only C99 library and benchmark it.
 The library is tested, not verified. Composing rotations of the cube through a $24\times24$ table
-takes $0.52$\,ns, which is $4.7\times$ faster than a double-precision quaternion product and $7.5\times$
-faster than a double-precision matrix product. Applying an exact integer rotation to a vector costs
+takes $0.49$\,ns, which is $4.9\times$ faster than a double-precision quaternion product and $7.6\times$
+faster than a double-precision matrix product (95\% confidence intervals exclude~$1$). Applying an exact integer rotation to a vector costs
 about $3\times$ as much as a double-precision matrix. In return it gives exact, bit-reproducible integer
 results within documented overflow bounds. For general rotations the integer encoding is
 \emph{less} compact than standard ``smallest-three'' quantization. All methods are $O(1)$ per
@@ -77,17 +77,17 @@ arithmetic of integer quaternions then becomes an arithmetic of rotations.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item A Lean~4/Mathlib formalization (about 3,200 lines) of:
+  \item A Lean~4/Mathlib formalization (about 3,400 lines) of:
   \begin{itemize}
     \item the octahedral group;
     \item the integer-quaternion parametrization of $\SO(3,\mathbb{Q})$;
     \item existence (Theorem~\ref{thm:main}) of prime factorizations of rotations, and their uniqueness for primitive products of odd primes (Theorems~\ref{thm:unique} and~\ref{thm:uniquerot});
-    \item an explicit approximation bound (Theorem~\ref{thm:approx});
+    \item an essentially tight approximation bound, $2\sqrt2/K$ in the Frobenius norm (Theorem~\ref{thm:approx});
     \item the exact number of primitive quaternions, and of distinct rotations, of norm $p^k$ for odd $p$ (Theorem~\ref{thm:count}, Corollary~\ref{cor:rotcount}).
   \end{itemize}
   All results are checked without \texttt{sorry} or \texttt{native\_decide}.
   \item A header-only C99 library implementing the same layers, with overflow-checked integer
-        arithmetic, 624{,}026 passing test checks, and microbenchmarks against standard float methods.
+        arithmetic, 784{,}034 passing test checks, a byte-for-byte cross-check against the Lean definitions, and microbenchmarks against standard float methods.
         The library is \emph{tested}, not verified: the machine-checked statements are about the
         mathematics, not the C code.
   \item An engineering assessment of where exact rotations help and where they do not, including a guide for engineers (Section~\ref{sec:guide}).
@@ -99,7 +99,7 @@ The mathematics of integer quaternions is classical:
   \item Lipschitz~\cite{lipschitz}, Hurwitz~\cite{hurwitz} and Pall~\cite{pall}, with a modern treatment in Conway and Smith~\cite{conwaysmith};
   \item the use of prime-norm rotations as generators, which underlies the work of Lubotzky, Phillips and Sarnak~\cite{lps} and the ``golden gates'' of Parzanchevski and Sarnak~\cite{psgg}.
 \end{itemize}
-Our contribution is the mechanization, its phrasing for rotations, and the engineering artifact. To our knowledge, no earlier mechanized proof states these results for rotations.
+Our contribution is the mechanization, its phrasing for rotations, and the engineering artifact. Our search of Mathlib, the Lean FLT project, Isabelle's AFP, HOL Light, Coq and PVS (Section~\ref{sec:related}) found no earlier mechanized proof of these factorization, uniqueness or counting results, whether stated for quaternions or for rotations.
 
 \section{The two layers}
 
@@ -144,6 +144,10 @@ Let $q, q'$ be integer quaternions. Then:
 Moreover, the quarter turns of the octahedral layer are exactly $M(1+i)/2$, $M(1+j)/2$ and $M(1+k)/2$.
 \end{proposition}
 
+Item 4 follows from items 1 and 2. For $R=M(q)/\N(q)$, item~1 gives
+$R^{\mathsf T}R=M(q)^{\mathsf T}M(q)/\N(q)^2=I$, and item~2 gives
+$\det R=\det M(q)/\N(q)^3=1$, since $R$ is $3\times3$. If $q\neq0$ then $\N(q)>0$, so the division is legitimate.
+
 The two layers therefore fit together: the octahedral group is \emph{generated} by the norm-$2$ rotations $M(1+i)/2$, $M(1+j)/2$ and $M(1+k)/2$, and it can be executed without arithmetic. It is not their image. The $24$ quaternions of norm~$2$ give only $12$ distinct rotations (\lean{card\_rot\_norm\_two}), namely the $6$ quarter turns and the $6$ edge half-turns. The three-fold rotations come from $1\pm i\pm j\pm k$, of norm $4$.
 
 \section{Prime factorization of rotations}
@@ -181,7 +185,9 @@ $\mathrm{diag}(-1,1,-1)$ and $\mathrm{diag}(-1,-1,1)$ (\lean{rotQ\_of\_normSq\_e
 For every $R\in\SO(3,\mathbb{Q})$ there is a nonzero $q\in\HZ$ with $R=M(q)/\N(q)$.
 \end{theorem}
 
-The proof constructs $q$ from one of the four trace-based candidates of the Euler--Rodrigues
+A related completeness result, that quaternions represent all 3D rotations over an abstract field,
+was mechanized in PVS~\cite{pvsquat}. Theorem~\ref{thm:surj} is the integral version needed here:
+the quaternion can be taken with integer coordinates. The proof constructs $q$ from one of the four trace-based candidates of the Euler--Rodrigues
 inversion. Each of the $40$ resulting polynomial identities is discharged by an explicit
 \texttt{linear\_combination} certificate, which Lean checks by \texttt{ring}.
 
@@ -192,6 +198,16 @@ R=\Big(\prod_{i=1}^k p_i\Big)^{-1} M(\pi_1)\cdots M(\pi_k)\,M(u),
 \qquad \N(\pi_i)=p_i \text{ prime},\quad \N(u)=1.
 \]
 \end{theorem}
+
+\begin{proof}[Derivation of the normalization]
+By Theorem~\ref{thm:surj}, $R=M(q)/\N(q)$ for some nonzero $q$. Write $q=g\,q_0$ with $g\in\mathbb{Z}$ and $q_0$ primitive (\lean{exists\_primitive\_factor}).
+\begin{itemize}
+  \item \emph{Removing $g$.} $M$ is quadratic and $\N$ is quadratic, so $M(q)=g^2M(q_0)$ and $\N(q)=g^2\N(q_0)$, hence $R=M(q_0)/\N(q_0)$.
+  \item \emph{Factoring.} Factor $q_0=\pi_1\cdots\pi_k u$. Multiplicativity gives $M(q_0)=M(\pi_1)\cdots M(\pi_k)M(u)$ and
+$\N(q_0)=\N(\pi_1)\cdots\N(\pi_k)\N(u)=\prod_i p_i$.
+\end{itemize}
+Substituting both into $R=M(q_0)/\N(q_0)$ gives the displayed formula.
+\end{proof}
 
 \begin{theorem}[Uniqueness; \lean{factorization\_unique}, \lean{rotation\_factorization\_unique}]\label{thm:unique}
 Let $q$ be \emph{primitive}, with $q=\pi_1\cdots\pi_k\,u=\pi'_1\cdots\pi'_k\,u'$, where
@@ -240,17 +256,28 @@ All three hypotheses are necessary.
 A real rotation, such as $37.5^\circ$ about the axis $(1,2,3)$, is rarely rational. We approximate it
 by rounding its unit quaternion at scale $K$.
 
-\begin{theorem}[\lean{round\_rotation\_error}]\label{thm:approx}
-Let $u\in\mathbb{R}^4$ with $\|u\|=1$ and let $K\ge2$. Let $q$ be the coordinatewise rounding of $Ku$.
-Then $q\neq0$, and every entry of $M(q)/\N(q)$ is within $36/K$ of the corresponding entry of the
-rotation of $u$.
+\begin{theorem}[\lean{round\_rotation\_frobenius}, \lean{round\_rotation\_frobenius\_norm}]\label{thm:approx}
+Let $u\in\mathbb{R}^4$ with $\|u\|=1$ and let $K>1$. Let $q$ be the coordinatewise rounding of $Ku$.
+Then $q\neq0$, and
+\[
+\big\|M(q)/\N(q)-R(u)\big\|_F\;\le\;\frac{2\sqrt2}{K},
+\]
+where $R(u)$ is the rotation of $u$ and $\|\cdot\|_F$ is the Frobenius norm. In particular, every entry
+is within $2\sqrt2/K$ (\lean{round\_rotation\_entry}).
 \end{theorem}
 
-The proved constant is loose. Since rotation-matrix entries lie in $[-1,1]$, the bound says nothing for
-$K\le18$. We measured the \emph{maximum} Frobenius-norm error over 2,000 random axis-angle samples
-and found it between $2.40/K$ and $2.69/K$, for $K$ from $10$ to $10^8$. These are maxima in a different norm, so they are not directly
-comparable with the entrywise $36/K$. A paper derivation gives the Frobenius bound
-$2\sqrt2\,\arcsin(1/K)\approx2.83/K$, consistent with these measurements, but this bound is not machine-checked.
+The proof rests on an exact identity (\lean{frob\_identity}), proved by \texttt{ring}. For quaternions $x,u\in\mathbb{R}^4$,
+\[
+\sum_{i,j}\big(\N(u)M(x)-\N(x)M(u)\big)_{ij}^2 \;=\; 8\,\N(x)\N(u)\big(\N(x)\N(u)-(x\cdot u)^2\big).
+\]
+For unit $u$ this says that $\|R(x)-R(u)\|_F=2\sqrt2\,\sin\varphi$, where $\varphi$ is the angle between $x$
+and $u$ in $\mathbb{R}^4$. Rounding moves $Ku$ by at most $1$, so $\sin\varphi\le1/K$.
+\begin{itemize}
+  \item \emph{The bound is essentially tight.} Over 2,000 random axis-angle samples, the measured maximum error is $2.40/K$ to $2.69/K$, against the proved $2\sqrt2/K\approx2.83/K$.
+  \item \emph{It is informative for every $K\ge2$.} The entrywise bound is then at most $\sqrt2<2$.
+  \item \emph{It supersedes the earlier entrywise $36/K$ bound} (\lean{round\_rotation\_error}).
+  \item \emph{$K>1$ is necessary.} At $K=1$, the quaternion $u=(-\frac12,-\frac12,-\frac12,-\frac12)$ rounds to $0$.
+\end{itemize}
 After this single rounding step, all further integer arithmetic (composition, inversion,
 application) is exact, within the overflow bounds of Section~\ref{sec:eng}.
 
@@ -291,7 +318,7 @@ The proof is by induction and double counting.
 \section{Engineering evaluation}\label{sec:eng}
 
 The library \texttt{primerot.h} implements both layers in C99. It is \emph{tested, not verified}.
-It passes 624{,}026 checks under the undefined-behaviour sanitizer, with clang~19 and Apple
+It passes 784{,}034 checks under the undefined-behaviour sanitizer, with clang~19 and Apple
 clang~15 at \texttt{-O0}, \texttt{-O2} and \texttt{-O3}. The checks cover:
 \begin{itemize}
   \item group closure;
@@ -305,17 +332,18 @@ $\N(p)\N(q)$ fits, so its result is always safe to convert to a matrix. Longer e
 \texttt{\_\_int128} or arbitrary-precision integers.
 
 \paragraph{Method.}
-All benchmarks ran on an Apple M3 with clang~19 at \texttt{-O2}; \texttt{-O3 -mcpu=native} was practically identical.
+All benchmarks ran on an Apple M3 with clang~19 at \texttt{-O2}.
 \begin{itemize}
   \item \emph{Baselines.} All baseline kernels use \texttt{restrict}, so the compiler can vectorize them.
-  \item \emph{Repetitions.} Each benchmark ran as five separate processes. Each process timed every kernel 15 times
-        after warm-up. We report the median of the five per-process medians, $\pm$ the standard
-        deviation across processes.
-  \item \emph{Settings.} Throughput is measured both in L1 cache (working set $\le54$\,KB) and in a
-        large setting (3--216\,MB). Latency is measured with dependent chains $x\leftarrow x\circ R_i$.
+  \item \emph{Repetitions.} Each benchmark ran as ten separate processes. Each process timed every kernel 15 times
+        after warm-up. We report the median of the ten per-process medians with a 95\% percentile-bootstrap
+        confidence interval (10{,}000 resamples).
+  \item \emph{Paired comparisons.} Candidate and baseline are always timed in the same process. For each comparison we
+        compute the per-process ratio of baseline to candidate, and report its median with a 95\% bootstrap confidence
+        interval (Table~\ref{tab:paired}). A speedup counts as \emph{supported} only if its interval excludes~$1$.
+  \item \emph{Machine state.} No builds or other benchmarks ran concurrently; the load average was 2.6--2.7, from desktop
+        processes. Raw data, ratios and the environment snapshot are in \texttt{primerot/}.
 \end{itemize}
-Another process was competing for one core during these runs. This inflates some across-process deviations; the
-within-process deviations are $0.003$--$0.09$\,ns. Raw data is in \texttt{primerot/bench\_results.csv}.
 
 \begin{table}[h]
 \centering
@@ -323,15 +351,15 @@ within-process deviations are $0.003$--$0.09$\,ns. Raw data is in \texttt{primer
 \toprule
 Composition (ns) & Throughput, L1 & Throughput, large & Latency (chain)\\
 \midrule
-double $3\times3$ matrix & $3.86\pm0.78$ & $4.02\pm0.31$ & $5.73\pm0.15$\\
-double quaternion & $2.41\pm0.65$ & $2.45\pm0.40$ & $7.46\pm0.19$\\
-octahedral, perm/sign struct & $2.12\pm0.58$ & $2.26\pm0.95$ & $9.53\pm0.23$\\
-octahedral, index ($24\times24$ table) & $\mathbf{0.52\pm0.08}$ & $\mathbf{0.51\pm0.26}$ & $\mathbf{3.71\pm0.15}$\\
-exact integer quaternion (\texttt{int64}) & $5.14\pm0.12$ & $5.20\pm1.06$ & $6.09\pm0.20$\\
-\quad overflow-checked & $9.14\pm0.02$ & $9.44\pm1.49$ & $15.33\pm0.51$\\
+double $3\times3$ matrix & 3.75 [3.75, 3.75] & 4.00 [3.98, 4.02] & 5.73 [5.72, 5.73]\\
+double quaternion & 2.41 [2.41, 2.41] & 2.43 [2.42, 2.44] & 7.44 [7.43, 7.44]\\
+octahedral, perm/sign struct & 2.15 [2.13, 2.15] & 2.25 [2.25, 2.25] & 9.46 [9.45, 9.47]\\
+octahedral, index ($24\times24$ table) & \textbf{0.49 [0.49, 0.50]} & \textbf{0.51 [0.51, 0.51]} & \textbf{3.70 [3.70, 3.70]}\\
+exact integer quaternion (\texttt{int64}) & 5.11 [5.11, 5.11] & 5.15 [5.14, 5.18] & 6.00 [6.00, 6.01]\\
+\quad overflow-checked & 9.14 [9.13, 9.14] & 9.38 [9.35, 9.40] & 15.22 [15.22, 15.23]\\
 \bottomrule
 \end{tabular}
-\caption{Composing two rotations (median ns $\pm$ std across five processes).}
+\caption{Composing two rotations: median ns over ten processes, with 95\% bootstrap confidence interval.}
 \label{tab:comp}
 \end{table}
 
@@ -339,20 +367,44 @@ exact integer quaternion (\texttt{int64}) & $5.14\pm0.12$ & $5.20\pm1.06$ & $6.0
 \centering
 \begin{tabular}{lcc}
 \toprule
-Apply to a vector (ns/vector) & $2^{20}$ vectors & $2048$ vectors (L1)\\
+Apply to a vector (ns/vector) & 2048 vectors (L1) & $2^{20}$ vectors\\
 \midrule
-float $3\times3$ matrix & $0.50\pm0.01$ & $0.48\pm0.17$\\
-double $3\times3$ matrix & $0.96\pm0.03$ & $0.92\pm0.51$\\
-double quaternion (optimized) & $1.66\pm0.01$ & $1.61\pm0.53$\\
-octahedral, generic per-vector, float & $0.91\pm0.07$ & $0.71\pm0.12$\\
-octahedral, array apply, float & $0.51\pm0.08$ & $0.50\pm0.03$\\
-octahedral, array apply, \texttt{int32} & $\mathbf{0.43\pm0.10}$ & $\mathbf{0.39\pm0.08}$\\
-exact integer quaternion (\texttt{int64}) & $3.14\pm0.93$ & $2.80\pm0.04$\\
-\quad overflow-checked & $4.74\pm1.34$ & $4.80\pm0.05$\\
+float $3\times3$ matrix & 0.48 [0.47, 0.53] & 0.50 [0.49, 0.51]\\
+double $3\times3$ matrix & 0.90 [0.90, 0.91] & 0.97 [0.95, 0.98]\\
+octahedral, generic per-vector, float & 0.71 [0.70, 0.71] & 0.96 [0.93, 0.97]\\
+octahedral, array apply, float & 0.47 [0.46, 0.48] & 0.54 [0.50, 0.56]\\
+octahedral, array apply, double & 0.65 [0.62, 0.68] & 0.90 [0.84, 0.95]\\
+octahedral, array apply, \texttt{int32} & \textbf{0.42 [0.40, 0.45]} & 0.48 [0.43, 0.52]\\
+exact integer quaternion (\texttt{int64}) & 2.78 [2.78, 2.79] & 3.19 [2.90, 3.86]\\
+\quad overflow-checked & 4.78 [4.77, 4.78] & 4.67 [4.65, 4.70]\\
 \bottomrule
 \end{tabular}
-\caption{Applying a rotation to a vector (median ns $\pm$ std across five processes).}
+\caption{Applying a rotation to a vector: median ns over ten processes, with 95\% bootstrap confidence interval. The $2^{20}$-vector \texttt{int64} timings are bimodal across processes; the L1 figure is the stable one.}
 \label{tab:apply}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llcc}
+\toprule
+Candidate vs.\ baseline & Setting & Ratio [95\% CI] & Supported\\
+\midrule
+octahedral index compose vs.\ double quaternion & L1 / large & 4.89 / 4.75 & yes\\
+octahedral index compose vs.\ double matrix & L1 / large & 7.60 / 7.80 & yes\\
+octahedral index chain vs.\ double matrix chain & latency & 1.55 [1.55, 1.55] & yes\\
+\texttt{int64} quaternion chain vs.\ double quaternion chain & latency & 1.24 [1.24, 1.24] & yes\\
+octahedral array \texttt{int32} vs.\ float matrix & L1 & 1.16 [1.11, 1.22] & yes\\
+octahedral array \texttt{int32} vs.\ float matrix & $2^{20}$ & 1.06 [0.95, 1.17] & \textbf{no}\\
+octahedral array float vs.\ float matrix & L1 & 1.04 [0.99, 1.15] & \textbf{no} (tie)\\
+octahedral array float vs.\ float matrix & $2^{20}$ & 0.93 [0.88, 1.02] & \textbf{no} (tie)\\
+octahedral array double vs.\ double matrix & L1 & 1.39 [1.32, 1.46] & yes\\
+octahedral array double vs.\ double matrix & $2^{20}$ & 1.08 [1.02, 1.17] & yes (small)\\
+octahedral generic float vs.\ float matrix & L1 / $2^{20}$ & 0.69 / 0.52 & slower\\
+\texttt{int64} apply vs.\ double matrix & L1 / $2^{20}$ & 0.32 / 0.30 & slower\\
+\bottomrule
+\end{tabular}
+\caption{Paired per-process ratios (baseline time / candidate time; $>1$ means the candidate is faster).}
+\label{tab:paired}
 \end{table}
 
 \begin{table}[h]
@@ -371,20 +423,33 @@ float32 quaternion, bits & 128 & 128 & 128 & 128 & 128\\
 \label{tab:storage}
 \end{table}
 
+\paragraph{Cross-checking the C library against Lean.}
+The C library is tested, not verified. To bound the risk of it diverging from the formal
+specification, we evaluated the Lean definitions of $M(q)$, $\N(q)$ and the quaternion product with
+\texttt{\#eval} on 108 test cases (\texttt{CrossCheck.lean}): small and random quaternions, the named
+examples, and inputs on both sides of every documented \texttt{int64} overflow limit.
+\begin{itemize}
+  \item \emph{Exact agreement.} The C library's \texttt{\_\_int128} path matches the Lean output byte for byte in all 108 cases. Its overflow-checked \texttt{int64} path matches in all 89 cases that fit in \texttt{int64}.
+  \item \emph{Overflow detection.} The checked path correctly reports overflow in all 19 cases that do not fit, never returning a wrong value.
+  \item \emph{Product consistency.} Lean's own Mathlib quaternion multiplication agrees with the explicit product in all 40 product cases.
+  \item \emph{Sensitivity.} Perturbing a single digit of the Lean output makes the check fail.
+  \item \emph{Approximation bound.} The C approximation tests assert the machine-checked bound $2\sqrt2/K$ of Theorem~\ref{thm:approx}, including small $K$ from 1.5 to 9. The worst observed error is $2.68/K$.
+\end{itemize}
+This is evidence, not proof, of agreement between the C code and the specification.
+
 \paragraph{Interpretation.}
 \begin{itemize}
-  \item \emph{Octahedral composition.} The index table is $4.7\times$ faster than a double quaternion product and $7.5\times$
-        faster than a double matrix product in throughput, and $1.5$--$2\times$ faster in latency. It is exact. It
-        is, however, a lookup in a finite group of 24 elements, not a general rotation product. The
-        perm/sign struct form gives no throughput gain and is the slowest chain measured.
-  \item \emph{Octahedral application.} Only the specialized array loop competes: it is $1.1$--$1.2\times$ faster than a
-        float matrix for \texttt{int32} and ties it for float. The generic per-vector function is slower.
-  \item \emph{Exact integer layer.} Applying a rotation costs about $3\times$ a double matrix, and the checked version about
-        $5\times$. Composition costs about $1.3\times$ a double matrix product and $2.1\times$ a double
-        quaternion product. A chain step of the exact integer layer (6.1\,ns) has lower latency than a double-quaternion chain step (7.5\,ns).
+  \item \emph{Octahedral composition.} The index table is $4.75$--$4.89\times$ faster than a double quaternion product and $7.6$--$7.8\times$
+        faster than a double matrix product in throughput, and $1.55\times$ faster than a matrix chain in latency. It is exact.
+        It is, however, a lookup in a finite group of 24 elements, not a general rotation product. The
+        perm/sign struct form gives little throughput gain and is the slowest chain measured.
+  \item \emph{Octahedral application.} The specialized \texttt{int32} array loop is $1.16\times$ faster than a float matrix in L1. This advantage is
+        \emph{not} statistically supported at $2^{20}$ vectors, and float array apply ties the float matrix. The generic per-vector function is slower.
+  \item \emph{Exact integer layer.} Applying a rotation costs about $3.1$--$3.3\times$ a double matrix, and the checked version about
+        $5\times$. Composition costs about $1.4\times$ a double matrix product and $2.1\times$ a double
+        quaternion product. A chain step of the exact integer layer has lower latency than a double-quaternion chain step: $1.24\times$ faster, and the difference is supported.
   \item \emph{Storage.} For general rotations, the integer quaternion needs 10--20 more bits than
-        smallest-three quantization at every accuracy, because it stores a fourth coordinate. Its
-        value is exactness, not compactness.
+        smallest-three quantization at every accuracy. Its value is exactness, not compactness.
   \item \emph{No asymptotic change.} Every method is $O(1)$ per vector in dimension~3.
 \end{itemize}
 
@@ -409,8 +474,8 @@ float32 quaternion, bits & 128 & 128 & 128 & 128 & 128\\
 
 \paragraph{Precision.}
 \begin{itemize}
-  \item \emph{The rounding step.} Approximating an arbitrary rotation costs one rounding, with error at most about $2.7/K$ (Frobenius
-        norm, measured; $36/K$ entrywise, proved). For a \emph{single} rotation, double precision ($\approx10^{-16}$) is more
+  \item \emph{The rounding step.} Approximating an arbitrary rotation costs one rounding, with Frobenius error at most $2\sqrt2/K\approx2.83/K$
+        (proved in Lean; about $2.7/K$ observed). For a \emph{single} rotation, double precision ($\approx10^{-16}$) is more
         accurate unless $K$ is very large.
   \item \emph{After rounding.} Composition, inversion and application are exact.
   \item \emph{Where exactness pays off.} The advantage lies in long chains and in
@@ -433,7 +498,7 @@ float32 quaternion, bits & 128 & 128 & 128 & 128 & 128\\
         precision beyond about three factors at $K=1000$, or re-approximate. Re-approximation reintroduces a controlled error.
 \end{itemize}
 
-\section{Related work}
+\section{Related work}\label{sec:related}
 
 \paragraph{Classical theory.}
 Integer quaternion factorization is due to Lipschitz~\cite{lipschitz},
@@ -449,18 +514,45 @@ as a compressed rotation encoding that can be composed without decoding. We leav
 \paragraph{Rotation sampling and compression.}
 Uniform deterministic grids on $\SO(3)$, for example via the Hopf fibration~\cite{yershova}, and quantization schemes such as ``smallest three'' encode rotations compactly. Their codes are not closed under composition.
 
-\paragraph{Formal proofs.}
-Our development builds on Lean~4~\cite{lean4} and Mathlib~\cite{mathlib}. We are not aware of an
-earlier mechanized proof of prime factorization and uniqueness phrased for rotations.
+\paragraph{Formal proofs and prior mechanizations.}
+Our development builds on Lean~4~\cite{lean4} and Mathlib~\cite{mathlib}. To substantiate the
+novelty claim, we searched the following:
+\begin{itemize}
+  \item Mathlib (revision of 3~December~2026): files mentioning quaternions, Hurwitz orders, four squares or
+        $\SO(3)$;
+  \item the Lean FLT project~\cite{flt};
+  \item the Isabelle Archive of Formal Proofs;
+  \item the HOL Light distribution;
+  \item Coq/MathComp robotics libraries;
+  \item PVS;
+  \item the Mizar library;
+  \item the ITP and CPP proceedings.
+\end{itemize}
+The closest prior work is:
+\begin{itemize}
+  \item \emph{Mathlib:} the quaternion algebra over a commutative ring, the quaternion exponential, dual
+        quaternions, and Lagrange's four-square theorem (\texttt{Nat.sum\_four\_squares}, existence only).
+        It has no rotation matrices of quaternions, no integer-quaternion factorization, and no Hurwitz order.
+  \item \emph{FLT project:} the Hurwitz order, with Euclidean division (\texttt{quot\_rem}) and principality of left ideals
+        (\texttt{left\_ideal\_princ}) in \texttt{FLT/Data/Hurwitz.lean}. These are the standard tools
+        for Hurwitz-order factorization, but it states no factorization, uniqueness, counting or rotation theorems.
+  \item \emph{Quaternions and rotations in other systems:}
+  \begin{itemize}
+    \item PVS, including the completeness of quaternions for 3D rotations over an abstract field~\cite{pvsquat};
+    \item Isabelle/HOL~\cite{afpquat};
+    \item HOL Light~\cite{gabriellimaggesi};
+    \item Coq, for robot manipulators~\cite{coqrobot}.
+  \end{itemize}
+  \item \emph{Four squares:} formalized in Mizar and Isabelle, but not via quaternion factorization.
+\end{itemize}
+We found no mechanized proof of prime factorization, its uniqueness, or the counting theorem for
+integer quaternions, nor any statement of these results for rational rotations.
 
 \section{Limitations and future work}
 
 \begin{itemize}
   \item \emph{The prime 2.} Uniqueness and counting are proved for odd primes only. Uniqueness genuinely fails at $2$ in the Lipschitz order: $(1+i)(1+j)=1+i+j+k=(1+j)(1+k)$. Treating $2$ requires the Hurwitz order.
-  \item \emph{Approximation constant.} The proved constant $36/K$ is loose; the observed maximum is $2.4$--$2.7/K$ in the Frobenius norm.
-  \item \emph{C library.} The C library is tested, but its link to the Lean specification is informal.
-        Verifying the overflow bounds and refining the C functions to their Lean definitions would turn
-        ``verified mathematics plus tested code'' into verified code.
+  \item \emph{C library.} The C library is tested and cross-checked against Lean on 108 cases (Section~\ref{sec:eng}), but not verified. Refining the C functions to their Lean definitions, for example with a verified C toolchain, would turn ``verified mathematics plus tested code'' into verified code.
   \item \emph{Compression.} Composable compressed encodings via prime words, with a practical
         re-shortening algorithm, are open.
 \end{itemize}
@@ -497,6 +589,11 @@ take legal or ethical responsibility for a publication; that responsibility rest
 \bibitem{yershova} A.~Yershova, S.~Jain, S.~M.~LaValle and J.~C.~Mitchell. Generating uniform incremental grids on SO(3) using the Hopf fibration. \emph{Int.\ J.\ Robotics Research} 29(7) (2010), 801--812.
 \bibitem{lean4} L.~de~Moura and S.~Ullrich. The Lean~4 theorem prover and programming language. In \emph{CADE-28}, LNCS 12699, 2021, 625--635.
 \bibitem{mathlib} The mathlib Community. The Lean mathematical library. In \emph{CPP 2020}, 367--381.
+\bibitem{flt} K.~Buzzard et al. Formalising Fermat's Last Theorem (Lean project). \url{https://github.com/ImperialCollegeLondon/FLT}, file \texttt{FLT/Data/Hurwitz.lean}, accessed December 2026.
+\bibitem{pvsquat} T.~A.~de~Lima, A.~L.~Galdino, B.~B.~de~Oliveira~Ribeiro and M.~Ayala-Rinc\'on. A formalization of the general theory of quaternions. In \emph{ITP 2024}, LIPIcs 309, 11:1--11:18.
+\bibitem{afpquat} L.~C.~Paulson. Quaternions. \emph{Archive of Formal Proofs}, 2018. \url{https://isa-afp.org/entries/Quaternions.html}.
+\bibitem{gabriellimaggesi} A.~Gabrielli and M.~Maggesi. Formalizing basic quaternionic analysis. In \emph{ITP 2017}, LNCS 10499, 225--240.
+\bibitem{coqrobot} R.~Affeldt and C.~Cohen. Formal foundations of 3D geometry to model robot manipulators. In \emph{CPP 2017}, 30--42.
 \end{thebibliography}
 
 \end{document}
