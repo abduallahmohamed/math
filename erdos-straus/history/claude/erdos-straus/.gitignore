@@ -14,3 +14,4 @@ keytab_fam.json
 model/data.npz
 model/level1.pt
 model/level1_snapshot.pt
+limit_tail
