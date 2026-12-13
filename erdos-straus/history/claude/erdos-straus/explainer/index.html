@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardness Model for Erdős–Straus</title>
+<meta name="claude:search" content="Explainer for a planned machine-learning model that maps whole numbers and their Erdős–Straus certificates into one embedding space to hunt for unusually hard numbers. A reader scrolls through the measured sieve results, five diagrams of the model and its search loop, the risks and the go/no-go gates. Technical research note with inline charts and diagrams; also describable as a model design brief or project plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one reading column (68ch) with figures allowed to run wider; measured facts in ink, plans marked by a dashed rule */
+  --bg:#f4f6f4; --surface:#ffffff; --ink:#17212b; --muted:#566370; --line:#d3d9df;
+  --accent:#0a6c8c; --hard:#b0661a; --ok:#2c7a4c;
+  --display:"IBM Plex Serif",Georgia,serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#0f151b; --surface:#161f28; --ink:#e3e9ee; --muted:#97a4b1; --line:#2b3743; --accent:#5bc0e1; --hard:#e2a44d; --ok:#6fc793; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --bg:#0f151b; --surface:#161f28; --ink:#e3e9ee; --muted:#97a4b1; --line:#2b3743; --accent:#5bc0e1; --hard:#e2a44d; --ok:#6fc793; color-scheme:dark; }
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+main{max-width:900px;margin:0 auto;padding:48px 20px 80px;display:flex;flex-direction:column;gap:40px}
+header,section{display:flex;flex-direction:column;gap:14px}
+.col{max-width:68ch}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(30px,5vw,42px);line-height:1.12;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:25px;line-height:1.2;margin:0;text-wrap:balance}
+h3{font-size:16px;font-weight:600;margin:0}
+p{margin:0}
+.lede{font-size:19px;color:var(--muted)}
+.eq{font-family:var(--mono);font-size:19px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 18px;overflow-x:auto;white-space:nowrap}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:4px;border:1px solid currentColor}
+.tag.m{color:var(--ok)} .tag.p{color:var(--hard);border-style:dashed}
+.keys{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:14px;color:var(--muted)}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px}
+figure.plan{border-style:dashed}
+figure .scroll{overflow-x:auto}
+figure svg{display:block;width:100%;min-width:620px;height:auto;color:var(--ink)}
+figcaption{font-size:14.5px;color:var(--muted);max-width:74ch}
+svg text{font-family:var(--body);fill:currentColor}
+svg .mono{font-family:var(--mono)}
+svg .mut{fill:var(--muted)}
+svg .acc{fill:var(--accent)} svg .hrd{fill:var(--hard)} svg .okc{fill:var(--ok)}
+svg .s-ink{stroke:currentColor;fill:none} svg .s-mut{stroke:var(--line);fill:none} svg .s-acc{stroke:var(--accent);fill:none} svg .s-hrd{stroke:var(--hard);fill:none}
+svg .f-surf{fill:var(--bg)} svg .f-acc{fill:var(--accent)} svg .f-hrd{fill:var(--hard)} svg .f-line{fill:var(--line)}
+svg .on{fill:var(--surface)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px;letter-spacing:.03em;text-transform:uppercase}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card.no{border-left:3px solid var(--hard)}
+.card.yes{border-left:3px solid var(--ok)}
+footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Hardness Model for Erdős–Straus</h1>
+  <p class="lede col">A plan for a model that places numbers and their solutions in one space, then searches that space for numbers that are unusually hard to solve. It rests on a verification run that is already finished.</p>
+  <div class="keys">
+    <span><span class="tag m">Measured</span> result from our own run, independently re-checked</span>
+    <span><span class="tag p">Planned</span> design, not built yet</span>
+  </div>
+</header>
+
+<section>
+  <h2>The problem and what counts as a solution</h2>
+  <p class="col">The conjecture says every whole number n ≥ 2 can be written as</p>
+  <div class="eq">4/n = 1/x + 1/y + 1/z</div>
+  <p class="col">A <strong>certificate</strong> is a short recipe that produces x, y, z. Almost every hard case we met is solved by one recipe with three small parameters A, B, E: if E divides A + B and n + E is divisible by 4AB, then D = (n + E)/(4AB), C = (A + B)/E, and the three denominators are ABD, nACD and nBCD.</p>
+  <p class="col">We call the smallest working value of A + B the <strong>depth</strong> of n. Small depth means easy. This is the number the model will learn to predict and then try to push up.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Number n</th><th>Certificate (A, B, E)</th><th>Depth</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td class="n">827,741,292,794,445,481</td><td class="n">(2, 3997, 31)</td><td class="n">3,999</td><td>Deepest case the first search met</td></tr>
+      <tr><td class="n">317,377,586,237,342,401</td><td class="n">(305, 9397, 99)</td><td class="n">9,702</td><td>Record in the whole range</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>What is already measured <span class="tag m">Measured</span></h2>
+  <p class="col">We checked every number n that leaves remainder 1 when divided by 24, from 10<sup>17</sup> to 10<sup>18</sup>. All other numbers are covered by classical formulas. A sieve built from seven families of formulas removed almost everything; what survived got an individual certificate.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 780 262" role="img" aria-label="Sieve funnel from 148.6 trillion candidates down to 107,174 individually certified numbers and zero unresolved">
+      <text x="0" y="16" font-size="12" class="mut">Bar length on a logarithmic scale</text>
+      <g font-size="13">
+        <text x="0" y="50">Candidates after residue table</text>
+        <rect x="232" y="36" width="520" height="20" rx="2" class="f-acc"/>
+        <text x="744" y="51" text-anchor="end" class="mono on" font-size="12.5">148,607,617,984,420</text>
+
+        <text x="0" y="92">Left after 12 bit-pattern primes</text>
+        <rect x="232" y="78" width="365" height="20" rx="2" class="f-acc" opacity=".8"/>
+        <text x="605" y="93" class="mono" font-size="12.5">138,244,860,371</text>
+
+        <text x="0" y="134">Left after all 32 primes</text>
+        <rect x="232" y="120" width="230" height="20" rx="2" class="f-acc" opacity=".6"/>
+        <text x="470" y="135" class="mono" font-size="12.5">313,451,628</text>
+
+        <text x="0" y="176">Needed an individual certificate</text>
+        <rect x="232" y="162" width="53" height="20" rx="2" class="f-hrd"/>
+        <text x="293" y="177" class="mono" font-size="12.5">107,174</text>
+
+        <text x="0" y="218">Unresolved</text>
+        <rect x="232" y="204" width="2" height="20" class="f-line"/>
+        <text x="242" y="219" class="mono okc" font-size="12.5" font-weight="500">0</text>
+      </g>
+      <text x="232" y="250" font-size="12" class="mut">Of the 313 million: 72,905,499 perfect squares (reduce to a smaller number) and 240,438,955 removed by 198 further primes.</text>
+    </svg>
+    </div>
+    <figcaption>The sieve leaves 107,174 numbers out of 148.6 trillion. Each one received an explicit certificate that was rebuilt and checked with exact fractions. These survivors are the training data that matters.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 780 318" role="img" aria-label="Histogram of depth for the 107,174 hardest numbers; most fall between 128 and 2,048, two exceed 8,192">
+      <line x1="50" y1="250" x2="760" y2="250" class="s-ink" stroke-width="1"/>
+      <g class="s-mut" stroke-width="1"><line x1="50" y1="200" x2="760" y2="200"/><line x1="50" y1="150" x2="760" y2="150"/><line x1="50" y1="100" x2="760" y2="100"/><line x1="50" y1="50" x2="760" y2="50"/></g>
+      <g font-size="11" class="mut" text-anchor="end"><text x="44" y="254">0</text><text x="44" y="204">9k</text><text x="44" y="154">18k</text><text x="44" y="104">27k</text><text x="44" y="54">36k</text></g>
+      <g class="f-acc">
+        <rect x="62" y="246" width="60" height="4"/><rect x="140" y="223" width="60" height="27"/><rect x="218" y="153" width="60" height="97"/>
+        <rect x="296" y="50" width="60" height="200"/><rect x="374" y="76" width="60" height="174"/><rect x="452" y="168" width="60" height="82"/>
+        <rect x="530" y="238" width="60" height="12"/>
+      </g>
+      <g class="f-hrd"><rect x="608" y="248" width="60" height="2"/><rect x="686" y="248" width="60" height="2"/></g>
+      <g font-size="12" class="mono" text-anchor="middle">
+        <text x="92" y="240">712</text><text x="170" y="217">4,901</text><text x="248" y="147">17,499</text><text x="326" y="44">35,898</text>
+        <text x="404" y="70">31,278</text><text x="482" y="162">14,639</text><text x="560" y="232">2,170</text><text x="638" y="242" class="hrd">75</text><text x="716" y="242" class="hrd">2</text>
+      </g>
+      <g font-size="11.5" class="mut" text-anchor="middle">
+        <text x="92" y="268">32–64</text><text x="170" y="268">64–128</text><text x="248" y="268">128–256</text><text x="326" y="268">256–512</text>
+        <text x="404" y="268">512–1,024</text><text x="482" y="268">1,024–2,048</text><text x="560" y="268">2,048–4,096</text><text x="638" y="268">4,096–8,192</text><text x="716" y="268">8,192+</text>
+      </g>
+      <text x="405" y="296" font-size="12.5" text-anchor="middle" class="mut">Depth: smallest A + B that solves the number</text>
+      <text x="14" y="150" font-size="12.5" text-anchor="middle" class="mut" transform="rotate(-90 14 150)">Numbers</text>
+    </svg>
+    </div>
+    <figcaption>Depth of the 107,174 hardest numbers between 10<sup>17</sup> and 10<sup>18</sup>. The median is 475; one in a thousand exceeds 3,842; the record is 9,702. The model's job is to find numbers in the orange tail on purpose.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>The model: two encoders, one space <span class="tag p">Planned</span></h2>
+  <p class="col">A number's digits say nothing about how hard it is. Its remainders modulo small primes say a great deal: five yes/no remainder facts already explained 58% of the variation in solution counts in our frequency analysis. So a number enters the model as a list of tokens, one per prime: (prime, remainder).</p>
+  <p class="col">A certificate enters through a second encoder as (family, A, B, E). Training pulls each number close to the certificates that solve it. After training, a number whose nearest certificate is far away is a number the model thinks is hard.</p>
+  <figure class="plan">
+    <div class="scroll">
+    <svg viewBox="0 0 780 300" role="img" aria-label="Two encoders map a number, given as prime remainder tokens, and a certificate, given as family and parameters, into one shared space where distance is the match score">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <rect x="6" y="40" width="190" height="150" rx="6" class="s-ink" stroke-width="1.2"/>
+      <text x="18" y="62" font-size="13" font-weight="600">Number n</text>
+      <g class="mono" font-size="12"><text x="18" y="88">(29, 25)</text><text x="18" y="108">(31, 18)</text><text x="18" y="128">(37, 28)</text><text x="18" y="148">(41, 2)</text><text x="18" y="168">… about 60 primes</text></g>
+      <text x="101" y="210" font-size="12" text-anchor="middle" class="mut">tokens: (prime, remainder)</text>
+
+      <rect x="226" y="88" width="104" height="54" rx="6" class="f-surf s-acc" stroke-width="1.5"/>
+      <text x="278" y="111" font-size="12.5" text-anchor="middle">Number</text><text x="278" y="128" font-size="12.5" text-anchor="middle">encoder</text>
+      <line x1="196" y1="115" x2="224" y2="115" class="s-ink" stroke-width="1.2" marker-end="url(#ah)"/>
+
+      <ellipse cx="390" cy="118" rx="54" ry="92" class="s-mut" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <text x="390" y="20" font-size="13" font-weight="600" text-anchor="middle">Shared space</text>
+      <circle cx="378" cy="100" r="6" class="f-acc"/><circle cx="398" cy="88" r="4" class="f-hrd"/><circle cx="404" cy="112" r="4" class="f-hrd"/>
+      <circle cx="380" cy="168" r="6" class="f-acc"/><circle cx="402" cy="60" r="4" class="f-hrd"/>
+      <line x1="386" y1="162" x2="402" y2="118" class="s-ink" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="390" y="232" font-size="12" text-anchor="middle" class="mut">blue: numbers · orange: certificates</text>
+      <text x="390" y="250" font-size="12" text-anchor="middle" class="mut">long dashed gap = hard number</text>
+      <line x1="330" y1="115" x2="366" y2="104" class="s-ink" stroke-width="1.2" marker-end="url(#ah)"/>
+
+      <rect x="450" y="88" width="104" height="54" rx="6" class="f-surf s-hrd" stroke-width="1.5"/>
+      <text x="502" y="111" font-size="12.5" text-anchor="middle">Certificate</text><text x="502" y="128" font-size="12.5" text-anchor="middle">encoder</text>
+      <line x1="450" y1="115" x2="414" y2="110" class="s-ink" stroke-width="1.2" marker-end="url(#ah)"/>
+
+      <rect x="584" y="40" width="190" height="150" rx="6" class="s-ink" stroke-width="1.2"/>
+      <text x="596" y="62" font-size="13" font-weight="600">Certificate</text>
+      <g class="mono" font-size="12"><text x="596" y="88">family = 1</text><text x="596" y="108">A = 2</text><text x="596" y="128">B = 3997</text><text x="596" y="148">E = 31</text></g>
+      <text x="679" y="210" font-size="12" text-anchor="middle" class="mut">tokens: family and parameters</text>
+      <line x1="584" y1="115" x2="556" y2="115" class="s-ink" stroke-width="1.2" marker-end="url(#ah)"/>
+
+      <text x="390" y="286" font-size="12.5" text-anchor="middle">Output heads: predicted depth · solved by sieve or not · best-matching certificate</text>
+    </svg>
+    </div>
+    <figcaption>Numbers and certificates are embedded in the same space. Training on our labelled data brings a number near the certificates that solve it. The distance from a number to its nearest certificate is the model's estimate of hardness.</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Level</th><th>Input</th><th>Model</th><th>Why this step</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>Square-or-not bit for each prime up to 200</td><td>Linear model, boosted trees</td><td>Shows how far known theory alone goes</td></tr>
+      <tr><td>1</td><td>(prime, remainder) tokens for about 60 primes</td><td>Small transformer, 1–5 million parameters</td><td>Captures interactions between primes</td></tr>
+      <tr><td>2</td><td>Adds the small-prime content of (n+3)/4, (n+7)/4, (n+11)/4 …</td><td>Same model</td><td>This is where the rescuing divisors live</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>From a point in the space back to a real number <span class="tag p">Planned</span></h2>
+  <p class="col">Averaging two embeddings gives a vector that is no number at all. Mixing remainders does give a number: the Chinese remainder theorem turns any choice of remainders into exactly one number in the range. So the "point between" two hard numbers is a child that takes some remainders from each parent.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 780 232" role="img" aria-label="Crossover example: a child takes remainders modulo 29, 37 and 41 from parent P and modulo 31 and 43 from parent Q; the resulting real number has depth 228">
+      <g font-size="12" class="mut" text-anchor="middle"><text x="330" y="20">mod 29</text><text x="410" y="20">mod 31</text><text x="490" y="20">mod 37</text><text x="570" y="20">mod 41</text><text x="650" y="20">mod 43</text><text x="735" y="20">depth</text></g>
+      <text x="0" y="56" font-size="13" font-weight="600">Parent P</text><text x="0" y="73" font-size="11.5" class="mono mut">827,741,292,794,445,481</text>
+      <g class="s-acc" stroke-width="1.5"><rect x="296" y="38" width="68" height="34" rx="4"/><rect x="376" y="38" width="68" height="34" rx="4"/><rect x="456" y="38" width="68" height="34" rx="4"/><rect x="536" y="38" width="68" height="34" rx="4"/><rect x="616" y="38" width="68" height="34" rx="4"/></g>
+      <g class="mono" font-size="14" text-anchor="middle"><text x="330" y="60">25</text><text x="410" y="60">18</text><text x="490" y="60">28</text><text x="570" y="60">2</text><text x="650" y="60">14</text><text x="735" y="60">3,999</text></g>
+
+      <text x="0" y="112" font-size="13" font-weight="600">Parent Q</text><text x="0" y="129" font-size="11.5" class="mono mut">317,377,586,237,342,401</text>
+      <g class="s-hrd" stroke-width="1.5"><rect x="296" y="94" width="68" height="34" rx="4"/><rect x="376" y="94" width="68" height="34" rx="4"/><rect x="456" y="94" width="68" height="34" rx="4"/><rect x="536" y="94" width="68" height="34" rx="4"/><rect x="616" y="94" width="68" height="34" rx="4"/></g>
+      <g class="mono" font-size="14" text-anchor="middle"><text x="330" y="116">4</text><text x="410" y="116">25</text><text x="490" y="116">3</text><text x="570" y="116">5</text><text x="650" y="116">23</text><text x="735" y="116">9,702</text></g>
+
+      <line x1="296" y1="146" x2="684" y2="146" class="s-mut" stroke-width="1"/>
+      <text x="0" y="178" font-size="13" font-weight="600">Child</text><text x="0" y="195" font-size="11.5" class="mono mut">521,959,963,424,969,521</text>
+      <g stroke-width="1.5"><rect x="296" y="160" width="68" height="34" rx="4" class="f-acc"/><rect x="376" y="160" width="68" height="34" rx="4" class="f-hrd"/><rect x="456" y="160" width="68" height="34" rx="4" class="f-acc"/><rect x="536" y="160" width="68" height="34" rx="4" class="f-acc"/><rect x="616" y="160" width="68" height="34" rx="4" class="f-hrd"/></g>
+      <g class="mono on" font-size="14" text-anchor="middle" font-weight="500"><text x="330" y="182">25</text><text x="410" y="182">25</text><text x="490" y="182">28</text><text x="570" y="182">2</text><text x="650" y="182">23</text></g>
+      <text x="735" y="182" class="mono" font-size="14" text-anchor="middle">228</text>
+      <text x="296" y="222" font-size="12" class="mut">Filled cells show which parent each remainder came from. All three depths are exact, computed by our solver.</text>
+    </svg>
+    </div>
+    <figcaption><span class="tag m">Measured</span> A real crossover of the two hardest numbers we have. The child is a genuine number in range, but its depth is only 228: an untested prime (199) solves it at once. Blind mixing does not inherit hardness. Choosing which remainders to keep is the part the model has to learn.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>How it will be used <span class="tag p">Planned</span></h2>
+  <figure class="plan">
+    <div class="scroll">
+    <svg viewBox="0 0 780 214" role="img" aria-label="Search loop: the model proposes remainder patterns, the Chinese remainder theorem builds a number, the exact solver measures its true depth, the result joins the dataset and the model is retrained">
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g stroke-width="1.3">
+        <rect x="6" y="40" width="168" height="74" rx="6" class="f-surf s-acc"/>
+        <rect x="208" y="40" width="168" height="74" rx="6" class="f-surf s-ink"/>
+        <rect x="410" y="40" width="168" height="74" rx="6" class="f-surf s-hrd"/>
+        <rect x="612" y="40" width="162" height="74" rx="6" class="f-surf s-ink"/>
+      </g>
+      <g font-size="13" text-anchor="middle">
+        <text x="90" y="66" font-weight="600">1. Propose</text><text x="90" y="86" font-size="12">remainder patterns the</text><text x="90" y="102" font-size="12">model rates hardest</text>
+        <text x="292" y="66" font-weight="600">2. Build</text><text x="292" y="86" font-size="12">one real number by the</text><text x="292" y="102" font-size="12">Chinese remainder theorem</text>
+        <text x="494" y="66" font-weight="600">3. Measure</text><text x="494" y="86" font-size="12">exact solver returns</text><text x="494" y="102" font-size="12">true depth in microseconds</text>
+        <text x="693" y="66" font-weight="600">4. Learn</text><text x="693" y="86" font-size="12">add to dataset,</text><text x="693" y="102" font-size="12">retrain</text>
+      </g>
+      <g class="s-ink" stroke-width="1.3">
+        <line x1="174" y1="77" x2="206" y2="77" marker-end="url(#ah2)"/><line x1="376" y1="77" x2="408" y2="77" marker-end="url(#ah2)"/><line x1="578" y1="77" x2="610" y2="77" marker-end="url(#ah2)"/>
+        <path d="M693 114 V160 H90 V116" marker-end="url(#ah2)"/>
+      </g>
+      <text x="392" y="178" font-size="12" text-anchor="middle" class="mut">next round starts from a model that has seen its own misses</text>
+      <text x="392" y="20" font-size="12" text-anchor="middle" class="mut">Nothing the model says is trusted: step 3 is exact arithmetic and decides every case.</text>
+      <text x="392" y="204" font-size="12" text-anchor="middle" class="mut">Compared each round with three baselines: random numbers, sieve survivors, and the square-like recipe from theory.</text>
+    </svg>
+    </div>
+    <figcaption>The model only proposes. The exact solver judges. Every claimed hard number comes with a depth anyone can recompute.</figcaption>
+  </figure>
+  <div class="two">
+    <div class="card yes"><h3>What it is for</h3><ul>
+      <li>Find numbers with record depth using far fewer tries than the sieve needed.</li>
+      <li>Measure how the record grows with the size of n. Slow growth supports the conjecture; abnormal growth would be the first real warning sign.</li>
+      <li>Show which remainder combinations force deep searches, as leads for new formulas.</li>
+      <li>Serve as a learned solver that guesses a certificate directly.</li>
+    </ul></div>
+    <div class="card no"><h3>What it cannot do</h3><ul>
+      <li>Disprove the conjecture. Showing that a number of this size has no solution would take about n/2 checks, far out of reach.</li>
+      <li>Learn what failure looks like. No failing number has ever been seen, so there are no negative examples.</li>
+      <li>Replace verification. A low score can also mean a weak model.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Risks and the checks against them</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Risk</th><th>Check</th></tr></thead>
+    <tbody>
+      <tr><td>The model memorises the sieve tables and learns nothing new</td><td>Hold out whole remainder classes; level 1 must beat level 0 on them</td></tr>
+      <tr><td>Depth among survivors is close to random given the features</td><td>Level 0 must explain a clear share of depth on unseen data, or we stop and report that</td></tr>
+      <tr><td>Parameters can always grow, so a gap today may close tomorrow</td><td>Report depth, never "no solution"; raise the search limit before each run</td></tr>
+      <tr><td>Hardness drifts with the size of n</td><td>Train on one part of the range, test on another, then on the next decade</td></tr>
+      <tr><td>The label depends on our search order</td><td>Depth is a true minimum; a second label counts all shallow solutions</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Where things stand</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Piece</th><th>Status</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Verification engine</td><td><span class="tag m">Measured</span></td><td>10<sup>17</sup> to 10<sup>18</sup> complete, 0 unresolved, 107,174 certificates re-checked with exact fractions</td></tr>
+      <tr><td>Hardness labels for the 107,174 survivors</td><td><span class="tag m">Measured</span></td><td>Depth and shallow-solution count for each</td></tr>
+      <tr><td>Labels for 300,000 random numbers and 300,000 first-stage survivors</td><td>Running</td><td>Needed so the model sees easy cases too</td></tr>
+      <tr><td>Level 0 model</td><td><span class="tag p">Planned</span></td><td>First go/no-go gate</td></tr>
+      <tr><td>Two-encoder model and search loop</td><td><span class="tag p">Planned</span></td><td>Only if level 0 shows signal</td></tr>
+    </tbody>
+  </table></div>
+  <p class="col">Success means a number between 10<sup>17</sup> and 10<sup>18</sup> with depth clearly above 9,702, found in a small fraction of the tries the sieve needed, or a clean pattern in the remainders that predicts deep cases. If neither appears, that result is reported as it is.</p>
+</section>
+
+<footer>All measured figures come from our own run and scripts in the project folder. The verification is a computation, not a proof of the conjecture.</footer>
+</main>
+</body>
+</html>

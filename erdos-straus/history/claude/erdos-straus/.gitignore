@@ -1,0 +1,16 @@
+# compiled programs (rebuild from the .c files)
+es_engine
+es_engine_kb6
+keyscan
+hitcat
+hitcat2
+squares
+smallscan
+labeler
+# large files that are rebuilt by scripts
+tables/masks.bin
+keytab.bin
+keytab_fam.json
+model/data.npz
+model/level1.pt
+model/level1_snapshot.pt
