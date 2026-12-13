@@ -1,6 +1,6 @@
-# The least identity modulus for the Erdős–Straus equation: an exact distribution and a growth conjecture
+# The least identity modulus for the Erdős–Straus equation: an exact limit law and a growth conjecture
 
-**Status: first draft, 13 Dec 2026. Not reviewed by a number theorist. Items marked TODO are open.**
+**Status: second draft, 13 Dec 2026. Not reviewed by a number theorist. Items marked TODO are open.**
 
 ## Abstract
 
@@ -10,8 +10,11 @@ fixed K the set of primes with key(p) > K has a natural density among primes ≡
 finite count, and we evaluate it exactly for K = 30 (91/1056) and K = 100 (82472845/12097437696 ≈ 0.6817%).
 The seven identities are machine-checked in Lean 4. We compute key(p) for all 514,742,404 primes p ≡ 1 (mod 24)
 below 10^11 and for 512,737,760 primes just above 10^18; every one has a key, the largest being 2183 and 3639.
-We conjecture that key(p) = O((log p)^3). The conjecture implies the Erdős–Straus conjecture, so it is offered
-as a quantitative target, not as something we expect to prove.
+We estimate the limit law down to densities near 10^-19 by multilevel splitting; it reproduces the observed
+records and predicts a largest key near 15,000 for primes below 10^18. We conjecture that key(p) is bounded by a
+fixed power of log p; the estimates indicate that the power is at least 3 and do not determine it. The
+conjecture implies the Erdős–Straus conjecture, so it is offered as a quantitative target, not as something we
+expect to prove.
 
 ## 1. Setting
 
@@ -122,23 +125,56 @@ From 10^13 upward the tail frequencies are stable within counting noise at key >
 cases) and rise slowly at key > 600; the lower values below 10^11 reflect convergence to the limit law of
 Section 3. Fitting the 10^18 tail as exp(−a·m^β) over 200 ≤ m ≤ 2000 gives the best fit for β between 1/3 and
 0.4 (β = 1 fits poorly), i.e. a largest key up to N of order (ln N)^{1/β} with 1/β between 2.5 and 3. Under
-those fits the predicted largest key over all primes below 10^18 is about 10,500–12,500. This is an
-extrapolation of a fitted tail, not a measurement.
+those fits the predicted largest key over all primes below 10^18 is about 10,500–12,500; this extrapolation of
+a fitted curve is superseded by the direct estimate of the limit law in Section 5.
 
-## 5. Conjecture
+## 5. The deep tail of the limit law
 
-**Conjecture.** There is a constant C such that key(p) ≤ C (log p)^3 for every prime p ≡ 1 (mod 24).
+Direct counting reaches δ(K) only down to about 10^-9. To go further we use that a uniform unit mod L is a tuple
+of independent uniform units modulo the prime powers dividing L, and estimate δ(K) by multilevel splitting
+(`limit_tail.c`): particles conditioned on key > K_j are resampled and moved by Metropolis updates of one
+prime's residue at a time. Checks: the estimator gives δ(30) = 0.0859 and δ(100) = 0.00677 against the exact
+0.08617 and 0.006817; it agrees with the frequencies measured near 10^18 at K = 300, 600, 1000, 1500; and a
+second run with three times as many updates per level agrees with the first within 0.05 in log10 at every level.
 
-Evidence: the table above (ratio between 0.08 and 0.16 at the record primes). The data do not separate
-exponent 3 from exponent 2 with a larger constant; extrapolations of the measured tail to all primes below
-10^18 range from about 7,000 to 28,000, against 0.2 (ln 10^18)^3 ≈ 14,200, so no specific constant is claimed
-beyond the tested range. TODO: maximum of key(p)/(ln p)^3 over all primes, not only at records.
+| K | 1217 | 2882 | 6822 | 10496 | 16150 | 24848 | 29522 |
+|---|---|---|---|---|---|---|---|
+| log10 δ(K) | −6.52 | −8.91 | −11.95 | −13.79 | −15.81 | −18.08 | −19.04 |
 
-The conjecture implies Erdős–Straus. A heuristic reason to expect polylogarithmic growth: if primes behave
-like random units for the limit law of Section 3, the largest key up to N is near the K with δ(K) ≈ 1/π(N).
-Elsholtz and Tao give a related heuristic failure probability exp(−c log³ p).
+(10 replicas of 8000 particles; standard error about 0.01 in log10.)
 
-## 6. Related work
+**Predicted records.** If primes up to N behave like independent draws from the limit law, the largest key is
+near the K with δ(K) = 1/π(N; 24, 1).
+
+| N | predicted | observed |
+|---|---|---|
+| 10^8 | 906 | 923 |
+| 10^9 | 1343 | 1159 |
+| 10^10 | 1944 | 1871 |
+| 10^11 | 2689 | 2183 |
+| 10^18 | 15,136 | not measured (sample maximum 3639) |
+
+**Shape.** Writing −ln δ(K) ≈ K^β locally, β is 0.40 for 300 ≤ K ≤ 1500, 0.35 for 1500 ≤ K ≤ 6000 and 0.32 for
+6000 ≤ K ≤ 30000. The implied growth of the largest key, (ln N)^{1/β}, therefore has local exponent 2.5, 2.8 and
+3.1 on these ranges and is still increasing at the edge of the computation. The prediction at 10^18 exceeds
+0.2 (ln N)^3 ≈ 14,240, so the bound key(p) ≤ 0.2 (log p)^3, which holds for every prime below 10^11, is expected
+to fail near 10^18.
+
+## 6. Conjecture
+
+**Conjecture.** There are constants C and c such that key(p) ≤ C (log p)^c for every prime p ≡ 1 (mod 24).
+
+The estimates of Section 5 indicate c ≥ 3 and do not show the exponent stabilising; we do not propose a value
+of c. Whether δ(K) decays fast enough for any fixed power to suffice is itself open: it would follow from
+−ln δ(K) ≥ K^β for some fixed β > 0 and all large K, together with the independence heuristic. A weaker
+question that concerns only the limit law, and is not known to imply Erdős–Straus, is to determine the decay
+rate of δ(K). TODO: extend the residue table beyond 40000 to follow β further; maximum of key(p)/(ln p)^3 over
+all primes below 10^11, not only at records.
+
+The conjecture implies Erdős–Straus. Elsholtz and Tao give a related heuristic failure probability
+exp(−c log³ p).
+
+## 7. Related work
 
 - Vaughan (1970): the exceptional set up to N has size ≪ N exp(−c (log N)^{2/3}).
 - Elsholtz–Tao (2013): counts of solutions; type I/II classification.
@@ -152,15 +188,18 @@ We found no statement of a polylogarithmic bound on a least-modulus or smallest-
 prime, nor an exact density as in Theorem 2. The search was by abstract plus six papers read; TODO: expert
 check of novelty.
 
-## 7. Limitations
+## 8. Limitations
 
 - key is relative to the chosen family list (Section 2).
 - Theorem 2 is evaluated only for K ≤ 120; the evaluation is verified by independent recomputation, not in Lean.
-- The conjecture is supported on ln p ∈ [16, 25] exhaustively and one sample at ln p ≈ 41.
+- The conjecture is supported on ln p ∈ [16, 25] exhaustively and by samples up to ln p ≈ 41; the predicted records
+  rest on the heuristic that primes behave like independent draws from the limit law.
+- The splitting estimates of δ(K) are Monte Carlo values with stated checks, not proved bounds.
 - Nothing here bears on whether a counterexample to Erdős–Straus exists.
 
-## 8. Reproducibility
+## 9. Reproducibility
 
 `families.py` (identities, exact checks), `build_keytab.py`, `keyscan.c`, `validate_key.py`, `exact_share.py`,
+`limit_tail.c` (outputs `limit_tail_run1.txt`, `limit_tail_run2.txt`),
 `lean/ErdosStrausFamilies.lean`, `es_engine.c`, `runner.py`, `verify_run.py`. Outputs: `kscan_1e11.*`,
 `kscan_1e18.*`, `exact_share_100.json`, `run/`.
