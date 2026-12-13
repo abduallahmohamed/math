@@ -157,8 +157,8 @@ near the K with δ(K) = 1/π(N; 24, 1).
 **Shape.** Writing −ln δ(K) ≈ K^β locally, β is 0.40 for 300 ≤ K ≤ 1500, 0.35 for 1500 ≤ K ≤ 6000 and 0.32 for
 6000 ≤ K ≤ 30000. The implied growth of the largest key, (ln N)^{1/β}, therefore has local exponent 2.5, 2.8 and
 3.1 on these ranges and is still increasing at the edge of the computation. The prediction at 10^18 exceeds
-0.2 (ln N)^3 ≈ 14,240, so the bound key(p) ≤ 0.2 (log p)^3, which holds for every prime below 10^11, is expected
-to fail near 10^18.
+0.2 (ln N)^3 ≈ 14,240, so the bound key(p) ≤ 0.2 (log p)^3, which holds at every record prime in the table of
+Section 4 (not checked prime by prime), is expected to fail near 10^18.
 
 ## 6. Conjecture
 
