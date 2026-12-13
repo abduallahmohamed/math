@@ -107,6 +107,24 @@ largest key is 3639; this is a sample of about one in 10^7 of the primes at that
 the maximum there. Far-tail frequencies are slightly higher near 10^18 than below 10^11 (key > 600: 11.6 vs 9.8
 per million; key > 1000: 0.86 vs 0.65 per million), consistent with slow convergence to the limit law.
 
+**Windows at intermediate heights.** About 10^8 primes each just above 10^13, 10^15 and 10^17, plus the 10^18
+sample (files `kscan_w1e13.*`, `kscan_w1e15.*`, `kscan_w1e17.*`, `kscan_1e18.*`); no prime lacked a key.
+
+| height | primes | largest key | share key > 100 | key > 600 (per million) | key > 1000 (per million) |
+|---|---|---|---|---|---|
+| ≤ 10^11 (all) | 514,742,404 | 2183 | 0.6796% | 9.83 | 0.649 |
+| 10^13 | 100,217,333 | 2124 | 0.6812% | 10.46 | 0.818 |
+| 10^15 | 99,887,861 | 2084 | 0.6810% | 11.11 | 0.951 |
+| 10^17 | 99,947,670 | 2456 | 0.6810% | 11.51 | 0.891 |
+| 10^18 | 512,737,760 | 3639 | 0.6818% | 11.61 | 0.862 |
+
+From 10^13 upward the tail frequencies are stable within counting noise at key > 1000 (82, 95, 89 and 442
+cases) and rise slowly at key > 600; the lower values below 10^11 reflect convergence to the limit law of
+Section 3. Fitting the 10^18 tail as exp(−a·m^β) over 200 ≤ m ≤ 2000 gives the best fit for β between 1/3 and
+0.4 (β = 1 fits poorly), i.e. a largest key up to N of order (ln N)^{1/β} with 1/β between 2.5 and 3. Under
+those fits the predicted largest key over all primes below 10^18 is about 10,500–12,500. This is an
+extrapolation of a fitted tail, not a measurement.
+
 ## 5. Conjecture
 
 **Conjecture.** There is a constant C such that key(p) ≤ C (log p)^3 for every prime p ≡ 1 (mod 24).
@@ -114,8 +132,7 @@ per million; key > 1000: 0.86 vs 0.65 per million), consistent with slow converg
 Evidence: the table above (ratio between 0.08 and 0.16 at the record primes). The data do not separate
 exponent 3 from exponent 2 with a larger constant; extrapolations of the measured tail to all primes below
 10^18 range from about 7,000 to 28,000, against 0.2 (ln 10^18)^3 ≈ 14,200, so no specific constant is claimed
-beyond the tested range. TODO: maximum of key(p)/(ln p)^3 over all primes, not only at records; windows at
-10^13, 10^15, 10^17.
+beyond the tested range. TODO: maximum of key(p)/(ln p)^3 over all primes, not only at records.
 
 The conjecture implies Erdős–Straus. A heuristic reason to expect polylogarithmic growth: if primes behave
 like random units for the limit law of Section 3, the largest key up to N is near the K with δ(K) ≈ 1/π(N).
