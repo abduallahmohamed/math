@@ -10,6 +10,8 @@ $$
 
 **This work leaves the conjecture open.** This repository records a dated version of the calculations, arguments and limitations. Establishing priority or novelty requires further review.
 
+[Research history](history/README.md) follows the seven Claude revisions through the Codex experiments, with source identifiers, failed approaches and corrections.
+
 ## What to read
 
 1. [The research snapshot](research-2026-12-13/README.md) covers the combined search through 100 billion and a separate construction that defeats small recipe moduli even when the smallest quadratic nonresidue is 11. The [notes](research-2026-12-13/duality.md) include failed strategies and a comparison with earlier work.
@@ -30,7 +32,7 @@ LEAN_NUM_THREADS=2 nice -n 10 lake env lean -j2 ../../../erdos-straus/lean/Erdos
 
 The file prints the axioms for F1 through F7. Each reported only `propext`, `Classical.choice` and `Quot.sound` on Lean 4.37.0-rc2. Neither the numerical searches nor the asymptotic draft has been formalized here.
 
-The earlier study includes the identity-table generator, scan and validation code, exact density calculations, recorded histograms and two simulation summaries. Its raw block lists and large certificate archives are outside this snapshot. To check the two exact densities and run a small scan without overwriting any saved outputs, start in the repository root with Python 3.10+, SymPy and a C compiler supporting unsigned 128-bit integers and POSIX threads.
+The earlier study includes the identity-table generator, scan and validation code, exact density calculations, recorded histograms and two simulation summaries. The [original archive](history/claude/erdos-straus/) preserves the tracked block lists and certificates. To check the two exact densities and run a small scan without overwriting any saved outputs, start in the repository root with Python 3.10+, SymPy and a C compiler supporting unsigned 128-bit integers and POSIX threads.
 
 ```sh
 src="$PWD/erdos-straus/least-modulus"
