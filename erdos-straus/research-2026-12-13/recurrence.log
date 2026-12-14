@@ -1,0 +1,34 @@
+smoke 73 3 [True, True] [7, 7]
+smoke 73 7 [True, True] [7, 7]
+smoke 27420121 11 [False, False] [None, None]
+smoke 285673441 47 [True, True] [47, 47]
+first hit at K=55 Counter({'split': 274, 'shared': 54, 'bundle': 5}) {'split': (27420121, 39, [231, 231]), 'shared': (266102929, 35, [55, 55]), 'bundle': (1096422889, 35, [3104415, 55])}
+any q through 55 Counter({'shared': 195, 'split': 127, 'bundle': 11})
+first hit horizon (bundle, p, q, shared only) top 4 [(50159, 10970402041, 43, 50159), (82235, 35666788609, 39, 444839), (92863, 70415221321, 35, 92863), (264911, 86673306721, 35, 264911)]
+horizon at most K, using original first hit only [(55, 59, 54), (127, 140, 126), (255, 168, 151), (511, 225, 203), (1023, 258, 234), (4095, 297, 270), (65535, 330, 303)]
+conflict q=35 403161529 [(39, [(13, 13, 35)]), (3, [(127, 22, 479)])]
+conflict q=35 61058530129 [(669, [(223, 13, 51), (22817089, 29, 49545679)]), (3, [(41, 6, 75)])]
+conflict q=35 80847856489 [(3, [(2213, 8, 3035)]), (39, [(13, 13, 35), (1553, 13, 355)])]
+conflict q=35 88340021641 [(9, [(29, 29, 63)]), (9, [(41, 6, 75)])]
+controls by (p,q) Counter({'shared': 4284, 'miss': 3488, 'bundle': 555, 'split': 339})
+allow remainder in ratio False K 55 remaining 138
+allow remainder in ratio False K 79 remaining 27
+allow remainder in ratio False K 95 remaining 10
+allow remainder in ratio False K 127 remaining 4
+allow remainder in ratio False K 139 remaining 3
+allow remainder in ratio False K 143 remaining 2
+allow remainder in ratio False K 163 remaining 1
+allow remainder in ratio False K 167 remaining 0 last [(96015855961, 167)]
+allow remainder in ratio True K 55 remaining 127
+allow remainder in ratio True K 79 remaining 19
+allow remainder in ratio True K 95 remaining 5
+allow remainder in ratio True K 127 remaining 2
+allow remainder in ratio True K 139 remaining 1
+allow remainder in ratio True K 143 remaining 0 last [(11111390761, 59)]
+last bundled example (2777847705, 523148327558105220, 14338500217205605679362218636)
+p=1 mod period, K 7 digits 4 p 3361
+p=1 mod period, K 11 digits 7 p 3511201
+p=1 mod period, K 15 digits 10 p 7860172321
+p=1 mod period, K 23 digits 18 p 146104666367980321
+p=1 mod period, K 35 digits 45 p 102936320800566260342440626488948797892275201
+p=1 mod period, K 55 digits 84 p 418891522650171127387586473969036970553144858883558682367236574974524060715021836801

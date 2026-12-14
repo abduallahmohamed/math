@@ -1,0 +1,2 @@
+by attempt Counter({'quadratic': 2419, 'multiplicity': 481, 'hit': 333}) by prime Counter({'multiplicity': 276, 'quadratic': 57})
+{'quadratic': (27420121, 3, 6855031, 20565091, (1, 1, False, False), (1, 1, False, False)), 'multiplicity': (27420121, 11, 6855033, 75405333, (5, 5, False, False), (9, 10, False, True)), 'hit': (27420121, 39, 6855040, 267346180, (12, 12, False, False), (24, 24, True, True))}

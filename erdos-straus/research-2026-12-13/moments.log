@@ -1,0 +1,10 @@
+q, h, order, 2-torsion, misses, group tuples: 3 5 2 2 1 32
+q, h, order, 2-torsion, misses, group tuples: 7 4 6 2 113 1296
+q, h, order, 2-torsion, misses, group tuples: 11 4 10 2 1121 10000
+q, h, order, 2-torsion, misses, group tuples: 15 5 8 4 2347 32768
+q, h, order, 2-torsion, misses, group tuples: 27 3 18 2 2745 5832
+q, h, order, 2-torsion, misses, group tuples: 35 3 24 4 8187 13824
+q, h, order, 2-torsion, misses, group tuples: 51 3 32 4 22027 32768
+alpha, margin over log group, rate, alpha minus rate: 0.5 0.016347775674011578 0.00010489767701876707 0.49989510232298123
+alpha, margin over log group, rate, alpha minus rate: 0.63 0.000603453695494971 0.04861199980816849 0.5813880001918315
+controls passed
