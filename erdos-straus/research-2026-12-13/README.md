@@ -9,7 +9,8 @@ This snapshot records calculations and arguments toward expressing 4/p as a sum 
 | Combined search | 333 primes escaped the preliminary checks and shifts through 31. All 333 had a solution by shift 55. | Primes p ≡ 1 modulo 24 through 100 billion |
 | Shared factors | The restricted search, allowing the remainder to stay whole, recovered all 333 cases by cutoff 143. | The same selected records |
 | All seven families | A residue class with least quadratic nonresidue 11 escaped every recipe through modulus 1,000,003. | Primes in that class, using Dirichlet’s theorem for infinitude |
-| Family 3 | Two searches found no match through modulus one billion. | Family 3 alone on a narrower residue class |
+| Family 3 | No match below 11¹³. | Family 3 alone on a narrower residue class |
+| Families 1 and 2 | No match below 4 × 13 × 11²². | These two families alone on a further restricted class |
 
 A shift and a recipe modulus measure different parameters. Failure at a bounded modulus leaves other decompositions possible.
 
@@ -19,7 +20,7 @@ A shift and a recipe modulus measure different parameters. Failure at a bounded 
 - [Many small prime shifts](growing-shifts.md) is an argument awaiting review. It allows an exceptional set and does not resolve the pointwise question.
 - [Runbook](RUN.md) covers the full combined scan, its independent check and the [333 retained records](big.check). [Family definitions](families.py) implement the seven recipes based on [Salez](https://arxiv.org/abs/1406.6307). The notes discuss related work by Dahan and others.
 
-The checker, records, scripts and text outputs were collected from the 13 December research run. This directory uses local imports, omits obsolete worktree instructions and normalizes trailing spaces in the recurrence output. The earlier exploratory comparisons in the HTML are background. Their source datasets are outside this snapshot.
+The checker, records, scripts and text outputs were collected from the 13 December research run. This directory uses local imports, omits obsolete worktree instructions and normalizes trailing spaces in the recurrence output. The [history](../history/README.md) preserves the earlier experiments and their limitations.
 
 ## Quick verification
 

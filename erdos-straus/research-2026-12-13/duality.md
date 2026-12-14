@@ -406,3 +406,59 @@ Consequently 4Dk² ≤ u+2k/x ≤ u+2k. Thus 2k ≤ (1+√(1+4u))/2 < (u−1)/2 
 Run `nice -n 10 python3 one_power.py`. The calculation checks the inequalities for the first 101 odd exponents at each prime and enumerates factor pairs of u+4Dk² for the first and third powers. At 11 the bound on w is 24 against minimum possibilities 31 and 27. At 13 it is 10 against 11 and 19. Changing the prescribed residue produced actual solutions of the reduced equations for residues 7, 8 and 10 at 11 and 6 and 11 at 13. The argument above, rather than extrapolation from the checks, covers every odd exponent.
 
 **Next step.** If the exceptional powers split between factors ux and vy, the general identities become (4Dkx−v)(4Dky−u) = uv+4Dk² and q(4Dkx−v) = 4Dux²+v. Test whether bounds on these two factors together with the two prescribed residues restrict the remaining mixed powers. Also consider the case where both exceptional powers stay on one side.
+
+### 17:54 Pacific round · Mixed powers in Families 1 and 2
+
+**Result for a specific progression.** For every fixed cutoff X ≥ 24, prescribe p on prime powers through X as in the previous round. For a prime p > X in this class, any F1 or F2 recipe with modulus 4AB ≤ X must have
+
+**4AB ≥ 4 × 13 × 11²² = 4,232,942,968,115,667,577,892,692.**
+
+One may take X to be one less than that bound. The Chinese remainder theorem and Dirichlet's theorem then give infinitely many primes in the corresponding progression. This is a lower bound on the recipe modulus, not on the first shift. The seven-family exclusion still reaches only 1,000,003.
+
+#### Three candidates per orientation suffice
+
+After cancelling gcd(A,B), the remaining factors still satisfy the original conditions with the same shift q, since q is coprime to AB. The parity and single-power results now apply to this reduced pair. Write the reduced factors as ux and vy where R=uv=11ᵃ13ᵇ is their entire exceptional part. We have a,b positive, a+b odd, and xy coprime to R. Up to exchange there are only two placements, (u,v)=(11ᵃ,13ᵇ) or (R,1).
+
+Set r to p or its inverse modulo R according to family. Then q ≡ −r modulo R, and p ≡ 1 modulo 4xy gives q=4Dxy−1. Define k,w,t by
+
+    qk = ux + vy
+    w = 4Dxk − v
+    t = 4Dyk − u
+
+Direct multiplication gives wy=ux+k, tx=vy+k, qw=4Dux²+v, qt=4Dvy²+u, and wt=uv+4Dk². In particular w,t are positive. These equations determine three residue classes.
+
+| Variable | First congruence | Modulo 4 |
+|---|---|---|
+| q | −r modulo uv | −1 |
+| w | −v/r modulo u | −v |
+| t | −u/r modulo v | −u |
+
+A congruence modulo 1 is empty. **At least one variable equals the least positive representative of its class.** Indeed
+
+    q = (uw + vt + 2uv)/(wt − uv).
+
+If w and t both exceed their least representatives, w > 4u and t > 4v. Dividing numerator and denominator by wt gives q < (u/(4v) + v/(4u) + 1/8) × 16/15 ≤ (8uv+2)/15 < 4uv. Thus q itself is the least representative.
+
+For each of the three possible least representatives m the remaining work is finite.
+
+| Fixed variable | Product to divide | Pair | Required divisibility |
+|---|---|---|---|
+| q | (q+1)/4 | x,y | q divides ux+vy |
+| w | (w+v)/4 | x,k | w divides ux+k |
+| t | (t+u)/4 | y,k | t divides vy+k |
+
+In each row the quotient gives the third variable. Reconstruct D and check the original q condition. All three pairs are coprime within a reduced solution. For example, a common divisor of x and k would divide vy, impossible since gcd(x,vy)=1. Also k is a unit modulo R by qk=ux+vy. Thus factors supported on R can be removed from the product column before testing any row.
+
+#### Checks and limitations
+
+For all odd a+b from 3 to 21, there were 110 ordered exponent pairs, two placements and two families, or 440 cases. No reduced solution survived. Hence a+b ≥ 23 and the smallest possible R is 13 × 11²². Restoring cancelled common factors can only increase the modulus.
+
+The first implementation enumerated ordered divisor pairs. A second used signed prime exponents and tested 396,618 ratios. It certified all factorizations recursively by verifying the prime factors of n−1 and finding modular order witnesses for each of them. For every prime divisor l of a candidate n, the witnesses force n−1 to divide l−1, proving primality. Initial congruences in the w and t rows admitted 931 and 49,165 candidates, respectively. All failed subsequent checks. Dropping the reconstruction step would therefore give many false positives.
+
+An independent small search used x ≤ y to get (4Dx−1)k ≤ u+v, then solved y=(ux+k)/(4Dkx−v) and tested both orientations. Across ten choices of u,v and all invertible residues, this matched the complete solution sets in 128 positive and 6,000 negative cases. For example, u=11 and v=169 permit x=43, y=158, D=k=1 at a different residue. Here q=27,175 exceeds its period 7,436, but w=3. Checking only the least q would lose that solution.
+
+    nice -n 10 python3 mixed.py 3 21
+    nice -n 10 python3 mixed_check.py
+    nice -n 10 python3 mixed_check.py 21
+
+Next test whether the same identities allow a reduction for F6. In that family the parameter B occurs squared in the divisor condition, while the original modulus includes B only once. The effect of this difference must be accounted for explicitly.

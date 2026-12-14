@@ -1,0 +1,1 @@
+direct controls [('(False, True, False)', 7), ('(False, True, True)', 17), ('(True, False, False)', 7), ('(True, False, True)', 31), ('(True, True, False)', 44), ('(True, True, True)', 38), ('hit', 128), ('miss', 6000)]
