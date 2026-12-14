@@ -329,3 +329,55 @@ The next question is whether the square-divisibility test can rule out entire ra
 - [Ionascu and Wilson, page 8](https://arxiv.org/pdf/1001.1100#page=8) list 8,803,369 in C27. Recomputing on that prime, the first N hit is q = 107, with first denominator 2,200,869. The combined F1/F2/F6 search succeeds earlier at q = 15 via F2 with A = 1 and B = 254. The exact denominators are 2,209,507, 561,214,778 and 290,622,398,763,946. The two statistics measure different things. [Salez](https://arxiv.org/abs/1406.6307) is the reference for the seven modular equations.
 - [Houze](https://aixiv.online/abs/2611.00365) describes tests using one or two remaining prime factors. [Math Discoveries](https://mathdiscoveries.org/results/erdos-straus-type-ii) reports Lean checks of fixed-shift Type II bounds and distinguishes a conditional lower bound. [Alderliefste](https://hexagonmath.org/2612.00589v2) studies quadratic characters for failures at a fixed prescribed denominator, allowing an exceptional set. These reports have not been independently re-proved here.
 - [Trybushnyi v2](https://arxiv.org/abs/2611.14167) reports a Lean-verified exponent 3/4 for the overall exceptional set. The local draft with exponent 0.58 requires many prescribed small prime shifts. Its conclusion imposes extra conditions on which solutions count. It makes no improvement claim for the overall exponent. None of these estimates resolves every individual prime.
+
+### 17:49 Pacific round · Exclude whole ranges of exponents for Family 3
+
+**Result.** In the (2,15) prescription, any Family 3 hit requires a+b ≥ 13, where 11ᵃ13ᵇ is the full part of its modulus supported on 11 and 13. This excludes all Family 3 moduli below **11¹³ = 34,522,712,143,931**. The seven-family result remains at 1,000,003. A large minimum modulus in one family gives no counterexample to Erdős–Straus.
+
+The precise quantifier matters. For any finite cutoff X, prescribe p ≡ 2 on powers of 11, p ≡ 15 on powers of 13 and p ≡ 1 on other prime powers through X. Work with primes p > X. Dirichlet's theorem gives infinitely many such primes for each fixed X. The exclusion applies to m ≤ X. We do not assume a single integer p fulfills infinitely many congruences. For the numeric conclusion take X = 11¹³ − 1.
+
+#### Parity and a shorter search
+
+Let m = 4BCD−1 = Rs with R=11ᵃ13ᵇ as in the previous round. A hit requires (p/m) = −1 in Jacobi notation. Indeed p ≡ −B/C modulo m and every prime factor of BC has Jacobi symbol +1 modulo m. For an odd prime r dividing BC, m ≡ −1 modulo r and m ≡ 3 modulo 4, so reciprocity gives (r/m) = 1. If BC is even, m ≡ 7 modulo 8 gives the same conclusion at 2. On the prescribed class (p/m) = (2/11)ᵃ (15/13)ᵇ = (−1)ᵃ⁺ᵇ. Thus all even a+b are excluded, without a size limit.
+
+For odd a+b put x = min(B,C), y = max(B,C). As before x < y and s divides x+y. Consequently
+
+**R ≥ (4Dxy−1)/(x+y) > 2Dx**
+
+because 2Dx(y−x) > 1. Put U = (R−1)/2 and L = floor(√U). In each orientation let h be −p or −1/p modulo R. Necessarily 4Dx² ≡ h modulo R, with D and x units modulo R.
+
+1. If x ≤ L, enumerate x and solve directly for D modulo R. The interval 1 ≤ D ≤ U/x contains at most one representative.
+2. If x > L then D ≤ U/(L+1). Enumerate D and take the square roots of h/(4D) modulo R. Each unit square has exactly two roots at an odd prime power, since the roots modulo the prime have invertible derivative and lift uniquely. Combining roots at the two primes gives at most four residues. Only representatives x ≤ U/D are possible.
+
+This takes on the order of √R iterations to obtain candidates for a fixed R, before verification. It does not require enumerating moduli through the claimed bound. The C implementation uses a different splitting point and lifts roots one digit at a time. The Python implementation doubles the precision.
+
+#### Final divisibility test
+
+With t = 4Dx², test the positive integers z < R satisfying z ≡ −R modulo 4Dx. Keep z dividing t+1. The previous identity for R+z proves necessity. Here the test works for all possible s at once.
+
+| a+b | Exponent pairs | Candidates including orientation |
+|---:|---:|---:|
+| 1 | 2 | 6 |
+| 3 | 4 | 23 |
+| 5 | 6 | 54 |
+| 7 | 8 | 90 |
+| 9 | 10 | 171 |
+| 11 | 12 | 226 |
+
+Both programs returned exactly the same 570 candidates over all 42 exponent pairs. Of 1,249 possible z values only two divide t+1. Both give m = 143, and both incorrectly leave an exceptional prime in s. The actual p is 2 modulo 143. Direct substitution of (B,C,D) = (4,9,1) and (9,2,2) gives remainders 22 and 13 in B+pC, respectively. Neither is a solution. A separate check using the integer k=(x+y)/s also returned no matches.
+
+#### Reproduction
+
+Run in the extracted archive with Python, SymPy and a C compiler supporting signed 128-bit integers. The first command checks eight small profiles against the previous exhaustive search. The two sorted outputs below must be identical, including multiplicity. The C code is sized for exponents through 11.
+
+    nice -n 10 python3 f3_powers.py
+    nice -n 10 python3 f3_cross.py 1 11 0 1 > py.raw
+    LC_ALL=C nice -n 10 sort py.raw > py.rows
+    nice -n 10 cc -O3 -std=c11 f3_roots.c -o roots
+    nice -n 10 ./roots > c.raw
+    LC_ALL=C nice -n 10 sort c.raw > c.rows
+    cmp py.rows c.rows
+    cmp c.rows f3_cross.log
+    nice -n 10 python3 f3_cert.py c.rows
+
+Next try to transfer the reduction to F1 and F2. Write the two recipe factors as ux and vy, where u,v contain all powers of 11 and 13 and gcd(xy,143)=1. In the prescribed class the shift q must have 4xy dividing q+1, so write q = 4Dxy−1. The additional condition q | ux+vy now has the same small-variable structure, but the coefficients u,v vary. The aim is to determine which exponent pairs allow this condition together with the required residue of q at 11 and 13.
