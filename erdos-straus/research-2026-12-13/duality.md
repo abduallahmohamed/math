@@ -381,3 +381,28 @@ Run in the extracted archive with Python, SymPy and a C compiler supporting sign
     nice -n 10 python3 f3_cert.py c.rows
 
 Next try to transfer the reduction to F1 and F2. Write the two recipe factors as ux and vy, where u,v contain all powers of 11 and 13 and gcd(xy,143)=1. In the prescribed class the shift q must have 4xy dividing q+1, so write q = 4Dxy−1. The additional condition q | ux+vy now has the same small-variable structure, but the coefficients u,v vary. The aim is to determine which exponent pairs allow this condition together with the required residue of q at 11 and 13.
+
+### 17:51 Pacific round · One exceptional prime cannot suffice in F1 or F2
+
+**Unbounded exponent result.** Fix any finite cutoff X ≥ 24. Choose a prime p > X with the same prescription as above through X, equal to 2 on powers of 11, 15 on powers of 13, and 1 on all other prime powers. If an F1 or F2 recipe of modulus 4AB ≤ X works, **both 11 and 13 must divide AB**, and the sum of their exponents must be odd. This statement covers every exponent. It restricts two of the seven families for the chosen classes of p. It does not settle existence.
+
+**Parity.** The shift q divides A+B and obeys p ≡ −q or pq ≡ −1 modulo 4AB. Thus q ≡ 3 modulo 4 and the ratio A/B is −1 modulo q. Reciprocity gives (AB/p) = (AB/q) = −1, including at 2 by the earlier argument. By the prescription, all prime factors of AB other than 11 and 13 are squares modulo p, and both exceptional primes are nonsquares. The sum of their valuations is therefore odd.
+
+Suppose only one of 11 and 13 occurs. Cancel gcd(A,B) from the two factors. Their sum remains divisible by q, since q is coprime to AB. The reduced product divides the original and its exceptional valuation stays odd. Swap the factors as needed and write them as ux and y where u is an odd power of the exceptional prime and xy is coprime to 143. Now p ≡ 1 modulo 4xy, so q ≡ −1 modulo 4xy. There are positive integers D and k with
+
+**q = 4Dxy−1,   qk = ux+y.**
+
+Define w = 4Dxk−1. Then wy = ux+k and qw = 4Dux²+1. In particular q and w are inverses modulo u. Interchanging y and k interchanges q and w and preserves the equations. We may take k ≤ y, retaining both possibilities w ≡ −p or −1/p modulo u. No new congruence on p at factors of k is needed.
+
+Write t = 4Dky−u. The identities give xt = y+k, so t is positive, and
+
+**tw = u+4Dk²,   (w−1)k ≤ ux.**
+
+Consequently 4Dk² ≤ u+2k/x ≤ u+2k. Thus 2k ≤ (1+√(1+4u))/2 < (u−1)/2 for u ≥ 11. This gives the strict upper bound tw < (5u−1)/2.
+
+- **u = 11ᵃ with a odd.** We have u ≡ 3 modulo 8 and w ≡ 3 modulo 4. If w ≡ −2 modulo u then w+2 is a positive multiple of u with multiplier 3 modulo 4. Hence w ≥ 3u−2. If 2w ≡ −1 modulo u, the multiplier in 2w+1 is 5 modulo 8. Hence w ≥ (5u−1)/2. Both bounds contradict the upper bound on tw.
+- **u = 13ᵇ with b odd.** Here u ≡ 1 modulo 4 and t ≡ −u modulo 4, so t ≥ 3 and w < (5u−1)/6. If w ≡ −15 modulo u, then w+15 has multiplier 2 modulo 4, giving w ≥ 2u−15 > (5u−1)/6 for u ≥ 13. Otherwise 15w+1 = ju with j ≡ 2 modulo 4. Since u is 13 or 7 modulo 15, j is 7 or 13 modulo 15. The least possible positive j is at least 22. Hence w ≥ (22u−1)/15, again impossible.
+
+Run `nice -n 10 python3 one_power.py`. The calculation checks the inequalities for the first 101 odd exponents at each prime and enumerates factor pairs of u+4Dk² for the first and third powers. At 11 the bound on w is 24 against minimum possibilities 31 and 27. At 13 it is 10 against 11 and 19. Changing the prescribed residue produced actual solutions of the reduced equations for residues 7, 8 and 10 at 11 and 6 and 11 at 13. The argument above, rather than extrapolation from the checks, covers every odd exponent.
+
+**Next step.** If the exceptional powers split between factors ux and vy, the general identities become (4Dkx−v)(4Dky−u) = uv+4Dk² and q(4Dkx−v) = 4Dux²+v. Test whether bounds on these two factors together with the two prescribed residues restrict the remaining mixed powers. Also consider the case where both exceptional powers stay on one side.
