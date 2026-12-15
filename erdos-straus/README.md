@@ -1,6 +1,6 @@
 # Erdős–Straus research
 
-Abduallah Mohamed · 13 December 2026
+Abduallah Mohamed · Updated 15 December 2026
 
 The question is whether every integer n ≥ 2 admits positive integers x, y and z with
 
@@ -13,6 +13,8 @@ $$
 [Research history](history/README.md) follows the seven Claude revisions through the Codex experiments, with source identifiers, failed approaches and corrections.
 
 ## What to read
+
+**15 December 2026.** [One-step initial conditions for the Erdős–Straus equation at shift 167](initial-conditions-2026-12-15/paper.pdf) proves two sharp sufficient bounds for a fixed shift. The [reproduction guide](initial-conditions-2026-12-15/) includes exact prime certificates and the limits of two proposed descent rules.
 
 1. [The research snapshot](research-2026-12-13/README.md) covers the combined search through 100 billion and a separate construction that defeats small recipe moduli even when the smallest quadratic nonresidue is 11. The [notes](research-2026-12-13/duality.md) include failed strategies and a comparison with earlier work.
 2. [Many small prime shifts](research-2026-12-13/growing-shifts.md) is an analytic draft pending review. Its bound permits infinitely many exceptional inputs.

@@ -1,0 +1,315 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{173C55}
+\usepackage[colorlinks=true,allcolors=ink,unicode]{hyperref}
+\hypersetup{pdfauthor={Abduallah Mohamed},
+  pdftitle={One-step initial conditions for the Erd\H{o}s--Straus equation at shift 167}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Cyc}{\Z/83\Z}
+\newcommand{\ord}{\operatorname{ord}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} One-step initial conditions for the\\[3pt]
+Erd\H{o}s--Straus equation at shift 167\par}
+\vspace{11pt}
+{\large Abduallah Mohamed}\\[3pt]
+15 December 2026
+\end{center}
+
+\begin{abstract}
+For a prime $p=172A-167>167$ with $6\mid A$, count the prime factors of
+$A$ with multiplicity, omitting those congruent to $\pm1$ modulo 167.
+A count of 56 suffices to construct a decomposition of $4/p$ into three
+unit fractions with first denominator $43A$. A count of 73 suffices
+with a prescribed squarefree part in the construction. Both thresholds
+are sharp for their respective divisor tests at shift 167, even for
+prime inputs. We give an explicit initial
+state and prove that one move reaches a solution. Two examples show
+limitations of descent by reducing a square factor or retaining one label.
+\end{abstract}
+
+\section{A fixed starting point}
+
+The Erd\H{o}s--Straus conjecture asks for three positive unit fractions
+summing to $4/n$ for each integer $n\ge2$. We study one divisor
+construction for a restricted set of primes. For background on modular
+identities and the classification of solutions, see \cite{salez,et}.
+
+For $p\equiv1\pmod4$ take positive labels $d,Q\equiv3\pmod4$ and put
+\[
+ N=\frac{p+d}{4},\quad M=\frac{pQ+1}{4},\quad H=\frac{dQ-1}{4},
+ \qquad e=N^2\bmod H.
+\]
+Call a state successful if $e=0$. Since $M=QN-H$ and $\gcd(Q,H)=1$,
+this is equivalent to $H\mid NM$, and also to $H\mid M^2$.
+At such a state the identity $dM=pH+N$ gives
+\begin{equation}\label{eq:decomp}
+ \frac4p=\frac1N+\frac{1}{NM/H}+\frac{1}{pM}.
+\end{equation}
+A move subtracts $4r(1,s)$ from $(d,Q)$, keeping both labels positive,
+where $r$ is a prime dividing $\gcd(N,M)$ and $s$ is any positive integer.
+
+\begin{theorem}\label{thm:main}
+Let $p=172A-167>167$ be prime with $6\mid A$. Define
+\[
+ n(A)=\sum_{\substack{r\mid A,\ r\ \mathrm{prime}\\ r\not\equiv\pm1\pmod{167}}}
+ \ord_r A .
+\]
+From the initial state $(339,103+172A^2)$, a single move with $r=43$
+reaches a successful state with $d=167$ under either condition below.
+\begin{enumerate}
+\item If $n(A)\ge56$, one may take $H=43^i x$ with $i\in\{1,2\}$ and $x\mid A^2$.
+\item If $n(A)\ge73$, one may take $H=43t^2$ with $t\mid A$.
+\end{enumerate}
+\end{theorem}
+Both criteria hold for infinitely many primes. For example, take
+$p\equiv-167\pmod{172\cdot3\cdot2^{72}}$. The residue is coprime to
+the modulus, so Dirichlet's theorem applies, and $3\cdot2^{72}\mid A$.
+
+\newpage
+\section{The residue problem}
+
+At $d=167$ we have $N=43A$. For $H=43^i x$ as in the first assertion,
+the condition $167\mid4H+1$ becomes
+\begin{equation}\label{eq:targets}
+ x\equiv100\pmod{167}\quad(i=1),\qquad
+ x\equiv80\pmod{167}\quad(i=2).
+\end{equation}
+Either choice gives $Q=(4H+1)/167\equiv103\pmod{172}$, since
+$167\cdot103\equiv1\pmod{172}$. Also $Q\le(4\cdot43^2 A^2+1)/167
+<103+172A^2$. At the initial state, $N_0=43(A+1)$ and
+$H_0=(339(103+172A^2)-1)/4>N_0^2$. Thus $e_0=N_0^2>0$ and
+$43\mid N_0,M_0$ since $43\mid H_0$. The positive integer
+\[
+ s=\frac{103+172A^2-Q}{172}
+\]
+gives the claimed move. It remains to produce a divisor in
+\eqref{eq:targets}. The slope may depend on the chosen divisor.
+
+The prime 167 satisfies $167-1=2\cdot83$, and 2 has order 83 modulo
+167, as $2^{83}\equiv1$ and 83 is prime. Every unit has a unique form
+$\pm2^a$ with $a\in C=\Cyc$. Write $\lambda(\pm2^a)=a$.
+All factors of $A$ are units since $p>167$ is prime. In $C$, a
+\emph{direction} is a pair $\{a,-a\}$ with $a\ne0$.
+We use the Cauchy--Davenport theorem in the form
+$|X+Y|\ge\min(83,|X|+|Y|-1)$ for nonempty subsets of $C$.
+In particular two optional summands in distinct directions give
+four sums and hence growth by at least three, up to saturation.
+
+\subsection*{Proof for 56 occurrences}
+
+Select 56 counted occurrences, including one each of 2 and 3.
+The divisors of $6^2$ are squares modulo 167, since $3\equiv2^{48}$.
+Their exponents form the nine-element set
+\[
+ B=\{i+48j\pmod{83}:0\le i,j\le2\}.
+\]
+For each remaining occurrence $r$, allow either $1$ or $r^2$ in $x$.
+This adds an optional nonzero summand $2\lambda(r)$ to $B$.
+If each direction occurs at most 31 times, sort these 54 summands
+by direction. Pair positions $j$ and $j+34$ for $1\le j\le20$.
+Each pair has distinct directions. The 20 pairs and 14 singletons
+give at least $\min(83,9+3\cdot20+14)=83$ sums. In particular
+$100\equiv2^{56}$ is attained.
+
+Otherwise choose 32 summands in one direction $\{a,-a\}$, with
+$1\le a\le41$. Their sums with $B$ form a translate of
+$B+a[0,32]$, where intervals denote consecutive integers reduced
+modulo 83. The following table lists every size below 83.
+\[
+\begin{array}{c|rrrrrrrr}
+ a&6&7&12&24&33&35&41\\ \hline
+ |B+a[0,32]|&77&67&55&81&61&73&63
+\end{array}
+\]
+For a direct check, sort the nine least residues of $a^{-1}B$.
+Sum $\min(g,33)$ over successive gaps $g$, including the wraparound
+gap. This counts the union of nine intervals of length 33.
+
+\newpage
+The 22 unused summands suffice whenever this size is at least 61.
+For $a=12$, multiplication by $12^{-1}=7$ gives
+\[
+ 7B=\{0,4,7,8,11,14,15,18,22\}.
+\]
+Using just 31 of the 32 summands gives a translate of $[0,53]$ in
+these coordinates. If one of the 32 primes is a square modulo 167,
+reserve it as the last one. It can occur to the first power as well,
+giving the optional exponent $\pm 1/2=\pm42$ in $C$.
+The interval and this translate cover $C$.
+
+If all 32 are nonsquares, each is congruent to $103$ or $60$, since
+$2^6\equiv64$ and $2^{-6}\equiv107$. Two equal residues allow an exponent
+of three in the divisor of $A^2$. Using the reserved factors 2 and 3,
+we obtain the second target from
+\[
+ 103^3\cdot9\equiv60^3\cdot6\equiv80\pmod{167}.
+\]
+This proves the first assertion of Theorem~\ref{thm:main}.\hfill$\square$
+
+\subsection*{Proof for 73 occurrences}
+
+For $H=43t^2$ the divisibility $H\mid(43A)^2$ is equivalent to
+$t\mid A$, by prime valuations. The residue requirement is
+$t\equiv\pm10\pmod{167}$, or $\lambda(t)=28$ since $2^{28}\equiv-10$.
+Select 73 counted occurrences including 2 and 3. Each now contributes
+an optional $\lambda(r)$. If the largest direction has multiplicity
+at most 64, sort by direction and pair $j$ with $j+64$ for
+$1\le j\le9$. The sums cover $C$ since $1+73+9=83$.
+
+Otherwise multiply all exponents by some $k\ne0$ taking the
+largest direction to $\{1,-1\}$. Reserve one occurrence each of 2 and 3.
+At least 63 occurrences remain in the largest direction and give an
+interval of length at least 64. Adding an optional $v$ to an interval of length
+$L\ge64$ gives an interval of length $\min(83,L+\|v\|)$, where
+$\|v\|$ is the least absolute residue modulo 83. Indeed the two
+translates overlap along the shorter displacement. The contributions
+of 2 and 3 together have length increment at least 11 before capping,
+since
+\[
+ \min_{k\ne0}\big(\|k\|+\|48k\|\big)=11.
+\]
+For $\|k\|\ge11$ the first term suffices. For $k=1,\ldots,10$ the sums are
+$36,15,25,30,14,45,11,39,26,28$. Every other occurrence contributes
+at least one, including any already counted in the initial interval.
+Hence the final size is at least $\min(83,1+71+11)=83$. This proves
+the second assertion.\hfill$\square$
+
+\section{Sharpness for prime inputs}
+
+Allow an arbitrary multiset of units modulo 167 containing 2 and 3.
+A divisor of the list uses each occurrence at most once, and a divisor
+of its square uses each at most twice. We exhibit failure one occurrence
+below each threshold and then realize both lists by primes. These
+obstructions concern only the specified tests at $d=167$.
+
+\newpage
+\paragraph{A list of 55.}
+Take $2,3$, then 33 copies of 101 and 20 copies of 43.
+Every divisor of $(43A)^2$ in this model has the form $43^i x$
+with $0\le i\le2$ and $x$ a divisor of the squared list.
+For $i=0$ the additional target for $x$ is 125.
+Since $101\equiv-2^{-25}$ and $43\equiv-2^{25}$, the last two
+groups contribute $(-1)^h2^{25h}$ for $-66\le h\le40$.
+Scale $\lambda$ by 5. The set $5B$ has representatives
+$\{-18,-13,-9,-8,-4,0,1,5,10\}$.
+Even $h$ therefore give positive-sign exponents
+$5B+[-33,20]=[-51,30]$, missing 31. Odd $h$ give negative-sign
+exponents $5B+42+[-33,19]=[-9,71]$, missing 72 and 73.
+The three missing residues are exactly $100,80,125$, respectively.
+
+\paragraph{A list of 72.}
+Take $2,3$, then 18 copies of 79 and 52 copies of $241\bmod167$.
+The last two residues have exponents $12,-12$. Scaling by 7, the
+divisors give $\{0,4,7,11\}+[-52,18]=[-52,29]$, missing precisely
+$7\cdot28\equiv30$. Thus no divisor supplies the prescribed $t$.
+
+\subsection*{Prime certificates}
+
+In each row take $A=6C_0z$ with the following parameters.
+\[
+\begin{array}{c|r|rrrr}
+ n(A)& C_0 & b & h & k & a\\ \hline
+ 55&101^{33}\cdot43^{20}&380&110&8507&17\\
+ 72&79^{18}\cdot241^{52}&392&63&37525&7
+\end{array}
+\]
+Put $J=129C_0$, $G=167\cdot11^h$ and take the least nonnegative
+residue $u\equiv (21-J)(JG)^{-1}\pmod{2^b}$. Define
+\[
+ z=1+G(u+k2^b),\qquad p=8Jz-167=172A-167.
+\]
+Since $z\equiv1\pmod{167}$, this additional prime leaves the
+residue sets unchanged. Here are reproducible primality certificates
+for both $z$ and $p$. Use the triples $(m,F,c)=(z,11^h,2)$ and
+$(p,2^{b+3},a)$. For $q$ the prime dividing $F$, direct modular
+exponentiation and integer comparisons verify
+\[
+ F\mid m-1,\quad 1<m<F^3,\quad c^{m-1}\equiv1\pmod m,\qquad
+ \gcd(c^{(m-1)/q}-1,m)=1 .
+\]
+The order of $c$ modulo every prime factor of $m$ is divisible by $F$.
+If composite, $m=(1+Fs)(1+Ft)$ for positive integers $s,t$ with
+$st<F$, so $s+t\le st+1\le F$. Write $(m-1)/F=FL+R$, $0\le R<F$.
+In all four cases $R>0$, forcing $R=s+t$ and $L=st$ in such a
+factorization. Yet $R^2-4L$ is a nonsquare. In row order, testing
+$z$ then $p$, the four discriminants are all 5 modulo $8,7,8,8$,
+respectively. Thus all four integers are prime.
+
+\newpage
+\section{Two limits on descent}
+
+\begin{proposition}
+For primes $p=P+Lj$ with $j\ge0$, where
+\[
+ P=788117970292285620205969,\quad L=956387204105370657668848800,
+\]
+the least positive $t$ in any successful state with $H=43t^2$ is 177.
+\end{proposition}
+\begin{proof}
+Since $\gcd(P,L)=1$, Dirichlet's theorem supplies infinitely many such primes.
+As $43t^2\mid N^2$ is equivalent to $43t\mid N$ by valuations, even when
+$43\mid t$, a state requires $d\mid172t^2+1$ and $172t\mid p+d$.
+These suffice when $d\equiv167\pmod{172}$, which the latter condition
+forces. For $1\le t\le177$ enumerate positive divisor pairs of
+$172t^2+1$ by trial division up to its square root. Keeping each
+orientation with $d\equiv167\pmod{172}$ and $\gcd(L,172t)\mid P+d$
+leaves just $(t,d,Q)=(177,167,32267)$. This works throughout since
+$172\cdot177$ divides both $L$ and $P+167$. In particular reducing
+$t$ modulo $d$ gives 10 and preserves the quadratic congruence,
+yet $(p+167)/172\equiv8\pmod{10}$.
+\end{proof}
+
+\paragraph{An isolated pair.}
+For $p=10857092536762546165309969$, set $Q=473447$, $d=167$,
+$Y=NM/H$ and $D=4Y-p$. The successful states $(d,Q)$ and $(D,Q)$
+interchange the first two denominators of \eqref{eq:decomp}.
+For fixed first label $b=d,D$, enumerate all $h\mid((p+b)/4)^2$
+with $b\mid4h+1$. The 243 and 729 divisors respectively give only
+the partner $Q$. For fixed $Q$ the same test on the 6561 divisors
+of $M^2$ gives just $d,D$. Thus changing one label at a time among
+successful states cannot reach the separate solution $(183,3)$.
+
+\section{Reproduction and scope}
+
+The accompanying program retains one divisor for each reachable residue
+modulo 167. For each prime occurrence $r$ it multiplies the previous
+representatives by $1,r$ for the $t$ test or by $1,r,r^2$ for the $x$
+test. Induction on the number of occurrences proves that none of the
+reachable residues are lost. This gives a finite rule for choosing
+the slope from $p$ alone after factoring $A$.
+
+The hypotheses need only be witnessed by a factored divisor of $A$
+containing 6. For example, the program constructs a certified 281-digit
+prime with $6\cdot103^{34}\cdot227^{20}\mid A$. No divisor of the square of
+this known part gives 100, while $x=9\cdot103^3$ gives 80 and
+$Q=435546587$. The program checks the move and the three fractions
+using integers and exact rational arithmetic.
+
+The method allows any positive integral slope. It gives no guarantee for
+all smaller counts or for every prime outside this progression. The
+isolated pair only obstructs paths through successful states.
+
+\smallskip
+\noindent\small
+The companion \texttt{verify.py} checks the finite computations.
+OpenAI Codex assisted with exploration, drafting and checks.
+The conjecture remains open. No priority claim is made.
+\begingroup
+\renewcommand{\section}[2]{\smallskip}
+\begin{thebibliography}{2}
+\bibitem{salez} S. E. Salez, The Erd\H{o}s--Straus conjecture. New modular equations and checking up to $N=10^{17}$,
+\href{https://arxiv.org/abs/1406.6307}{arXiv:1406.6307} (2014).
+\bibitem{et} C. Elsholtz and T. Tao, Counting the number of solutions to the Erd\H{o}s--Straus equation on unit fractions,
+\href{https://arxiv.org/abs/1107.1010}{arXiv:1107.1010} (2011).
+\end{thebibliography}
+\endgroup
+\end{document}
