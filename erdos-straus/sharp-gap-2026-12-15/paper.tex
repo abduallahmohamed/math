@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\definecolor{ink}{HTML}{173C55}
+\usepackage[colorlinks=true,allcolors=ink,unicode]{hyperref}
+\hypersetup{pdfauthor={Abduallah Mohamed},
+pdftitle={A sharp gap above multiples of the input in an Erd\H{o}s--Straus parametrization}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink}A sharp gap above multiples of the input\\[4pt]
+in an Erd\H{o}s--Straus parametrization\par}
+\vspace{10pt}
+{\large Abduallah Mohamed}\\[3pt]
+15 December 2026
+\end{center}
+
+\begin{abstract}
+Let $p\equiv1\pmod4$ be positive and suppose $A+B=CQ$ and
+$4ABD=pQ+1$ in positive integers. For every positive integer $k$,
+if $A+B\ge kp$, then $A+B-kp\ge4kCD+3(C+k)$.
+An integer descent preserves the difference while lowering the input.
+We characterize the possible nonnegative differences as $p$ varies
+and give equality examples for every $C,k$ at $D=2$. The gap, the
+equality construction and an exclusion of sums divisible by $2p+25$
+when $CD\ge3$ are machine-checked in Lean 4.
+\end{abstract}
+
+\section{A restriction on existing solutions}
+The Erd\H{o}s--Straus problem asks whether $4/n$ is a sum of three
+positive unit fractions for every integer $n\ge2$. For background
+on the use of factor equations see \cite{salez,et}. We study a
+single parametrization. Call positive integers $A,B,C,D,Q$ a row at
+$p$ if
+\begin{equation}\label{row}
+ A+B=CQ,\qquad 4ABD=pQ+1.
+\end{equation}
+They give
+\[
+ \frac4p=\frac1{ACD}+\frac1{BCD}+\frac1{pABD}.
+\]
+We take $p>0$ and $p\equiv1\pmod4$. Primality is unnecessary.
+Equation~\eqref{row} implies $Q\equiv3\pmod4$.
+
+\begin{theorem}\label{gap}
+For a row at $p$ and an integer $k\ge1$,
+\[
+ \boxed{\quad A+B\ge kp\quad\Longrightarrow\quad
+ A+B-kp\ge 4kCD+3(C+k).\quad}
+\]
+For every positive $C,k$, equality is attained with $D=2$.
+\end{theorem}
+
+For example, $p=29$ and $(A,B,C,D,Q)=(4,39,1,2,43)$ give
+$A+B-p=14$, exactly the bound for $k=1$. This row yields
+$4/29=1/8+1/78+1/9048$. The result constrains existing rows.
+The descent changes $p$, so it does not construct a row for every input.
+
+\newpage
+\section{Descent at fixed difference}
+
+Fix $C,D,k$ and put $s=CQ-kp\ge0$. Order $A\le B$ and set
+$d=4ACD-p$. Substitution in \eqref{row} gives
+\begin{equation}\label{eq:d}
+ dB=pA+C,\qquad dQ=4DA^2+1.
+\end{equation}
+Thus $d>0$ and $d\equiv3\pmod4$. Since $A+B=CQ\ge3C$
+and $A\le B$, we have $C<B$. It follows that $d<p+1$.
+The congruences give $\Delta=p-d\ge2$.
+
+\paragraph{Why the step decreases.}
+From \eqref{eq:d},
+\[
+ \frac{C}{A}=\frac{p+d}{dQ-1}<\Delta .
+\]
+Indeed $\Delta(dQ-1)-(p+d)\ge (3d-2)\Delta-2d>0$.
+Multiplying $kp\le A+B$ by $d$ gives
+\[
+ kpd\le(p+d)A+C<2pA,\qquad kd<2A.
+\]
+
+\paragraph{The reflection.}
+Use the integers
+\[
+ a=kd-A,\quad q=Q+4Dk(a-A),\quad
+ r=p+4CD(a-A),\quad b=Cq-a.
+\]
+Then $a<A$, so $r<p$. Since $a+A=kd$,
+\[
+ dq=dQ+4D(a+A)(a-A)=4Da^2+1,\qquad 4aCD-r=d .
+\]
+Consequently $q>0$, $q\equiv3\pmod4$, $r\equiv1\pmod4$, and
+\[
+ 4Dab=rq+1,\qquad Cq-kr=CQ-kp=s .
+\]
+If $r>0$, then $ab>0$ and $a+b=Cq>0$. Reorder the positive
+entries and repeat. The input strictly decreases, and zero cannot
+occur because the input stays $1$ modulo 4. The process reaches $r<0$.
+
+\paragraph{At the last step.}
+Now $r\le-3$ and $q\ge3$, so $ab<0$. Write the two entries as
+$-h,Cq+h$ with $h\ge1$. On setting $v=-r-4DCh$ the equations become
+\begin{equation}\label{terminal}
+ vq=4Dh^2+1,\qquad s=4kCDh+Cq+kv .
+\end{equation}
+Here $v>0$ and $v\equiv q\equiv3\pmod4$. Hence $h\ge1$,
+$q,v\ge3$ give the inequality of Theorem~\ref{gap}.
+
+\paragraph{A sharper bound with $D=13$.}
+The terminal equation gives extra information at a fixed $D$. For
+$D=13$, $h=1$ would give $vq=53$, impossible since $v,q\ge3$.
+For $h=2$ the only choices are $\{q,v\}=\{11,19\}$ since
+$209=11\cdot19$. For $h\ge3$, the bound
+$156kC+3(C+k)$ exceeds both values at $h=2$, since
+$52kC>16(C+k)$. Thus
+\[
+ s\ge104kC+11(C+k)+8\min(C,k).
+\]
+The converse below shows this is the exact minimum as the input varies.
+
+\newpage
+\section{Which differences occur?}
+
+For fixed $C,D,k$, every triple of positive integers $h,q,v$
+satisfying $q,v\equiv3\pmod4$ and $vq=4Dh^2+1$ gives the difference
+in \eqref{terminal} for some positive input. To see this, put
+\[
+ A=kv+h,\qquad p=4CDA-v,\qquad
+ Q=q+4Dk(kv+2h),\qquad B=CQ-A .
+\]
+Then $p>0$, $p\equiv1\pmod4$ and $vQ=4DA^2+1$. Thus
+$4DAB=pQ+1>0$, which implies $B>0$. Substitution recovers
+$s=4kCDh+Cq+kv$. This proves the converse as the input varies.
+
+Equality requires $h=1$ and $q=v=3$, hence $D=2$. These values give
+\[
+ A=3k+1,\quad p=8C(3k+1)-3,\quad Q=3+8k(3k+2),\quad B=CQ-A .
+\]
+This proves sharpness in Theorem~\ref{gap}. It does not require the
+integer $8C(3k+1)-3$ to be prime.
+
+\begin{corollary}
+If $CD\ge3$, then $2p+25$ cannot divide $A+B$.
+The same exclusion holds for every $p\equiv1\pmod8$.
+\end{corollary}
+\begin{proof}
+Suppose $A+B=j(2p+25)$ with $j\ge1$. At $k=2j$ the theorem gives
+$25j\ge8jCD+3C+6j$, forcing $CD\le2$.
+If $D=1$, \eqref{eq:d} implies $Q\mid4A^2+1$, impossible since
+$Q\equiv3\pmod4$ has a prime divisor $3$ modulo 4 and $-1$ is
+a nonsquare at that prime. Thus $C=1,D=2$.
+Equation~\eqref{terminal} now gives $25j=16jh+q+2jv$, so $h=1$,
+$qv=9$ and $q=v=3$. Hence $j=1$. Every reflection preserves the
+input modulo $4CD=8$, giving $p\equiv-8-3\equiv5\pmod8$.
+\end{proof}
+For $p=53$ the row $(7,124,1,2,131)$ has $A+B=2p+25$.
+
+\paragraph{Formal scope.}
+The accompanying \texttt{RowGap.lean} verifies the inequality, the
+equality construction and the $CD\ge3$ exclusion. The terminal
+characterization, the $D=13$ bound and the modulo 8 extension are proved
+here on paper. OpenAI Codex assisted with exploration, drafting and
+formalization. The general conjecture remains open.
+
+\begingroup\small
+\renewcommand{\section}[2]{\smallskip}
+\begin{thebibliography}{2}
+\bibitem{salez} S. E. Salez, The Erd\H{o}s--Straus conjecture.
+New modular equations and checking up to $N=10^{17}$,
+\href{https://arxiv.org/abs/1406.6307}{arXiv:1406.6307} (2014).
+\bibitem{et} C. Elsholtz and T. Tao, Counting the number of solutions
+to the Erd\H{o}s--Straus equation on unit fractions,
+\href{https://arxiv.org/abs/1107.1010}{arXiv:1107.1010} (2011).
+\end{thebibliography}
+\endgroup
+\end{document}
