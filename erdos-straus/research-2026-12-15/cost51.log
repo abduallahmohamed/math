@@ -1,0 +1,6 @@
+all divisors must stay in these classes to prevent zero cost [1, 4, 7, 22, 25, 37, 41, 49]
+all divisors must stay in these classes to prevent cost <=1 [1, 7, 49]
+multisets by (number of nonidentity occurrences, cost) [((1, 2), 1), ((2, 1), 3), ((2, 2), 1), ((3, 1), 4), ((4, 1), 4), ((5, 1), 2), ((6, 1), 1)]
+verified cost two with composite r 186147694251721 919 6067 1 49
+verified cost two with composite r 159943129493761 823 5821 7 7
+335-digit input, zero-cost split 2076923 0

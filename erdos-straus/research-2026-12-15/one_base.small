@@ -1,0 +1,32 @@
+q 3 side 2 prefixes 0 tails 0 valid 0 raw 0 0 left 0 0
+q 3 side 6 prefixes 0 tails 0 valid 0 raw 0 0 left 0 0
+q 7 side 2 prefixes 106 tails 108 valid 19 raw 0 0 left 0 0
+q 7 side 6 prefixes 2 tails 2 valid 0 raw 0 0 left 0 0
+q 11 side 2 prefixes 111 tails 92 valid 8 raw 0 0 left 0 0
+q 11 side 6 prefixes 2 tails 2 valid 0 raw 0 0 left 0 0
+q 15 side 2 prefixes 800 tails 1214 valid 317 raw 0 0 left 0 0
+q 15 side 6 prefixes 27 tails 202 valid 33 raw 0 0 left 0 0
+q 19 side 2 prefixes 275 tails 145 valid 83 raw 0 0 left 0 0
+q 19 side 6 prefixes 1 tails 3 valid 1 raw 0 0 left 0 0
+q 23 side 2 prefixes 96 tails 33 valid 0 raw 0 0 left 0 0
+q 23 side 6 prefixes 0 tails 0 valid 0 raw 0 0 left 0 0
+q 27 side 2 prefixes 537 tails 577 valid 350 raw 0 0 left 0 0
+q 27 side 6 prefixes 8 tails 84 valid 36 raw 0 0 left 0 0
+q 31 side 2 prefixes 13 tails 0 valid 0 raw 0 0 left 0 0
+q 31 side 6 prefixes 0 tails 0 valid 0 raw 0 0 left 0 0
+q 35 side 2 prefixes 1182 tails 905 valid 175 raw 0 0 left 0 0
+q 35 side 6 prefixes 16 tails 60 valid 4 raw 0 0 left 0 0
+q 39 side 2 prefixes 316 tails 119 valid 22 raw 0 0 left 0 0
+q 39 side 6 prefixes 1 tails 3 valid 0 raw 0 0 left 0 0
+q 43 side 2 prefixes 61 tails 14 valid 9 raw 0 0 left 0 0
+q 43 side 6 prefixes 0 tails 0 valid 0 raw 0 0 left 0 0
+q 47 side 2 prefixes 427 tails 92 valid 2 raw 0 0 left 0 0
+q 47 side 6 prefixes 0 tails 0 valid 0 raw 0 0 left 0 0
+candidate 579159697 51 2 0 1 1
+candidate 579159697 51 2 1 1 1
+candidate 525138217 51 2 0 1 1
+candidate 525138217 51 2 1 1 1
+q 51 side 2 prefixes 2338 tails 754 valid 412 raw 5 5 left 2 2
+q 51 side 6 prefixes 2 tails 4 valid 3 raw 0 0 left 0 0
+q 55 side 2 prefixes 508 tails 169 valid 33 raw 0 0 left 0 0
+q 55 side 6 prefixes 1 tails 2 valid 0 raw 0 0 left 0 0

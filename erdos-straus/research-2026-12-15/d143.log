@@ -1,0 +1,12 @@
+bounds 3889 1000 430 targets 23 10 0
+hard quadratic targets 0
+positive control 1
+bounds 3889 300 430 targets 7 10 1
+hard quadratic targets 0
+positive control 1
+bounds 3889 300 100 targets 7 2 3
+hard quadratic targets 0
+positive control 1
+bounds 240410682961 5000000 50000000 targets 8741 87413 635
+hard quadratic targets 231
+p 240410682961 no F1 or F2 at D=143

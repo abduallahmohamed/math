@@ -1,0 +1,42 @@
+initial 82887
+39542
+17238
+3 1 sufficient 7272 exact 7272 [193, 313, 673]
+3 2 sufficient 2975 exact 2975 [1321, 1489, 2521]
+7 1 sufficient 1263 exact 1263 [2521, 2689, 3889]
+7 2 sufficient 654 exact 654 [2521, 5209, 8761]
+11 1 sufficient 360 exact 336 [2521, 16921, 28921]
+11 2 sufficient 248 exact 219 [2521, 16921, 28921]
+19 1 sufficient 234 exact 134 [2521, 16921, 28921]
+19 2 sufficient 215 exact 102 [2521, 16921, 28921]
+23 1 sufficient 177 exact 46 [16921, 67369, 224401]
+23 2 sufficient 159 exact 30 [16921, 224401, 313009]
+31 1 sufficient 153 exact 12 [16921, 1282009, 1731361]
+witness 16921 2 14 17 31 (7714, 9367, 2218986098)
+31 2 sufficient 150 exact 8 [1282009, 1748041, 5287801]
+43 1 sufficient 146 exact 8 [1282009, 1748041, 5287801]
+43 2 sufficient 143 exact 8 [1282009, 1748041, 5287801]
+47 1 sufficient 143 exact 5 [1282009, 1748041, 5287801]
+47 2 sufficient 143 exact 5 [1282009, 1748041, 5287801]
+59 1 sufficient 142 exact 4 [1282009, 1748041, 5462209]
+59 2 sufficient 141 exact 4 [1282009, 1748041, 5462209]
+67 1 sufficient 140 exact 4 [1282009, 1748041, 5462209]
+67 2 sufficient 139 exact 4 [1282009, 1748041, 5462209]
+witness 16921 1 354 1 71 (4248, 1015260, 359402040)
+witness 1282009 1 21368 3 71 (320520, 5788270635, 41227922309560)
+71 1 sufficient 137 exact 2 [5462209, 8803369]
+71 2 sufficient 137 exact 1 [8803369]
+79 1 sufficient 134 exact 1 [8803369]
+79 2 sufficient 131 exact 1 [8803369]
+83 1 sufficient 130 exact 1 [8803369]
+83 2 sufficient 129 exact 1 [8803369]
+103 1 sufficient 128 exact 1 [8803369]
+103 2 sufficient 128 exact 1 [8803369]
+witness 8803369 1 18189 1 107 (2200869, 181085300330, 3293760527702370)
+107 1 sufficient 127 exact 0 []
+107 2 sufficient 126 exact 0 []
+199 1 sufficient 113 exact 0 []
+199 2 sufficient 113 exact 0 []
+499 1 sufficient 99 exact 0 []
+499 2 sufficient 99 exact 0 []
+remaining 99 0 []

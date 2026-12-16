@@ -1,0 +1,2 @@
+Counter({'needs extra': 28, 'forced omissions': 18, 'above rank': 11}) {'extra': (285673441, 47, (2, 6, 1, 5951531, 18, 12, 6, 23, 23), [(1, 1, 2, 4, 2, 3, 16), (2, 2, 219, 36, 4, 3, 4), (2, 2, 547401, 25, 4, 3, 4)])}
+Counter({'min': 32279, 'strict': 6065, 'rejected beyond old lemma': 2158, 'tight': 198})

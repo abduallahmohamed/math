@@ -1,0 +1,19 @@
+direct divisor and translation identity checks 1191
+large-prime positive control p q f Z 10177 7 2 1781
+large-prime positive control p q f Z 10177 7 6 1273
+large-prime positive control p q f Z 337201 11 2 23777
+large-prime positive control p q f Z 337201 11 6 9367
+alpha, rate, initial gain, amplified exponent 0.63 0.048612 0.000603454 2.257468
+alpha, rate, initial gain, amplified exponent 0.584 0.014856358 0.000242015 0.905358
+through 55 trim M N union both 110 159 223 40
+through 143 trim M N union both 286 285 327 102
+first simultaneous examples trim [(266102929, 71), (1072497409, 47), (1096422889, 71)]
+through 55 large M N union both 2 3 5 0
+through 143 large M N union both 2 3 5 0
+first simultaneous examples large []
+incomplete 27420121 first prime shift and family (47, 2) densest occupied total q family (68, 70, 71, 6)
+incomplete 112098529 first prime shift and family (43, 6) densest occupied total q family (104, 106, 107, 2)
+incomplete 1433771161 first prime shift and family (43, 2) densest occupied total q family (72, 78, 79, 6)
+incomplete 3139798489 first prime shift and family (43, 6) densest occupied total q family (57, 58, 59, 2)
+incomplete 4126975609 first prime shift and family (59, 2) densest occupied total q family (80, 82, 83, 6)
+incomplete 73178774761 first prime shift and family (47, 2) densest occupied total q family (57, 58, 59, 2)

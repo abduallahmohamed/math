@@ -1,0 +1,17 @@
+controls: five classes mod 7, all four forms, F1Q D=41 at 32 mod 49
+F1d: no survivors
+E 1 F1Q F2A F2C: no survivors
+E 2 F1Q F2A F2C: no survivors
+E 4 F1Q F2A F2C: no survivors
+E 8 F1Q F2A F2C: no survivors
+E 16 F1Q F2A F2C: no survivors
+1037089 F1 distinct sorted rows 43
+1037089 F2 distinct sorted rows 13
+1037089 options 224 min largest prime factor (19, 19, 76, 2, 1, (11, 1, 150105, 13646, 19)) min index 19
+5886241 F1 distinct sorted rows 50
+5886241 F2 distinct sorted rows 16
+5886241 options 264 min largest prime factor (19, 247, 247, 1, 2, (23831, 2, 738759, 31, 1)) min index 31
+41 squared lift 281 F2A 164 d 13167 Q 335 L 3
+41 squared lift 1511 F2A 4346 d 304431 Q 10175 L 159
+41 squared lift 1675 F2A 235504 d 791833375 Q 11487 L 1077
+uncovered lifts at 41 squared 38

@@ -1,0 +1,13 @@
+local moments and small divisors passed
+p, all shift count, per family, maximum 73 9 [2, 2, 7] 807
+least even nonresidue with no hit anywhere, and one with hit None None
+p, all shift count, per family, maximum 193 9 [2, 3, 7] 5607
+least even nonresidue with no hit anywhere, and one with hit 22 10
+p, all shift count, per family, maximum 1201 17 [4, 4, 13] 63671
+least even nonresidue with no hit anywhere, and one with hit 46 22
+p, all shift count, per family, maximum 2521 17 [3, 4, 12] 276471
+least even nonresidue with no hit anywhere, and one with hit 66 22
+n, q, N hit, M hit 67207 335 True True
+n, q, N hit, M hit 67208 743 False False
+n, q, N hit, M hit 67209 1151 False False
+n, q, N hit, M hit 67210 1559 True False

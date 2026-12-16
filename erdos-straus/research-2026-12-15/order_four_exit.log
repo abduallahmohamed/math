@@ -1,0 +1,8 @@
+p, least nonsquare, allowed primes 605809 11 [2, 3, 5, 7, 11, 29, 601, 2089]
+r,u,start,error,hit,denominators 29 1741 (175, 3539) 129224 (59, 3423) (151467, 1555263156, 314064139091068)
+t tested and competitors 70918 [(27, 559, 3773), (71, 31, 550), (71, 251, 4455)]
+p, least nonsquare, allowed primes 182366209 19 [2, 3, 5, 13, 17, 19, 29, 61, 97]
+r,u,start,error,hit,denominators 29 1741 (175, 3539) 34597 (59, 3423) (45591567, 140922074666856, 28460049303886452568)
+t tested and competitors 1668826 []
+73 fails this rule but has (20, 220, 4015)
+26041 prime odd part 339066841 rows 18121 exits 54 unrestricted (6511, 57348888, 3899275176)

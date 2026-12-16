@@ -1,0 +1,19 @@
+joint lower bound in billionths 506166912
+F2 lower bound in billionths 781121917
+centered lower bound in billionths 812937888
+local residue counts exact for 10 prime-power cases
+p 101641 [('F2', 1756), ('centered', 1811), ('joint', 1164), ('prime shifts', 2225)]
+negative control p q M V targets 601 167 25092 4182 [459, 1371696]
+negative control p q M V targets 1777 239 106176 6636 [896, 12581856]
+small controls [('all pairs protected', 1134), ('miss despite original success', 4), ('prime pairs', 1293), ('protected with actual hit and trimming', 34), ('success outside certificate', 30)]
+p q d k oppositeF6shift cap-defect-original cap-defect-opposite 13460111809 47 2523770973 214789019 3854778934653788687 3 1
+p q d k oppositeF6shift cap-defect-original cap-defect-opposite 13460111809 47 121141006704 10309872911 3854778934279896691 9 1
+p q d k oppositeF6shift cap-defect-original cap-defect-opposite 19714348369 35 74466621 8510471 11104443797688307431 9 1
+p q d k oppositeF6shift cap-defect-original cap-defect-opposite 19714348369 35 4531052194020441 517834536459479 11104443760408370903 3 1
+p q d k oppositeF6shift cap-defect-original cap-defect-opposite 21459427609 39 185709886865792 19047167883671 11807872648869540431 32 1
+p q d k oppositeF6shift cap-defect-original cap-defect-opposite 21459427609 39 3325825015742336 341110258024855 11807872648869525423 32 1
+p q d k oppositeF6shift cap-defect-original cap-defect-opposite 38622361969 35 20629971 2357711 42619624632604383791 27 4
+p q d k oppositeF6shift cap-defect-original cap-defect-opposite 38622361969 35 2459192000290191 281050514318879 42619624116127363103 27 1
+p q d k oppositeF6shift cap-defect-original cap-defect-opposite 86786161081 47 133929261 11398235 160251867430566748751 3 3
+p q d k oppositeF6shift cap-defect-original cap-defect-opposite 86786161081 47 195268862538 16618626599 160251867131636638199 2187 54
+delayed cases [('pairs', 10), ('primes', 4), ('solutions', 7)]

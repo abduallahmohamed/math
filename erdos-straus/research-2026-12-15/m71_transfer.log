@@ -1,0 +1,9 @@
+overlap [20, 18, 16, 14, 12, 11, 10, 9, 9, 9, 9, 11, 13, 15, 17, 19, 19]
+reserved log, increment [(9, 17)]
+all 24 weighted profiles miss only -1, no first three endpoint transfers
+strict 13 59 4
+strict 16 29 64
+strict 22 104 20164
+strict 25 74 322624
+no automatic transfer 4 14
+no automatic transfer 7 119

@@ -1,0 +1,9 @@
+regular cutoff, surviving label-side cases before divisor test 143736 906
+2-part of x, small factors tested 1 400
+2-part of x, small factors tested 2 804
+2-part of x, small factors tested 4 1603
+2-part of x, small factors tested 8 3214
+2-part of x, small factors tested 16 6434
+2-part of x, small factors tested 32 12862
+2-part of x, small factors tested 64 25724
+single 37 beyond 2-part cutoff, (v,d) tested 1595

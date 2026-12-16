@@ -1,0 +1,3 @@
+'RetainExit.period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RetainExit.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RetainExit.loose' depends on axioms: [propext, Classical.choice, Quot.sound]

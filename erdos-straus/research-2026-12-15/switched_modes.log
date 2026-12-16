@@ -1,0 +1,6 @@
+original range 1009 C=5, (d,j) [(51, 53)] divisors [1, 2, 3, 6, 13, 26, 39, 78, 169, 338, 507, 1014]
+p C Q 97 5 7 B m n rem odd(m) d rem_B denominators (34, 17, 85, 0, 17, 3, 0, (25, 850, 16490))
+p C Q 313 5 7 B m n rem odd(m) d rem_B denominators (34, 17, 274, 2, 17, 9, 12, None)
+p C Q 673 11 7 B m n rem odd(m) d rem_B denominators (76, 38, 589, 19, 19, 9, 0, None)
+p C Q 1129 11 7 B m n rem odd(m) d rem_B denominators (76, 38, 988, 0, 19, 15, 0, (286, 21736, 2230904))
+Exact switch, signs, odd and full mode sums checked.

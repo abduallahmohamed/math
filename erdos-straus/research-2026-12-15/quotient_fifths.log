@@ -1,0 +1,24 @@
+binary rank,length,normalized lists,no unique triple 1 6 6 1
+binary rank,length,normalized lists,no unique triple 1 7 7 0
+binary rank,length,normalized lists,no unique triple 2 8 84 6
+binary rank,length,normalized lists,no unique triple 2 9 120 0
+binary rank,length,normalized lists,no unique triple 3 10 3432 28
+binary rank,length,normalized lists,no unique triple 3 11 6435 0
+K11 states,attainable final states,max active 23682 1413 9
+K11 p,U,primes,m,87-fiber 7280920315750690156761926161 661903070847910043671223662 [83, 83, 101, 157, 157, 157, 157, 157, 157, 1397464553] 9 [7, 39, 63]
+K11 p,U,primes,m,87-fiber 8950825260173881831812137521 813712891969933542269387662 [29, 83, 83, 157, 157, 157, 157, 157, 157, 5983302737] 10 [7, 39, 63, 79]
+exact row (2, 2, 229601305084699, 11, 101713923411067725002614811, 20872845916791)
+five misses, odd K=3..27 miss, p,U,11-factors 2209982767441 200907532342 [88321, 50044333]
+first later quotient solution ((1, 29, 113, 2, 168598014, 71), (552495691878, 21610724922757034806092, 84207307457639480451324))
+K25 p,R mod200,factors,active,blocks,rank,hit 2209982767441 13 [113332449613] 1 [] 0 False
+K25 p,R mod200,factors,active,blocks,rank,hit 1251615146334001 93 [13, 41, 41, 41, 71637641] 5 [41, 41, 41, 71637641] 0 True
+K25 p,R mod200,factors,active,blocks,rank,hit 144278645487010226641 13 [3, 3, 3, 13, 67, 67, 67, 211, 332164691] 9 [211, 332164691, 9, 39, 4489] 3 False
+early F1 at shift 19, a,b 5 3634163
+K25 p,R mod200,factors,active,blocks,rank,hit 5619054546158170990321 53 [3, 3, 3, 3, 3, 3, 3, 13, 67, 67, 67, 211, 159709091] 13 [211, 159709091, 9, 9, 9, 39, 4489] 3 False
+early F1 at shift 19, a,b 1 1289795
+K25 p,R mod200,factors,active,blocks,rank,hit 90083888194339231945201 93 [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13, 67, 67, 67, 211, 31610291] 17 [211, 31610291, 9, 9, 9, 9, 9, 39, 4489] 3 False
+early F1 at shift 19, a,b 1 813541
+pair controls [3, 13, 3] [39]
+pair controls [3, 13, 7] [39]
+pair controls [3, 17, 7] [21]
+pair controls [3, 3, 3, 3, 13] [9, 9]

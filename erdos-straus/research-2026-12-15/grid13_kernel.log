@@ -1,0 +1,8 @@
+eligible and replayed 4096 squarefree parts used [13, 26, 29, 39, 65, 78, 91, 118, 130, 143, 182, 195, 273, 286, 481]
+no exit with s=13 for 155521 s=26 hits [(63, 799), (7759, 33039)]
+modulus, base, targets, counts 52 1 [11, 29] [1, 14, 95, 380, 722, 570, 275, 144, 69, 23, 5]
+modulus, base, targets, counts 52 7 [11, 29] [1, 12, 66, 158, 156, 98, 50, 19, 3]
+modulus, base, targets, counts 104 45 [25, 63] [1, 19, 149, 381, 277, 80, 9]
+p and (m,f,Q) 66102961 []
+p and (m,f,Q) 214571281 [(1, 48093563, 71)]
+p and (m,f,Q) 93490321 [(2, 48614967, 19)]

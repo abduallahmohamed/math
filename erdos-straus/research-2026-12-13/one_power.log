@@ -1,0 +1,7 @@
+excluded 11 1 upper 24 least options [31, 27]
+excluded 11 3 upper 2698 least options [3991, 3327]
+excluded 13 1 upper 10 least options [11, 19]
+excluded 13 3 upper 1480 least options [4379, 8495]
+odd powers tested per prime 101
+positive controls at 11 allowed residues with witnesses [7, 8, 10]
+positive controls at 13 allowed residues with witnesses [6, 11]

@@ -1,0 +1,6 @@
+complete comparisons 27
+first nonsquare prime shift 164089 5 [[2, 3, 7, 3907], [2, 3, 11, 31, 401]] defect two (9, 5, 2, 7459, 37293)
+orbit 7082209 11 21078 336 min c 2 raw candidates [(237, 62, 65, 17, 29883, 1942378), (1422, 773, 539, 293, 4981, 2684466)]
+triples, exit labels, accessible after taking a divisor 53 364 150
+divisor path 11 7082198 31 [('swap', (20, 31, 11423))]
+F1 ((1, 1, 354112, 11423, 5, 31), (1770560, 404500367035, 143238433971497920))

@@ -1,0 +1,15 @@
+first axis 2549575941361 2 (2, 1, 215463) 23666023 318697019603
+first axis 4798081 5 (1, 5, 64839) 15 243146
+first axis 3850740210241 5 (1, 5, 193679) 3976415 192537020196
+first axis 1555129 7 (1, 7, 47) 4727 55542
+mixed minimum 1555129 (35, 101435) (23, 101423) (388788, 26287641428, 61321010289426318)
+lift 46 primitive forms 17 contents [[170, 170], [3, 3], [4, 196], [13, 1], [42, 6], [5, 125], [88, 8]]
+lift 17 primitive forms 17 contents [[170, 170], [3, 3], [4, 196], [13, 1], [42, 6], [5, 5], [88, 8]]
+joint lift 46 pairs 47 admissible forms 50
+joint lift 17 pairs 47 admissible forms 50
+mod 24 support masks 256
+mixed misses only 3661366875264289 46 81294203 135115423
+mixed misses only 52886739035788849 17 11014169 14405101021
+complement controls, g dividing p-1 2
+strip control L 23 forms 46
+strip control L 64 forms 128

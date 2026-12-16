@@ -1,0 +1,3 @@
+s=37, H and Y rows with d dividing 24 all empty
+first s giving cost at most one on these rows 86 ('Y', 1, 33796079679, 71167822578343, 83617230797, 1)
+legal predecessor and terminal (33796079687, 71167822578351) (33796079679, 71167822578343)

@@ -1,0 +1,16 @@
+displaced p,U,W prime factors,negative divisors,exits 2953 102 [7, 43] [7, 43] [7]
+displaced p,U,W prime factors,negative divisors,exits 55057 342 [7, 139] [] []
+displaced p,U,W prime factors,negative divisors,exits 312673 2502 [67, 79] [67, 79] []
+displaced p,U,W prime factors,negative divisors,exits 2767299889 189062 [3, 11, 19, 607] [11, 33, 209, 607, 627, 1821, 11533, 34599] []
+mixed factors, total,negative,exits, outside triple [2, 3, 11, 13, 19, 241, 607, 787, 94837] 512 144 0 [('lift', (10, 23254621, 12))]
+all hard labels, inverse data, failed shifts [32126] (469, 137, 2, 13, 1779) [131, 135, 139, 143, 443, 467, 471, 495, 1323, 3695, 32263, 32595, 96515, 418107, 19050855, 57152291]
+escape with multiplier 3 ((1, 26, 365, 1, 11, 391), (104390, 119310334, 1674933535))
+separate shift 3 ((1, 1, 47, 16, 2219, 3), (104293, 14811168176, 696124904272))
+why both orientations matter 50929 17894 11 [1, 6]
+K=3 p, factors, starts, common divisors 313 [17, 37] [17] []
+K=3 p, factors, starts, common divisors 1129 [7, 17, 19] [17] [119]
+K=3 p, factors, starts, common divisors 1201 [5, 13, 37] [65, 185] []
+K=3 p, factors, starts, common divisors 50929 [37, 2753] [2753] []
+K=3 p, factors, starts, common divisors 380377 [29, 37, 709] [1073, 20561] []
+ratio escape ((2, 2, 253, 17, 2819, 15), (542575078078, 95846, 12124519))
+same divisor in both families ((2, 2, 19, 3, 52, 7), (2230904, 312, 2964)) ((1, 3, 19, 2, 5, 11), (285, 33870, 214510))

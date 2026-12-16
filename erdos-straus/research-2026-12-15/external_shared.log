@@ -1,0 +1,8 @@
+hit 73 5 1 4 5 7 3
+p r small-divisors pairs triples N-only hit 73 5 2 0 0 0 1
+hit 73 11 1 4 5 7 3
+hit 73 2 2 1 10 7 23
+hit 1672609 37 1 1826 229 7 131
+p r small-divisors pairs triples N-only hit 1672609 37 1563459 50 77386 0 1
+p r small-divisors pairs triples N-only hit 13613298169 644447 654345 240975 22510730 0 0
+p r small-divisors pairs triples N-only hit 13613298169 5281 160205375 29379788 183971789 0 0

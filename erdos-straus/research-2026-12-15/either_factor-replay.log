@@ -1,0 +1,5 @@
+hit f=7 q=131 h=229 n=418154 N=0 M=1
+hit f=14351 q=2351 h=8434800 n=421740 N=0 M=1
+p=1672609 r=37 counts n=418152 probes=32846648 hits=83 keepN=0 keepM=2
+bounded check p<=1000000 min_r=5 eligible=9732 none missed
+bounded check p<=10000000 min_r=19 eligible=2368 none missed

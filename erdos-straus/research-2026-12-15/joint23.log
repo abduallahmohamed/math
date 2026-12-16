@@ -1,0 +1,21 @@
+66 pairs, negative collisions before filters 28 survivors [('N11', 'M19', 13, 6), ('M11', 'N19', 13, 10)]
+positive collision bases before filters [2, 3, 5, 7, 11]
+19 when 13 shared, square and nonsquare entries [((), (3, 3, 13, 13)), ((), (3, 13)), ((9,), (13, 13))]
+observed pair patterns [((), 289), (('M11',), 24), (('M23',), 5), (('N11',), 5), (('N11', 'M11'), 1), (('N11', 'M23'), 1), (('N23',), 8)]
+observed negative shared factors [(12199750201, 'N11', 'M19', ((), (3, 13))), (32054593201, 'M11', 'N19', ((), (3, 13))), (78999247321, 'M11', 'N19', ((9,), (13, 13))), (79161092641, 'M11', 'N19', ((9,), (13, 13)))]
+local mask [] t, step, private (0, 2230928700, {})
+local mask ['M23'] t, step, private (204292833845100, 1179110514882300, {'M23': 727})
+local mask ['N23'] t, step, private (775975200, 2230928700, {})
+local mask ['N23', 'M23'] t, step, private (1024543626806700, 1179110514882300, {'M23': 727})
+local mask ['M11'] t, step, private (343545172370400, 652950442844700, {'M11': 541})
+local mask ['M11', 'M23'] t, step, private (88750673637509683800, 345103244606266446300, {'M11': 541, 'M23': 727})
+local mask ['M11', 'N23'] t, step, private (599047519570500, 652950442844700, {'M11': 541})
+local mask ['M11', 'N23', 'M23'] t, step, private (13728229157886543300, 345103244606266446300, {'M11': 541, 'M23': 727})
+local mask ['N11'] t, step, private (405623400, 2230928700, {})
+local mask ['N11', 'M23'] t, step, private (418676563823700, 1179110514882300, {'M23': 727})
+local mask ['N11', 'N23'] t, step, private (1181598600, 2230928700, {})
+local mask ['N11', 'N23', 'M23'] t, step, private (59816841903000, 1179110514882300, {'M23': 727})
+local mask ['N11', 'M11'] t, step, private (46749516531900, 652950442844700, {'M11': 541})
+local mask ['N11', 'M11', 'M23'] t, step, private (276988807059109563600, 345103244606266446300, {'M11': 541, 'M23': 727})
+local mask ['N11', 'M11', 'N23'] t, step, private (302251863732000, 652950442844700, {'M11': 541})
+local mask ['N11', 'M11', 'N23', 'M23'] t, step, private (201966362579486423100, 345103244606266446300, {'M11': 541, 'M23': 727})

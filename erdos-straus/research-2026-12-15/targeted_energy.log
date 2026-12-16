@@ -1,0 +1,19 @@
+p q N hit, occupation, m, full energy, certificates 1321 7 True True 6 6 5/27 [(('block', False), (None, 3, Fraction(1, 5), 6)), (('block', True), (None, 3, Fraction(1, 5), 6)), (('steps', False), (None, 3, Fraction(5, 27), 6)), (('steps', True), (None, 3, Fraction(5, 27), 6))]
+p q N hit, occupation, m, full energy, certificates 27420121 743 True False 367 742 190139/43046721 []
+p q N hit, occupation, m, full energy, certificates 27420121 743 False False 433 742 16765/4782969 []
+p q N hit, occupation, m, full energy, certificates 4038617521 51 False True 31 32 1/27 []
+sign
+p q N hit, occupation, m, full energy, certificates 112098529 39 True True 23 24 35/729 [(('block', True), (None, 3, Fraction(35, 729), 23)), (('steps', True), (None, 3, Fraction(35, 729), 23))]
+limit
+p q N hit, occupation, m, full energy, certificates 285673441 47 True True 36 46 203/6561 []
+suffix
+p q N hit, occupation, m, full energy, certificates 386104321 39 True True 23 24 329/6561 [(('block', False), (2, 9, Fraction(13, 243), 21)), (('block', True), (None, 3, Fraction(329, 6561), 23)), (('steps', False), (2, 9, Fraction(13, 243), 21)), (('steps', True), (None, 3, Fraction(329, 6561), 23))]
+block
+p q N hit, occupation, m, full energy, certificates 21459427609 39 True True 23 24 37247/531441 [(('block', False), (2, 9, Fraction(239, 3969), 20)), (('block', True), (None, 3, Fraction(323, 6561), 23)), (('steps', True), (2, 9, Fraction(1507, 19683), 20))]
+controls not found []
+51 hit ratios [(1, 14476349), (14476349, 1)]
+exponent, kernel, splits, cells per split, largest excess 1 [1, 2, 4, 5, 7, 8, 10, 11, 13, 14, 16, 19, 20, 22, 23, 25, 26, 28, 29, 31, 32, 35, 37, 38, 40, 41, 43, 44, 46, 47, 49, 50] 81 1 0
+exponent, kernel, splits, cells per split, largest excess 2 [1, 4, 13, 16, 19, 25, 43, 49] 81 4 0
+exponent, kernel, splits, cells per split, largest excess 4 [1, 4, 13, 16] 81 8 0
+exponent, kernel, splits, cells per split, largest excess 8 [1, 16] 81 16 0
+exponent, kernel, splits, cells per split, largest excess 16 [1] 81 32 1

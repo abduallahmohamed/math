@@ -1,0 +1,564 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Erdős–Straus · Family overlap</title>
+<style>body{margin:3rem auto;padding:0 5%;max-width:810px;font:17px/1.55 system-ui;color:#193243;background:#faf9f5}h1,h2{line-height:1.15;letter-spacing:-.035em}h1{font-size:clamp(30px,5vw,46px)}small,b,summary{color:#07695e}summary{cursor:pointer;font-weight:650}details{padding:1em 0;border-top:1px solid #ccd5d3}table{width:100%;font-variant-numeric:tabular-nums;font-size:clamp(12px,2vw,16px)}td,th{padding:6px 2px;text-align:right;border-bottom:1px solid #ddd}td:first-child,th:first-child{text-align:left}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#006559}article{background:#e4f2ec;padding:1em;border-radius:10px}body{overflow-wrap:anywhere}pre{font-size:14px;background:#eef0e9;padding:12px}h3,h4{line-height:1.2}summary{font-weight:650}@media(max-width:520px){body{font-size:15px;margin-top:1.5rem}table{font-size:11px}td,th{padding:5px 1px}}@media print{details{break-inside:auto}}</style>
+<small>13 DEC 2026 · ERDŐS–STRAUS / RESEARCH NOTE</small>
+<h1>How small can the shift be?</h1>
+<article><b>One prime needed 55.</b> We checked all 514,742,404 primes congruent to 1 modulo 24 through 100 billion. Only 6,541,736,041 escaped the combined test at 51. It has an exact solution at 55.</article>
+<p>A separate proof draft bounds the number of inputs that can fail a growing cutoff. The bound still allows infinitely many exceptions. Erdős–Straus remains unresolved by this argument.</p>
+<h2>The search through 100 billion</h2>
+<p>After two preliminary divisibility checks, the search tries q = 3, 7, 11, 15, …, including composites. The table counts the primes still missed after all three tests at each cutoff. Lower is better. The rows are nested.</p>
+<table><tr><th>Primes through</th><th>q ≤ 31</th><th>q ≤ 43</th><th>q ≤ 47</th><th>q ≤ 51</th><th>q ≤ 55</th></tr>
+<tr><td>100 million</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>1 billion</td><td>10</td><td>3</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>3 billion</td><td>33</td><td>5</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>10 billion</td><td>86</td><td>11</td><td>3</td><td>1</td><td>0</td></tr>
+<tr><td>100 billion</td><td>333</td><td>36</td><td>5</td><td>1</td><td><b>0</b></td></tr></table>
+<p>For the last prime p, (p+55)/4 = 1,635,434,024 = 3,134 × 521,836. Since 3,134 + 1 = 57 × 55, family 1 gives</p>
+<pre>4 / 6541736041 = 1 / 1635434024
+               + 1 / 194581662015402732
+               + 1 / 609818928756272162088</pre>
+<p>Two implementations returned identical lists for all 333 primes beyond 31. A third check reconstructed both the failed attempts and the successful identity for every record. This establishes a maximum in the tested range. It gives too few changes in the record to fit a growth law.</p>
+<h2>Why the distribution helps</h2>
+<p>Fix a shift q and factor (n+q)/4. Each usable prime factor can go into a numerator, go into a denominator, or stay unused. We need a ratio equal to −1 modulo q. With h factors, there are 3<sup>h</sup> choices. Their outcomes are correlated. The proof counts which pairs can be correlated and bounds their contribution.</p>
+<p><b>Draft conclusion.</b> For sufficiently large X and T = log X, all but at most X exp(−T<sup>0.58</sup>) integers n ≡ 1 mod 4 between 2 and X have at least ⌊T<sup>0.58</sup>⌋ successful prime shifts in (T<sup>0.63</sup>/2, T<sup>0.63</sup>]. This uses family 1 alone. The result is asymptotic and does not predict the measured maximum above.</p>
+<p><b>Limit of the seven families.</b> A congruence class with least nonsquare 11 escapes every recipe modulus through 1,000,003. For a narrower class, two calculations extend the Family 3 exclusion alone through one billion. Larger moduli and other solutions remain open.</p>
+<p><b>Individual primes.</b> A separate test used only factors shared between entries, allowing the leftover part to stay whole. It recovered 206 of the 333 difficult cases by cutoff 55 and all 333 by 143. An elementary obstruction shows why no fixed cutoff works for this restricted test.</p>
+<details><summary>Individual cases, shared factors and the link between families 2 and 6</summary><h4>A pointwise link between families 2 and 6</h4>
+<p>For any prime p ≡ 1 mod 24, the two tests enumerate the same shape of solution when the shift is unrestricted. With a cutoff, they reach it at different times. This identity uses integer arithmetic only.</p>
+<p>Take a family 2 solution with positive A,B,C,D and 4ABCD=p(A+B)+C. Write</p>
+<ul>
+<li>k=(A+B)/C, the F2 shift,</li>
+<li>u=4ACD−p and v=4BCD−p, the two F6 shifts.</li>
+</ul>
+<p>Here k is integral for a family 2 entry. Rearrangement gives uB=pA+C and vA=pB+C, so both are positive. The three products are</p>
+<p><strong>ku=4A²D+1, kv=4B²D+1, uv=p²+4C²D.</strong></p>
+<p>Indeed 4ABD=kp+1. Multiplying u and v by k gives the first two identities. Multiplying their original expressions together and substituting the shape equation gives the third. All three shifts are 3 modulo 4. The F6 entries with (A,D,u) and (B,D,v) give the same unordered denominators {BCD, ACD, pABD} as F2 at k. Conversely an F6 entry (A,D,u) gives C=(p+u)/(4AD), B=(pA+C)/u and k=(4A²D+1)/u. Substitution gives A+B=kC, so the conversion reverses exactly.</p>
+<p><strong>A restriction for a single prime.</strong> If both tests miss through K, then every such solution must satisfy 4 min(A,B)²D+1 &gt; K². Otherwise the smaller product ku or kv would have a factor at most K. The missing step is to force a solution with a sufficiently small product for each p. This restriction on existing solutions does not imply their existence.</p>
+<p>Example from the 100-billion sweep. For p=440,277,049, choose (A,B,C,D)=(1,1529,30,3671375). The three shifts are 51, 287951 and 673183607951. The same identity appears much earlier in F2.</p>
+<h3>An independent divisor check</h3>
+<p>For either shift N=(p+q)/4 or M=(qp+1)/4 and p coprime to q, the admissible ratios X/Y with XY dividing the shift W equal d/W for divisors d of W², modulo q. This follows by letting each prime exponent range from minus to plus its multiplicity in W. For F2, −1 is the target, so d ≡ −M ≡ −1/4 mod q. For F6 at N the target is −p, so d ≡ −pN and its complementary divisor N²/d ≡ −1/4. Thus both tests require a divisor of their respective square with 4d+1 divisible by q. Enumeration over p≤10,000 and q≤55 matched this condition, including misses. The 3,756 F2 and 2,235 F6 entries all gave exact triples in both parametrizations.</p>
+<h3>Where the quadratic test falls short</h3>
+<p>For a shift q smaller than p, let N and M be as above. Every prime r dividing either has Legendre symbol (r/p) equal to the Jacobi symbol (r/q). For odd r this follows by reciprocity from p ≡ −q or p ≡ −1/q mod r. For r=2 the shift can be even only if q ≡ 7 mod 8, giving both symbols +1. Since −1 has Jacobi symbol −1 modulo q, an F1 or F2 hit requires a nonsquare prime factor of the corresponding shift. For F6 use 4A²D ≡ −1 mod q and D dividing N to get the same necessity.</p>
+<p>Among the 333 primes requiring q above 31, the first shift with a nonsquare prime factor in either number was the first actual success in 57 cases. In the other 276 it came earlier. At the first actual hit 109 primes were solved by F2 alone, 21 by F6 alone, 8 by F1 alone and 195 by multiple families. The selected sample measures the hard cases only.</p>
+<p>Run <code>nice -n 10 python3 dual.py</code> in this directory to reproduce. The next target is to distinguish failure of the subgroup generated by the prime residues from failure caused by their limited multiplicities. In particular, an unlimited product can use a factor repeatedly, which may be impossible for the original shift.</p>
+<h3>Multiplicity check on the hard cases</h3>
+<p>Among 2,900 failed (prime, shift) attempts below the first success in this selected sample, 2,419 had no nonsquare prime factor in either shift. In the other 481, at least one desired residue belonged to the group generated by the factors, but no product respecting the available exponents attained it. In particular, allowing unlimited repetitions would have falsely accepted an earlier shift for 276 of the 333 primes. Both branches (N and M) were checked, each with its own factors.</p>
+<p>For example, take p = 27,420,121 and q = 11. For M = 75,405,333, all ten units are generated but only nine signed ratios are available. The sole missing ratio is −1. This explains the failure without appealing to probability. Two runs agreed using separate factorizations of N and M and the factorization of NM.</p>
+<p>There is a third possible failure mode. At p = 73 and q = 51, N = 31 and M = 931. A nonsquare factor is present, but even the groups generated by unrestricted products miss both branches. That prime is easy at a smaller shift. This example prevents extending the two observed categories to a universal dichotomy.</p>
+<p>Reproduce with <code>nice -n 10 python3 classify_misses.py</code>. The next target is a deterministic implication from a failure caused by limited exponents at one shift to the behavior of other shifts for the same prime.</p>
+<h3>Does a missing factor reappear at the first successful shift?</h3>
+<p>For a prime p and two shifts q &lt; s below p, put N(q) = (p+q)/4, M(q) = (pq+1)/4, a=(s−q)/4 and b=(qs−1)/4. A shared factor of N(q) and N(s), or of M(q) and M(s), divides a. A factor shared across opposite branches divides b. This follows from N(s)−N(q)=a, M(s)−M(q)=pa, sN(q)−M(s)=b and qN(s)−M(q)=b. Neither shift value has a common factor with p. Moreover b cannot divide either N(q)² or M(q)² when q failed, since 4b+1=qs would then give a solution at q by the divisor check above.</p>
+<p>For the cases tested, <strong>same-branch sharing of a nonsquare prime is impossible</strong>. Failure through 7 forces 2, 3, 5, 7 to be squares modulo p. For 2 and 3 this follows from p ≡ 1 mod 24. For 5, if p were 2 or 3 mod 5, one shift at 3 would contain the factor 5, which gives a hit. For 7 all factors of N(7) must be squares mod 7, so p ≡ 4N(7) is a square there. Apply quadratic reciprocity. The earlier shifts with a nonsquare factor start at 11, and s ≤ 55. Hence a ≤ 11. Equality would require q = 11 and s = 55, but neither shift at 11 can be divisible by 11 for p &gt; 55.</p>
+<p>Across the 481 failed attempts with a nonsquare factor, <strong>475 shared no nonsquare prime</strong> with the eventual first successful shift. Six shared one across opposite branches, always 59 at (27,35) or 37 at (31,43). In four of those six, some successful witness used the shared prime with odd exponent in the required nonsquare AB or D. The other two shared the prime without such a use. This rules out direct reuse as a general explanation in the sample. It does not rule out relationships involving different factors.</p>
+<p>Run <code>nice -n 10 python3 transfer.py</code> to reproduce. The next test is to track the new nonsquare factors entering at later shifts and determine which additional residues make a bounded product possible.</p>
+<h3>14:12 Pacific round · How many new factors does a success need?</h3>
+<p>At the first successful shift for each of the 333 hard primes, we minimized the number of distinct nonsquare primes occurring to odd exponent in AB (families 1 and 2) or D (family 6). A factor is new if it divides neither shift value at any earlier tested q. The minimum was one for 331 primes. In every such case we could choose that one factor to be new. Of these, 77 had a solution with that factor by itself in the ratio test, 244 needed additional square-residue factors, and 10 also needed additional even powers of nonsquare factors in the test. These categories describe the factors needed to generate the target residue, not all factors in the denominators.</p>
+<p>Two cases disproved the single-factor rule. For p = 56,854,162,201 at q = 35 only family 2 worked. For p = 80,847,856,489 at q = 43 only family 1 worked. In both cases three distinct nonsquare primes were required to odd exponent in AB. There is a useful alternative description of these same solutions.</p>
+<h4>A general compression lemma for the divisor test</h4>
+<p>Let W be coprime to q. For any reachable residue u among divisors of W², choose z dividing W² with z ≡ u mod q that minimizes the number k of primes to odd exponent. Write z = L t² with L squarefree. Then Lt divides W and</p>
+<p><strong>2ᵏ ≤ φ(q).</strong></p>
+<p>Indeed, the 2ᵏ divisors of L must have different residues. If two have the same residue, cancel their gcd to get coprime a,b with a ≡ b mod q and ab &gt; 1. Replace z by za/b. On primes dividing a, the original exponent was odd, so it was strictly below the even maximum in W². On primes dividing b the odd exponent was positive. Thus the replacement still divides W² and has the same residue, but every exponent changed has become even. This contradicts minimality. The argument also holds with the size of the subgroup generated by the factors of L in place of φ(q).</p>
+<p>For W = N, the family 1 target is −W, and for either W = N (family 6) or W = M (family 2) the target is −1/4, all taken modulo q. The last two cases use complementary divisors where necessary. The lemma bounds the number of distinct primes in L, not the number of factors in t or the magnitude of z. It assumes a reachable target. In particular it gives no existence conclusion by itself.</p>
+<p>The minimum k across successful families at the first hit was 0 for 14 primes, 1 for 251, 2 for 65 and 3 for 3. This count uses the squarefree part of a divisor of W², unlike the earlier count in AB or D. The two failures of the single-nonsquare rule both have k = 1 here. At q = 35 use z = 47,381, congruent to 26 = −1/4 mod 35. At q = 43 use z = 31 × 433², congruent to 21 = −N mod 43.</p>
+<p>Run <code>nice -n 10 python3 fresh.py</code> and <code>nice -n 10 python3 cores.py</code> in this directory. The latter checks every first success by direct divisor enumeration and tests all unit targets for W ≤ 300 coprime to q, q = 3, 7, …, 55. It found 30,569 reachable targets, 49,131 unreachable targets and 1,496 nonminimal divisors with collisions among the divisors of L. Next, test whether the available square factors can cover the required square root class after a small L is fixed. The lemma alone cannot supply that step.</p>
+<h3>14:42 Pacific round · When the square roots are unavailable</h3>
+<p>For each of the three tests at the first successful shift, take W and the target residue u as above. Write a candidate divisor as z = L t² with L squarefree and Lt dividing W. First minimize the number of prime factors of L subject only to L dividing W and x = u/L being a square modulo q. Try every tied minimum. Then ask whether some divisor t of W/L actually has square x. Here L=1 is allowed. The preliminary condition can be decided by linear algebra on square classes, but it ignores the supply of factors for t.</p>
+<p>Of the 333 hard primes, 305 succeeded in at least one family at this preliminary minimum. In 170 of them, the divisors of W/L attained every unit square. In another 9, they attained a smaller full subgroup containing x. In 126, they attained x without covering that subgroup. The remaining <strong>28 required more prime factors in L</strong> in every successful family than the preliminary test predicted. These are first-success counts within the selected sample. They are not probabilities for arbitrary primes.</p>
+<p>Example. For p = 285,673,441 and q = 47 the first family has W = 71,418,372 = 2² × 3 × 5,951,531 and u = −W ≡ 8. With L=1 the required residue 8 is a square modulo 47, but only 10 of the 23 unit squares are attained by the squares of divisors of W, and 8 is missing. Taking L=2 and t=2 gives z=8. Exact reconstruction with A=2, B=17,854,593, C=379,885, D=2 verifies the identity. Neither other family succeeds at its preliminary minimum.</p>
+<h4>How many missing squares can a minimal solution require?</h4>
+<p>Let H be the group of unit squares modulo q. Fix a reachable u and a representation z=L t² minimizing k, the number of prime factors of L, among actual solutions of that target. Put R=W/L, x=u/L mod q and define</p>
+<ul>
+<li>T = {d² mod q for d dividing R},</li>
+<li>V = H intersected with {a/b mod q for a and b dividing L}.</li>
+</ul>
+<p>Then <strong>T ∩ xV = {x}</strong>. Suppose d² = x a/b modulo q for some d dividing R and cancel common factors of a and b. If a/b is not 1 modulo q, the smaller squarefree part L/(ab) and multiplier bd give the same target, since (L/(ab))(bd)² ≡ Lx. The divisibility condition holds because (L/(ab))bd = (L/a)d divides W. This contradicts minimality. Equality at x follows from the original t.</p>
+<p>Write g = |H| − |T|, the number of missing squares. We have |V| ≤ g+1. The 2ᵏ divisors of L are distinct modulo q by the earlier lemma. Inside any one coset of H, dividing them by one fixed member sends the members injectively into V. Consequently for odd q with w distinct prime divisors,</p>
+<p><strong>2ᵏ ≤ 2ʷ(g+1)</strong>, or <strong>k ≤ w + floor(log₂(g+1))</strong>.</p>
+<p>Here the index of H is 2ʷ by the Chinese remainder theorem for odd prime powers. The bound uses the omissions for the particular minimal L, not the preliminary L. For 11 of the 333 primes even the smallest actual k across families exceeded w. The inequality constrains solutions and can prune a candidate. It cannot prove a target exists.</p>
+<p>Run <code>nice -n 10 python3 root_case.py</code> and <code>nice -n 10 python3 packing.py</code>. The latter compares the square-divisor search with the original family definitions, and checks the intersection claim on 32,279 minimal representations for W through 300 and q = 3, 7, …, 55 coprime to W. The new size inequality rejected 2,158 nonminimal representations that passed the earlier distinct-divisor test. Next, seek a sufficient condition using the factors of W before choosing L, and check it against the 28 failures of the preliminary rule.</p>
+<h3>15:12 Pacific round · Counting divisor residues before choosing a squarefree part</h3>
+<p>There is a sufficient condition using W itself. Let D be the set of <strong>distinct</strong> residues of positive divisors of W in the unit group G modulo q, with W coprime to q. The targets u are −W for F1 or F2, and −1/4 for F6. A target is attained exactly when two elements of D, possibly equal, multiply to u. Indeed every divisor of W² splits as the product of two divisors of W by splitting each exponent. For F6 take the complementary divisor as in the earlier test.</p>
+<p><strong>Counting criterion.</strong> The reflection x ↦ u/x pairs up residues and fixes the f square roots of u. If u is missing, D can contain no fixed point and at most one element in each pair. Consequently</p>
+<p><strong>2|D| + f &gt; φ(q) guarantees a solution.</strong></p>
+<p>The same argument applies locally. Take a subgroup H of G and a coset A. The reflection sends it to B = u/A. If A and B differ, more than |H| occupied positions across the two cosets force a hit. If A = B, replace G by A and count only the fixed points there. This uses no preselected squarefree part. It gives a test on the residues of actual divisors, not an estimate based on how many divisors W has.</p>
+<p><strong>Limits of this test.</strong> A subgroup with one member would just enumerate exact pairs. Even H = {1,−1} always catches the ordinary −W target when attainable. If xy = −W with x,y in D, then −x = W/y also belongs to D because complementary divisors are available. So the coset containing x and −x is full, and the paired coset contains y. This explains why we report the larger subgroup counts separately.</p>
+<p>On the 333 selected primes needing shifts above 31, at the <strong>first successful shift</strong> the whole-group inequality succeeded in 226 cases. Proper subgroups of size above two added 62, and size two added 39. The remaining six had only F6 hits at shift 43. Of the 28 that broke the minimum square-class choice in the previous round, the corresponding counts were 13, 8, 6 and 1. These are grouped by the largest subgroup giving a certificate, not by all certificates available.</p>
+<p><strong>One concrete recovery.</strong> For p = 285,673,441 and q = 47 the smallest square-class choices all failed. But M = (qp+1)/4 = 3,356,662,932 has divisors occupying 43 of the 46 unit residues. This alone forces the F2 target. Conversely p = 6,508,619,329 and q = 43 gives just {1,13,32,34} on N. The F6 target 32 is attained by 1 × 32, even though no subgroup of size at least two proves it by the inequality.</p>
+<p><strong>Moving to later shifts.</strong> Five of the six remaining primes meet the whole-group inequality at 47. The sixth meets the two-element test at 55. Across the 333 primes, the whole-group test alone catches 318 by 55 and all 333 by 87. Requiring subgroup size above two catches all 333 by 71. These upper cutoffs apply to this selected sample, not all primes in the original sweep. The sample has no earlier successful shift below 32 by construction.</p>
+<p>Run <code>nice -n 10 python3 capacity.py</code>, <code>nice -n 10 python3 check_capacity.py</code> and <code>nice -n 10 python3 later.py</code> in this directory. The checks compare the criterion against exact divisor and family tests, including all unit W through 300 at q = 3,7,…,55 and all eligible primes from 73 to 50,000 at those shifts. The general controls include 4,491 unreachable targets and 343 attainable targets missed by every subgroup of size at least two. The smaller primes yield misses at other shifts too, so 43 is not a universal obstruction.</p>
+<p>The open step is forcing enough distinct residues for at least one shift for a given p. Next, bound this count from below using collisions between divisors, and test the bound on the 15 primes still escaping the whole-group inequality through 55.</p>
+<h3>15:42 Pacific round · A bound from repeated residues</h3>
+<p>The revised count gives a certificate at the <strong>first successful shift for all 333 selected primes</strong>, including all 15 that still missed the earlier whole-group count at 55. In separate small-prime checks, the certificate missed 23 genuine solutions. So it is a sufficient rule, not an equivalence.</p>
+<h4>Combining the tests</h4>
+<p>Let p be the input and q the shift, coprime and as before. Form a list of all divisors of M=(qp+1)/4 modulo q. Separately take the divisors of N=(p+q)/4 and include a second copy multiplied by p. Each list keeps repetitions. Two opposite residues in the first list give F2. In the second list, an opposite pair within one copy gives F1, while a pair across copies gives F6. In either direction, cancel a common factor of two divisors to put their ratio in lowest terms. The product of the two reduced divisors divides the underlying shift. Therefore an opposite pair in either list is exactly the combined success test.</p>
+<h4>Lower and upper counts that can be computed separately</h4>
+<p>Let g = φ(q), m(x) count occurrences of unit x in one list, and n be the length of that list. Define E = ∑ m(x)², counting ordered pairs of equal residues, and O = ∑ m(x)m(−x), counting ordered pairs of opposite residues. Put A = E − O.</p>
+<p>If no opposite pair exists, at most h=g/2 bins can be occupied. Then A=E ≥ n²/h. A sharper integer bound is B = h j² + (2j+1)b, where n = hj + b and 0 ≤ b &lt; h. This is the sum of squares when the n entries are distributed as evenly as possible among h bins.</p>
+<p>Now form the list by multiplying blocks. Each prime power rᵉ contributes the block (1,r,…,rᵉ), and the extra copy for N is a block (1,p). For any block of length l, let E₀ be the number of ordered equal pairs in the list with that block removed. Every such pair gives l equal pairs by taking the same block index on both sides, hence E ≥ lE₀. This remains true if the entries of a block repeat. Thus</p>
+<p><strong>A &lt; max(B, max over blocks of lE₀) forces a solution.</strong></p>
+<p>Computing A directly from E and O already looks for opposite pairs. An alternative expression avoids using O. A multiplicative character χ here is a homomorphism of the unit group into the complex unit circle. By character orthogonality,</p>
+<p><strong>A = (2/g) ∑<sub>χ(−1)=−1</sub> ∏<sub>blocks C</sub> |∑<sub>x in C</sub> χ(x)|².</strong></p>
+<p>Indeed the sum over all characters extracts the pairs with ratio 1. Weighting by χ(−1) extracts the pairs with ratio −1. Subtracting leaves only the odd characters with weight two. The expression factors since every list position is an independent choice of one index per block. This is a deterministic identity for one input, without a randomness assumption. The code uses exact integer counts for decisions and independently checks the complex character sum to absolute tolerance 10⁻⁶.</p>
+<h4>Results and a failed generalization</h4>
+<p>At the known first success, the elementary n²/h rule caught 317 primes, the integer rule caught 327, and including the one-block deletion bounds caught all 333. By shift 55, the first two rules had both caught 332. These counts use the combined list for N. They cannot be attributed to the collision correction alone when compared with the earlier separate-family counts.</p>
+<p>For p=4,038,617,521 at q=51 the M list has 16 entries and g=32. The four blocks are (1,31), (1,25), (1,38), (1,5) modulo 51. Here A=18 and B=16. Removing (1,25) leaves E₀=10, giving 20 &gt; 18. This is the only member of the selected sample left by the integer rule at shift 55.</p>
+<p>In 8,666 (prime, shift) checks for eligible primes from 73 through 50,000 and q from 3 through 55 in steps of four, the strongest rule gave 5,155 certificates, missed 23 successes and correctly left 3,488 failures. For example the certificate fails at p=1,873 and q=47 even though 4/1873 = 1/480 + 1/28095 + 1/59936. These are checks at specified shifts, not 23 unsolved primes. A separate test of 6,676 lists built from integers W ≤ 300 coprime to q gave no false positives and ten missed successes. Run <code>nice -n 10 python3 odd_check.py</code> and <code>nice -n 10 python3 odd_controls.py</code> to reproduce.</p>
+<h4>A necessary condition across shifts</h4>
+<p>We can alternatively include one binary block (1,r) per prime occurrence, keeping (1,p) for N. Multiplicities change but the supported residues do not. If a shift fails, A ≥ 2n²/g. After normalizing each binary block by its length the sum of odd-character products is therefore at least 1. At least one of the g/2 characters must have product ≥ 2/g. Using (1+Re χ(r))/2 ≤ exp(−(1−Re χ(r))/2) gives</p>
+<p><strong>∑<sub>occurrences r</sub> (1−Re χ(r)) ≤ 2 log(g/2).</strong></p>
+<p>This holds separately for each branch, including the p occurrence for N. The character can change with q and with the branch. This last freedom is an obstacle to using the inequality for every p. The next test is to see how much strength is lost by allowing those choices to vary and whether shared small factors force incompatible choices across shifts.</p>
+<h3>16:13 Pacific round · Can different failed tests use one character?</h3>
+<p><strong>No.</strong> A common prime factor need not receive the same value from the characters that account for two different failures. This rules out imposing that agreement as a general step in a proof.</p>
+<p>Use the binary blocks from the previous round. A character is active for a list if it is odd and takes the value −1 on none of its factors. Call it strong if the product of the normalized squared binary factors is at least 2/φ(q). A failed test has at least one strong character. Test the N list with the extra factor p, and the M list separately.</p>
+<ul>
+<li>Of 2,900 shifts before the first hit on the 333 selected primes, 2,419 admitted a common real character, 270 further shifts had a common strong character, 207 had only a weaker active character in common, and four had no common active character. The four were all at q = 35.</li>
+<li>Across <strong>different</strong> shifts on the same p, there were 13,226 comparisons of a prime factor shared by two branch values, excluding the artificially appended factor p. For 500 of these comparisons, spanning 99 primes, no active choices even agreed at that one factor. Another 18 had agreement only if the strength requirement was relaxed. These comparisons overlap and are not independent observations.</li>
+<li>For example, p = 27,420,121 fails at both 11 and 23. The M value at 11 and the N value at 23 are divisible by 3. At 11, every active character for M takes 3 to a nonidentity fifth root of unity. At 23 all character values at 3 are eleventh roots. These sets cannot intersect. There is no contradiction in the arithmetic, because each character lives on its own modulus.</li>
+</ul>
+<h4>Exact classification for two prime-power components</h4>
+<p>For a fixed q, combine the two factor lists to ask whether any odd character is active on both. For an odd prime power q the unit group is cyclic. A faithful character is odd and cannot vanish on a binary block unless the residue is −1, already a solution. At a composite modulus a different phenomenon occurs.</p>
+<p>Suppose q = ab, where a and b are powers of distinct odd primes, a ≡ 3 and b ≡ 1 modulo 4, and gcd(φ(a),φ(b)) = 2. Write 2ᴮ for the exact power of 2 dividing φ(b). Exclude the trivial hit −1. Ignore factors whose order modulo q is not a power of 2. For each remaining factor write (x,m) if its residue modulo a is (−1)ˣ and its order modulo b is 2ᵐ.</p>
+<p><strong>Criterion.</strong> There is no common active odd character exactly when the combined list contains (0,1) and some (1,m) for which all types (0,j), 1 ≤ j ≤ m, also occur. The case m = 0 only needs (0,1) and (1,0). The case m = 1 would include −1 itself, which was excluded.</p>
+<p><strong>Proof.</strong> By the Chinese remainder theorem the odd-order part of the unit group is cyclic under the gcd hypothesis. Use a faithful character there. A mixed-order element cannot map to −1 under this choice, since its nontrivial odd part cannot cancel a root of unity of power-of-two order. Consequently it suffices to decide whether the pure power-of-two elements kill every possible odd character on the remaining group C₂ × C<sub>2ᴮ</sub>.</p>
+<p>Write elements of that group as (x,y), where y is now an additive coordinate of order 2ᵐ. The odd characters are (−1)<sup>(1−k)x</sup> ζ<sup>ky</sup>, with ζ a primitive 2ᴮ-th root and k taken modulo 2ᴮ. Odd k are killed only by (0,1) in the type notation, apart from −1. The character k=0 requires some (1,m). Let m be the least such index. For nonzero even k with 2-adic valuation j, a type (1,i) kills it exactly when i ≤ j. A type (0,i) kills it exactly when i = j+1. Thus for 1 ≤ j &lt; m the types (0,j+1) are needed, and all other even k are handled by (1,m). This proves both directions.</p>
+<p>In particular, at 35 the combined list must contain 29 and either 6 or one residue from each of {8,22} and {13,27}. At p = 403,161,529 the N list including p gives [3,13,4,29] and the M list gives [3,22,24]. Every odd character is eliminated on at least one list, yet neither list alone solves the shift. Combining their products as though all factors divided a single shift would be invalid.</p>
+<h4>Checks and remaining direction</h4>
+<p>Run <code>nice -n 10 python3 common.py</code> and <code>nice -n 10 python3 shared.py</code>. Exact phase arithmetic determines activity and agreement. Strong-character thresholds use numerical products with near-equalities checked by cyclotomic reduction. Explicit divisor-pair enumeration independently confirms the failures. The script enumerated the minimal covers of the odd characters for all 21 applicable moduli below 200, and tested the criterion against both the 333-prime records and all eligible primes through 50,000 at shifts through 55. The smaller controls included twelve failures with no common active character.</p>
+<p>The next test is to retain independent characters and exploit only the shared divisibility constraints. In particular, investigate how often the factors of the exceptional power-of-two types can recur at neighboring shifts. No bound for every prime follows from the classification.</p>
+<h3>16:44 Pacific round · What can shared factors alone certify?</h3>
+<p><strong>A finite success and a general limit.</strong> Using shared prime powers and keeping the remaining cofactor whole suffices for the 333 selected primes at cutoff 143. No fixed cutoff can make this restricted test work for every prime. This is a restriction on what the test can certify. A prime it misses can still have a solution, even at the same shift.</p>
+<h4>An exact rule for what recurs</h4>
+<p>Fix p ≡ 1 modulo 24 prime, and K &lt; p. Use all shifts q = 3,7,… through K. Treat N(q) and M(q) as separate entries, so the opposite branch at the same q counts as another entry. For one entry W at q put</p>
+<ul>
+<li>B = lcm of |q−s|/4 for all other shifts s, together with (qs−1)/4 for all s including q.</li>
+<li>H = gcd(W,B) and C = W/H.</li>
+</ul>
+<p>Then H is <strong>exactly</strong> the lcm of the pairwise gcds of W with all other entries. For same branches use their difference, and cancel p on M since it is coprime to W. For opposite branches use sN(q)−M(s) = (qs−1)/4 or qN(s)−M(q) = (qs−1)/4. In the latter identity q is coprime to M(q). Taking the lcm gives the claim. H and C need not be coprime.</p>
+<p>For a prime power m dividing W the first cutoff at which m recurs is q if q−4m ≥ 3. Otherwise it is the larger of q and the least positive inverse of q modulo 4m. Indeed the next same-branch option q+4m is larger than that inverse, and the inverse is 3 modulo 4. For a divisor n of W let h(n) be the maximum of q and these cutoffs over its exact prime powers. Thus n divides H precisely when h(n) ≤ K.</p>
+<p>Write W = abd with a+b ≡ 0 modulo q for F1 or F2, or a+pb ≡ 0 for F6 on N. With only recurring powers in a and b the exact required cutoff is h(ab). If C may enter either a or b <strong>as a whole</strong>, the cutoff becomes</p>
+<p><strong>min{h(ab), h(ad), h(bd)}.</strong></p>
+<p>Indeed C divides d precisely when ab divides H, and similarly for the other two placements. Conversely, each such placement can be found by factoring H alone and assigning C to one position. This accounts for the full multiplicities, even if a prime divides both H and C.</p>
+<h4>What changed on actual primes?</h4>
+<p>| Allowed shifts and cutoff | Only shared factors in a,b | Also allow C whole in a or b |
+|---|---:|---:|
+| Original first successful q, K = 55 | 54 of 333 | 59 of 333 |
+| Any q through 55, K = 55 | 195 | 206 |
+| Any q through 95, K = 95 | 323 | 328 |
+| Any q through 143, K = 143 | 331 | 333 |
+| First cutoff covering the sample | 167 | 143 |</p>
+<p>For p = 11,111,390,761 the second version still missed through 139. At q = 59, N = 2,777,847,705. At cutoff 143 the shared part jumps from 45 to 1,665, because (59 × 143 − 1)/4 = 37 × 57. Now 15 × 37 divides H and 15 + 37p is divisible by 59. The F6 denominators are 2,777,847,705 and 523,148,327,558,105,220 and 14,338,500,217,205,605,679,362,218,636. Here 143 is the cutoff needed to see the shared factor, while 59 is the shift that uses it.</p>
+<p>The four previous conflicts at 35 do not require early recurrence of the troublesome factors. At p = 403,161,529 the factor 13 in N recurs by 35, but the factor 127 giving residue 22 in M only recurs at 479. The residue 29 in the N list here came from the appended p itself. For p = 88,340,021,641 the actual primes 29 and 41 recur only at 63 and 75.</p>
+<h4>Why a growing cutoff is necessary</h4>
+<p>Let ν be the least positive nonsquare modulo p. If ν exceeds both K and (K²−1)/4, every prime in H is a square modulo p, since it divides one of the numbers defining B. By the earlier reciprocity identity these primes all have Jacobi symbol +1 modulo q. Also (p/q) = (q/p) = +1. The full W has symbol +1 since 4W is p or 1 modulo q. Hence C also has symbol +1. No allowed ratio can equal −1 or −p, which have symbol −1. For K ≥ 7 a necessary condition for this test to succeed is therefore <strong>4ν + 1 ≤ K²</strong>.</p>
+<p>For any fixed K take L = lcm of 24 and all the numbers 4qB. For p ≡ 1 modulo L, each H divides (q+1)/4 and p ≡ 1 modulo q. Every prime factor of H is a square modulo p by reciprocity, so the same obstruction applies without a bound on ν. There are infinitely many such primes by an elementary argument. Take an integer x divisible by L and all previously chosen primes, as large as necessary that the cyclotomic polynomial Φ<sub>L</sub>(x) exceeds 1. Any prime divisor r of this value is coprime to x and L by the constant term 1. The roots of Xᴸ−1 modulo r are simple, so x has order exactly L modulo r, giving r ≡ 1 modulo L. This also shows why periodicity alone cannot close the argument. The conclusion is specific to the restricted test. It does not rule out solutions using factors inside C.</p>
+<h4>Verification and next step</h4>
+<p>Run <code>nice -n 10 python3 recurrence.py</code> from this directory with assertions enabled. For each cutoff tested until success the second implementation used actual pairwise gcds and the ratios d/H for d dividing H², multiplied optionally by C or its inverse. It matched the first implementation's earliest successful shift or absence of one. The code also reconstructs exact fractions and checks the formula against unrestricted witnesses for 8,666 smaller prime-shift pairs. Of these, 4,284 used only shared factors, another 555 needed the whole remainder in the ratio, 339 needed to split it, and 3,488 had no hit. Six explicit prime controls from 4 to 84 digits defeat the restricted test at their respective cutoffs. For each one the code verifies that every prime divisor must equal 1 modulo L using modular orders, with L² larger than the candidate.</p>
+<p>Next isolate the first nonsquare ν and test whether fixing ν can force a cutoff depending on ν alone. Start with ν = 11 and p ≡ 2 or 6 modulo 11, the two residues present among the three such hard records. Try to construct consistent avoiding congruences at other primes, or a finite covering of the remaining cases. The unrestricted argument for individual primes is still open.</p>
+<h3>17:18 Pacific round · A least nonsquare of 11 can evade a million moduli</h3>
+<p><strong>Result.</strong> Infinitely many primes p ≡ 1 modulo 24 have least quadratic nonresidue 11 yet admit no entry in F1 through F7 with recipe modulus at most 1,000,003. A subprogression also defeats the previous shared-factor test through shift 1,000,003. These are two different bounds. Neither excludes general decompositions, or even solutions at small shifts after factoring the remainder. A cutoff above a million depending on the least nonsquare is still possible.</p>
+<h4>The residue class</h4>
+<p>Set K = 1,000,003. In the prime power decomposition of lcm(1,…,K), prescribe p ≡ 2 on the power of 11, p ≡ 15 on the power of 13, and p ≡ 1 on every other component. Call the two exceptional values (2,15). All are units. The Chinese remainder theorem gives one reduced residue class. Dirichlet's theorem on primes in arithmetic progressions then gives infinitely many primes in it. The infinitude claim uses this theorem, not a numerical primality test. The class has p ≡ 1 modulo 24. Quadratic reciprocity and the supplementary law for 2 give squares 2,3,5,7 modulo p, while (11/p) = (2/11) = −1. Thus every positive integer below 11 is a square and 11 is not.</p>
+<h4>Direct check of the seven recipes</h4>
+<p>For each m through K the calculation uses just the prescribed p modulo m, assembled from the 11-part, the 13-part and the remaining part. It never constructs the huge common modulus. The first seven nontrivial families are exactly those in the bundled families.py. The modulus here means the recipe modulus before any reduction of a congruence.</p>
+<ul>
+<li>For F1 and F2 enumerate xy = t with m = 4t. The shift divides x+y ≤ t+1 &lt; m. Its only possible value is the least positive residue of −p or −1/p modulo m respectively.</li>
+<li>For F6 put x = B, y = D. The shift F divides n = 4xt+1 and is congruent to −p modulo 4t. If F &lt; 4t there is just one candidate. If F &gt; 4t, the complementary divisor n/F is at most x and is congruent to −1/p modulo 4t. This tests even very large F without an artificial shift bound. Equality F = 4t is impossible.</li>
+<li>For F3 enumerate xyz with m = 4xyz−1 and check py+x ≡ 0 modulo m. For F4, F5 and F7 enumerate xyz with m = 4xyz. Test p+4x²y+z ≡ 0 modulo m for F4. For F5 and F7 require 4xy to divide p+z and require z to divide px+y or p²+4x²y respectively. The latter expressions correspond to the explicit parameters of each recipe.</li>
+</ul>
+<p>All seven counts were zero for (2,15). As positive controls the independent Python recipe generator and the C loops agreed on all seven counts for each of p = 337,409,433 through m = 300. Python reconstructed the associated exact unit fractions. The class (2,1) was caught by F3 through 1,000, so changing the 13-component matters. We checked F3 separately because its recipe modulus 4BCD−1 need not be the N shift of the same solution.</p>
+<h4>Independent check of the shared-factor obstruction</h4>
+<p>Now strengthen the simultaneous congruences by using 4 lcm(1,…,K²) in place of lcm(1,…,K), with the same component values. This is still a reduced class. For a shift q set h = (q+1)/4 with all factors of 11 and 13 removed. Write [z]ᵣ for the largest power of r dividing z. For general component values u,v in the controls, take</p>
+<ul>
+<li>H′ on N equal to h [q+u]₁₁ [q+v]₁₃.</li>
+<li>H′ on M equal to h [qu+1]₁₁ [qv+1]₁₃.</li>
+</ul>
+<p>By the prescribed congruences H′ divides W. Also every prime power in the shared part H of the previous round divides H′, since it is at most K² and the congruences determine divisibility at that precision, including the division by 4. Allowing all factors of H′ and leaving W/H′ whole contains the original test. Any assignment of W/H to one position can be reproduced by putting H′/H in that same position along with W/H′.</p>
+<p>For each q, p modulo q is known. Compute C = W/H′ modulo q by inverting 4H′ and multiplying by p on N or 1 on M. Python checks each x dividing H′, solves for y modulo q, and checks divisibility by xy. Where the least positive residue fails and a larger representative could fit, it tests all divisors of H′/x in the residue class. An initial shortcut skipped those larger representatives. Correcting it and rerunning left the first shifts unchanged. The independent C implementation enumerates all divisor residues of H′² and compares d/H′ multiplied by 1, C or its inverse against the targets.</p>
+<p>| Values at 11 and 13 | First shift passing this enlarged test |
+|---|---:|
+| 2, 1 | 143 |
+| 2, 2 | 11,999 |
+| 2, 28 | 631,559 |
+| 2, 15 | None among 250,001 shifts through 1,000,003 |
+| 6, 9 | 75 |
+| 6, 22 | 1,287 |</p>
+<p>The first four classes have the same residue 2 modulo 11. The last three of those four even have the same residue 2 modulo 13. Higher powers change the outcome substantially. This is a finite result. We have no proof that (2,15) avoids every cutoff.</p>
+<h4>Reproduction and next test</h4>
+<p>Run these commands in this directory with assertions enabled. The two C programs also passed local runs with undefined-behavior checks enabled.</p>
+<pre><code>nice -n 10 cc -O3 -std=c11 menu11.c -o menu11
+nice -n 10 ./menu11 &gt; actual &amp;&amp; cmp actual menu11.log
+nice -n 10 python3 menu11_control.py
+nice -n 10 cc -O3 -std=c11 local11_check.c -o local11_check
+nice -n 10 ./local11_check &gt; actual &amp;&amp; cmp actual local11_check.log
+nice -n 10 python3 local11.py
+nice -n 10 python3 local11.py 2 15 1000003
+nice -n 10 python3 local11.py 2 28 1000003
+</code></pre>
+<p>Next use that p is 1 away from 11 and 13 in this class. For example any F3 hit requires the part of 4BCD−1 coprime to 143 to divide B+C. Bound the possible B,C,D in terms of the powers of 11 and 13 and investigate which lifts can be avoided simultaneously. This targets the obstruction analytically. The full conjecture remains open.</p>
+<h3>Literature comparison and a faster F3 check</h3>
+<p><strong>Main result.</strong> For the (2,15) class imposed through one billion, there is no F3 entry with modulus at most one billion. This is a stronger congruence prescription than in the million-modulus seven-family check. It gives a subprogression. Only F3 has been extended to this bound. Dirichlet's theorem again supplies infinitely many primes in the prescribed reduced class.</p>
+<h4>Exact reduction with two exceptional primes</h4>
+<p>Let m = 4BCD−1 ≤ X. Write m = Rs where R = 11ᵃ13ᵇ and gcd(s,143) = 1. The chosen class has p ≡ 1 modulo s and prescribed residues u,v on the powers of 11,13 dividing R. Suppose u and u+1 are units modulo 11, and v and v+1 are units modulo 13. This includes (2,15). The condition m | B+pC implies s | B+C. Since m &gt; B+C, we must have R &gt; 1. Also B = C is impossible because then m | p+1.</p>
+<p>Write x = min(B,C), y = max(B,C) and t = 4Dx². Multiplying B+pC by 4Dx gives</p>
+<ul>
+<li>t ≡ −p modulo m when x = B,</li>
+<li>t ≡ −1/p modulo m when x = C.</li>
+</ul>
+<p>It follows that s | t+1. Put z = (t+1)/s. Since y &gt; x, we have t+1 &lt; m and z &lt; R. Also</p>
+<p><strong>R+z = 4Dx(x+y)/s</strong>, so <strong>4t divides (R+z)²</strong>.</p>
+<p>In particular t &lt; R². This gives a finite test. For each R &gt; 1 through X enumerate just the positive multiples of 4 below min(X,R²) in either target class modulo R. For each such t test divisors z of t+1 below R, setting s = (t+1)/z. Keep gcd(s,143)=1, m=Rs ≤ X, m ≡ 3 modulo 4, and 4t | (R+z)².</p>
+<p><strong>Sufficiency.</strong> Put g = gcd(t,R+z) and x = t/g. The square divisibility and 4 | t imply 4t | g² by comparing valuations at each prime, including 2. Thus D = t/(4x²) is integral. Since z(m+1) = Rt+R+z and gcd(z,t) = 1, the quantity y = x(m+1)/t is integral. We have y&gt;x and 4Dxy = m+1. The chosen congruence holds modulo R and also modulo s because p ≡ 1 and t ≡ −1 there. Multiplying back by the inverse of 4Dx proves the F3 condition in the chosen orientation. This proves equivalence for existence, without requiring unique parameters.</p>
+<h4>Verification</h4>
+<p>The program checked 70,439 candidate values counted with orientation and R through X = 1,000,000,000. None passed. A second implementation avoided the divisor test on t+1. It enumerated x² | t/4, D=t/(4x²), and k=(x+y)/s using</p>
+<p><strong>y = (Rx+k)/(4Dkx−R),   R/(4Dx) &lt; k ≤ 2R/(4Dx−1).</strong></p>
+<p>The upper bound follows by dividing 4Dkxy = R(x+y)+k by y. Moreover 2Dx &lt; R since R ≥ (4Dxy−1)/(x+y) and 2Dx(y−x)&gt;1. The second check verified the resulting original congruences directly and found the same empty set. The first program also matched unrestricted B,C,D enumeration on eight classes through 12,003, including the four successful moduli 11, 39, 55 and 407 for (8,5).</p>
+<pre><code>nice -n 10 python3 f3_lift.py
+nice -n 10 python3 f3_lift.py 1000000000
+nice -n 10 python3 f3_direct.py 1000000000
+</code></pre>
+<p>The next question is whether the square-divisibility test can rule out entire ranges of 11-adic and 13-adic exponents without fixing X. Bounding F3 alone cannot prove the conjecture.</p>
+<h4>Scope of related work</h4>
+<ul>
+<li><a href="https://arxiv.org/pdf/2608.24035#page=5">Dahan I, Corollary 2.7 and Proposition 2.10</a> covers the two targets for one prescribed denominator. Inverting a divisor ratio exchanges −p and −1/p. <a href="https://arxiv.org/pdf/2611.08717#page=97">Dahan II, Appendix A</a> gives the two shift values, reconstruction, factor reciprocity and the same-shift coupling. Propositions A.1 and A.6, Remarks A.2 and A.7 and Lemma A.3 are directly relevant. Dahan labels N as Type II and M as Type I in this convention. Here F1–F7 refer to the local recipe numbers. The least positive nonsquare ν need not be a prime congruent to 3 modulo 4. The mixed-shift relation itself follows by subtraction. No priority claim is made for the recurrence or cutoff results.</li>
+<li><a href="https://arxiv.org/pdf/1001.1100#page=8">Ionascu and Wilson, page 8</a> list 8,803,369 in C27. Recomputing on that prime, the first N hit is q = 107, with first denominator 2,200,869. The combined F1/F2/F6 search succeeds earlier at q = 15 via F2 with A = 1 and B = 254. The exact denominators are 2,209,507, 561,214,778 and 290,622,398,763,946. The two statistics measure different things. <a href="https://arxiv.org/abs/1406.6307">Salez</a> is the reference for the seven modular equations.</li>
+<li><a href="https://aixiv.online/abs/2611.00365">Houze</a> describes tests using one or two remaining prime factors. <a href="https://mathdiscoveries.org/results/erdos-straus-type-ii">Math Discoveries</a> reports Lean checks of fixed-shift Type II bounds and distinguishes a conditional lower bound. <a href="https://hexagonmath.org/2612.00589v2">Alderliefste</a> studies quadratic characters for failures at a fixed prescribed denominator, allowing an exceptional set. These reports have not been independently re-proved here.</li>
+<li><a href="https://arxiv.org/abs/2611.14167">Trybushnyi v2</a> reports a Lean-verified exponent 3/4 for the overall exceptional set. The local draft with exponent 0.58 requires many prescribed small prime shifts. Its conclusion imposes extra conditions on which solutions count. It makes no improvement claim for the overall exponent. None of these estimates resolves every individual prime.</li>
+</ul>
+<h3>17:49 Pacific round · Exclude whole ranges of exponents for Family 3</h3>
+<p><strong>Result.</strong> In the (2,15) prescription, any Family 3 hit requires a+b ≥ 13, where 11ᵃ13ᵇ is the full part of its modulus supported on 11 and 13. This excludes all Family 3 moduli below <strong>11¹³ = 34,522,712,143,931</strong>. The seven-family result remains at 1,000,003. A large minimum modulus in one family gives no counterexample to Erdős–Straus.</p>
+<p>The precise quantifier matters. For any finite cutoff X, prescribe p ≡ 2 on powers of 11, p ≡ 15 on powers of 13 and p ≡ 1 on other prime powers through X. Work with primes p &gt; X. Dirichlet's theorem gives infinitely many such primes for each fixed X. The exclusion applies to m ≤ X. We do not assume a single integer p fulfills infinitely many congruences. For the numeric conclusion take X = 11¹³ − 1.</p>
+<h4>Parity and a shorter search</h4>
+<p>Let m = 4BCD−1 = Rs with R=11ᵃ13ᵇ as in the previous round. A hit requires (p/m) = −1 in Jacobi notation. Indeed p ≡ −B/C modulo m and every prime factor of BC has Jacobi symbol +1 modulo m. For an odd prime r dividing BC, m ≡ −1 modulo r and m ≡ 3 modulo 4, so reciprocity gives (r/m) = 1. If BC is even, m ≡ 7 modulo 8 gives the same conclusion at 2. On the prescribed class (p/m) = (2/11)ᵃ (15/13)ᵇ = (−1)ᵃ⁺ᵇ. Thus all even a+b are excluded, without a size limit.</p>
+<p>For odd a+b put x = min(B,C), y = max(B,C). As before x &lt; y and s divides x+y. Consequently</p>
+<p><strong>R ≥ (4Dxy−1)/(x+y) &gt; 2Dx</strong></p>
+<p>because 2Dx(y−x) &gt; 1. Put U = (R−1)/2 and L = floor(√U). In each orientation let h be −p or −1/p modulo R. Necessarily 4Dx² ≡ h modulo R, with D and x units modulo R.</p>
+<ol>
+<li>If x ≤ L, enumerate x and solve directly for D modulo R. The interval 1 ≤ D ≤ U/x contains at most one representative.</li>
+<li>If x &gt; L then D ≤ U/(L+1). Enumerate D and take the square roots of h/(4D) modulo R. Each unit square has exactly two roots at an odd prime power, since the roots modulo the prime have invertible derivative and lift uniquely. Combining roots at the two primes gives at most four residues. Only representatives x ≤ U/D are possible.</li>
+</ol>
+<p>This takes on the order of √R iterations to obtain candidates for a fixed R, before verification. It does not require enumerating moduli through the claimed bound. The C implementation uses a different splitting point and lifts roots one digit at a time. The Python implementation doubles the precision.</p>
+<h4>Final divisibility test</h4>
+<p>With t = 4Dx², test the positive integers z &lt; R satisfying z ≡ −R modulo 4Dx. Keep z dividing t+1. The previous identity for R+z proves necessity. Here the test works for all possible s at once.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">a+b</th>
+<th style="text-align:right">Exponent pairs</th>
+<th style="text-align:right">Candidates including orientation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">23</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">54</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">90</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">171</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">226</td>
+</tr>
+</tbody>
+</table>
+<p>Both programs returned exactly the same 570 candidates over all 42 exponent pairs. Of 1,249 possible z values only two divide t+1. Both give m = 143, and both incorrectly leave an exceptional prime in s. The actual p is 2 modulo 143. Direct substitution of (B,C,D) = (4,9,1) and (9,2,2) gives remainders 22 and 13 in B+pC, respectively. Neither is a solution. A separate check using the integer k=(x+y)/s also returned no matches.</p>
+<h4>Reproduction</h4>
+<p>Run in the extracted archive with Python, SymPy and a C compiler supporting signed 128-bit integers. The first command checks eight small profiles against the previous exhaustive search. The two sorted outputs below must be identical, including multiplicity. The C code is sized for exponents through 11.</p>
+<pre><code>nice -n 10 python3 f3_powers.py
+nice -n 10 python3 f3_cross.py 1 11 0 1 &gt; py.raw
+LC_ALL=C nice -n 10 sort py.raw &gt; py.rows
+nice -n 10 cc -O3 -std=c11 f3_roots.c -o roots
+nice -n 10 ./roots &gt; c.raw
+LC_ALL=C nice -n 10 sort c.raw &gt; c.rows
+cmp py.rows c.rows
+cmp c.rows f3_cross.log
+nice -n 10 python3 f3_cert.py c.rows
+</code></pre>
+<p>Next try to transfer the reduction to F1 and F2. Write the two recipe factors as ux and vy, where u,v contain all powers of 11 and 13 and gcd(xy,143)=1. In the prescribed class the shift q must have 4xy dividing q+1, so write q = 4Dxy−1. The additional condition q | ux+vy now has the same small-variable structure, but the coefficients u,v vary. The aim is to determine which exponent pairs allow this condition together with the required residue of q at 11 and 13.</p>
+<h3>17:51 Pacific round · One exceptional prime cannot suffice in F1 or F2</h3>
+<p><strong>Unbounded exponent result.</strong> Fix any finite cutoff X ≥ 24. Choose a prime p &gt; X with the same prescription as above through X, equal to 2 on powers of 11, 15 on powers of 13, and 1 on all other prime powers. If an F1 or F2 recipe of modulus 4AB ≤ X works, <strong>both 11 and 13 must divide AB</strong>, and the sum of their exponents must be odd. This statement covers every exponent. It restricts two of the seven families for the chosen classes of p. It does not settle existence.</p>
+<p><strong>Parity.</strong> The shift q divides A+B and obeys p ≡ −q or pq ≡ −1 modulo 4AB. Thus q ≡ 3 modulo 4 and the ratio A/B is −1 modulo q. Reciprocity gives (AB/p) = (AB/q) = −1, including at 2 by the earlier argument. By the prescription, all prime factors of AB other than 11 and 13 are squares modulo p, and both exceptional primes are nonsquares. The sum of their valuations is therefore odd.</p>
+<p>Suppose only one of 11 and 13 occurs. Cancel gcd(A,B) from the two factors. Their sum remains divisible by q, since q is coprime to AB. The reduced product divides the original and its exceptional valuation stays odd. Swap the factors as needed and write them as ux and y where u is an odd power of the exceptional prime and xy is coprime to 143. Now p ≡ 1 modulo 4xy, so q ≡ −1 modulo 4xy. There are positive integers D and k with</p>
+<p><strong>q = 4Dxy−1,   qk = ux+y.</strong></p>
+<p>Define w = 4Dxk−1. Then wy = ux+k and qw = 4Dux²+1. In particular q and w are inverses modulo u. Interchanging y and k interchanges q and w and preserves the equations. We may take k ≤ y, retaining both possibilities w ≡ −p or −1/p modulo u. No new congruence on p at factors of k is needed.</p>
+<p>Write t = 4Dky−u. The identities give xt = y+k, so t is positive, and</p>
+<p><strong>tw = u+4Dk²,   (w−1)k ≤ ux.</strong></p>
+<p>Consequently 4Dk² ≤ u+2k/x ≤ u+2k. Thus 2k ≤ (1+√(1+4u))/2 &lt; (u−1)/2 for u ≥ 11. This gives the strict upper bound tw &lt; (5u−1)/2.</p>
+<ul>
+<li><strong>u = 11ᵃ with a odd.</strong> We have u ≡ 3 modulo 8 and w ≡ 3 modulo 4. If w ≡ −2 modulo u then w+2 is a positive multiple of u with multiplier 3 modulo 4. Hence w ≥ 3u−2. If 2w ≡ −1 modulo u, the multiplier in 2w+1 is 5 modulo 8. Hence w ≥ (5u−1)/2. Both bounds contradict the upper bound on tw.</li>
+<li><strong>u = 13ᵇ with b odd.</strong> Here u ≡ 1 modulo 4 and t ≡ −u modulo 4, so t ≥ 3 and w &lt; (5u−1)/6. If w ≡ −15 modulo u, then w+15 has multiplier 2 modulo 4, giving w ≥ 2u−15 &gt; (5u−1)/6 for u ≥ 13. Otherwise 15w+1 = ju with j ≡ 2 modulo 4. Since u is 13 or 7 modulo 15, j is 7 or 13 modulo 15. The least possible positive j is at least 22. Hence w ≥ (22u−1)/15, again impossible.</li>
+</ul>
+<p>Run <code>nice -n 10 python3 one_power.py</code>. The calculation checks the inequalities for the first 101 odd exponents at each prime and enumerates factor pairs of u+4Dk² for the first and third powers. At 11 the bound on w is 24 against minimum possibilities 31 and 27. At 13 it is 10 against 11 and 19. Changing the prescribed residue produced actual solutions of the reduced equations for residues 7, 8 and 10 at 11 and 6 and 11 at 13. The argument above, rather than extrapolation from the checks, covers every odd exponent.</p>
+<p><strong>Next step.</strong> If the exceptional powers split between factors ux and vy, the general identities become (4Dkx−v)(4Dky−u) = uv+4Dk² and q(4Dkx−v) = 4Dux²+v. Test whether bounds on these two factors together with the two prescribed residues restrict the remaining mixed powers. Also consider the case where both exceptional powers stay on one side.</p>
+<h3>17:54 Pacific round · Mixed powers in Families 1 and 2</h3>
+<p><strong>Result for a specific progression.</strong> For every fixed cutoff X ≥ 24, prescribe p on prime powers through X as in the previous round. For a prime p &gt; X in this class, any F1 or F2 recipe with modulus 4AB ≤ X must have</p>
+<p><strong>4AB ≥ 4 × 13 × 11²² = 4,232,942,968,115,667,577,892,692.</strong></p>
+<p>One may take X to be one less than that bound. The Chinese remainder theorem and Dirichlet's theorem then give infinitely many primes in the corresponding progression. This is a lower bound on the recipe modulus, not on the first shift. The seven-family exclusion still reaches only 1,000,003.</p>
+<h4>Three candidates per orientation suffice</h4>
+<p>After cancelling gcd(A,B), the remaining factors still satisfy the original conditions with the same shift q, since q is coprime to AB. The parity and single-power results now apply to this reduced pair. Write the reduced factors as ux and vy where R=uv=11ᵃ13ᵇ is their entire exceptional part. We have a,b positive, a+b odd, and xy coprime to R. Up to exchange there are only two placements, (u,v)=(11ᵃ,13ᵇ) or (R,1).</p>
+<p>Set r to p or its inverse modulo R according to family. Then q ≡ −r modulo R, and p ≡ 1 modulo 4xy gives q=4Dxy−1. Define k,w,t by</p>
+<pre><code>qk = ux + vy
+w = 4Dxk − v
+t = 4Dyk − u
+</code></pre>
+<p>Direct multiplication gives wy=ux+k, tx=vy+k, qw=4Dux²+v, qt=4Dvy²+u, and wt=uv+4Dk². In particular w,t are positive. These equations determine three residue classes.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>First congruence</th>
+<th>Modulo 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q</td>
+<td>−r modulo uv</td>
+<td>−1</td>
+</tr>
+<tr>
+<td>w</td>
+<td>−v/r modulo u</td>
+<td>−v</td>
+</tr>
+<tr>
+<td>t</td>
+<td>−u/r modulo v</td>
+<td>−u</td>
+</tr>
+</tbody>
+</table>
+<p>A congruence modulo 1 is empty. <strong>At least one variable equals the least positive representative of its class.</strong> Indeed</p>
+<pre><code>q = (uw + vt + 2uv)/(wt − uv).
+</code></pre>
+<p>If w and t both exceed their least representatives, w &gt; 4u and t &gt; 4v. Dividing numerator and denominator by wt gives q &lt; (u/(4v) + v/(4u) + 1/8) × 16/15 ≤ (8uv+2)/15 &lt; 4uv. Thus q itself is the least representative.</p>
+<p>For each of the three possible least representatives m the remaining work is finite.</p>
+<table>
+<thead>
+<tr>
+<th>Fixed variable</th>
+<th>Product to divide</th>
+<th>Pair</th>
+<th>Required divisibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q</td>
+<td>(q+1)/4</td>
+<td>x,y</td>
+<td>q divides ux+vy</td>
+</tr>
+<tr>
+<td>w</td>
+<td>(w+v)/4</td>
+<td>x,k</td>
+<td>w divides ux+k</td>
+</tr>
+<tr>
+<td>t</td>
+<td>(t+u)/4</td>
+<td>y,k</td>
+<td>t divides vy+k</td>
+</tr>
+</tbody>
+</table>
+<p>In each row the quotient gives the third variable. Reconstruct D and check the original q condition. All three pairs are coprime within a reduced solution. For example, a common divisor of x and k would divide vy, impossible since gcd(x,vy)=1. Also k is a unit modulo R by qk=ux+vy. Thus factors supported on R can be removed from the product column before testing any row.</p>
+<h4>Checks and limitations</h4>
+<p>For all odd a+b from 3 to 21, there were 110 ordered exponent pairs, two placements and two families, or 440 cases. No reduced solution survived. Hence a+b ≥ 23 and the smallest possible R is 13 × 11²². Restoring cancelled common factors can only increase the modulus.</p>
+<p>The first implementation enumerated ordered divisor pairs. A second used signed prime exponents and tested 396,618 ratios. It certified all factorizations recursively by verifying the prime factors of n−1 and finding modular order witnesses for each of them. For every prime divisor l of a candidate n, the witnesses force n−1 to divide l−1, proving primality. Initial congruences in the w and t rows admitted 931 and 49,165 candidates, respectively. All failed subsequent checks. Dropping the reconstruction step would therefore give many false positives.</p>
+<p>An independent small search used x ≤ y to get (4Dx−1)k ≤ u+v, then solved y=(ux+k)/(4Dkx−v) and tested both orientations. Across ten choices of u,v and all invertible residues, this matched the complete solution sets in 128 positive and 6,000 negative cases. For example, u=11 and v=169 permit x=43, y=158, D=k=1 at a different residue. Here q=27,175 exceeds its period 7,436, but w=3. Checking only the least q would lose that solution.</p>
+<pre><code>nice -n 10 python3 mixed.py 3 21
+nice -n 10 python3 mixed_check.py
+nice -n 10 python3 mixed_check.py 21
+</code></pre>
+<p>Next test whether the same identities allow a reduction for F6. In that family the parameter B occurs squared in the divisor condition, while the original modulus includes B only once. The effect of this difference must be accounted for explicitly.</p>
+</details>
+<details><summary>Read the full proof draft and assumptions</summary><h3>Many small prime shifts for almost all inputs</h3>
+<p>Research draft · 13 December 2026 · Natural logarithms throughout</p>
+<p><strong>Status.</strong> This is a proposed unconditional argument, pending expert review. It does not rely on the finite sweep, Dickson’s conjecture or an assumption that the shifts are independent for actual integers. No claim of priority or formal verification is made.</p>
+<h4>Statement</h4>
+<p>Write T = log X, L = log T and Q = T<sup>0.63</sup>. For all sufficiently large X, apart from at most</p>
+<p><strong>X exp(−T<sup>0.58</sup>)</strong></p>
+<p>integers n ≤ X with n ≥ 2 and n ≡ 1 mod 4, each such n has at least ⌊T<sup>0.58</sup>⌋ distinct primes q satisfying</p>
+<ul>
+<li>Q/2 &lt; q ≤ Q and q ≡ 3 mod 4,</li>
+<li>(n+q)/4 is a denominator of an explicit representation of 4/n by three positive unit fractions.</li>
+</ul>
+<p>In particular this bounds exceptions among primes congruent to 1 modulo 24. For n &gt; Q these witnesses give different unordered triples, since the other two denominators are multiples of n. The upper bound on the number of exceptions tends to infinity. Its proportion tends to zero even among the eligible primes. The shifts and exceptional set may depend on X. It supplies neither a threshold for computation nor a solution for every n.</p>
+<h4>1. From a signed product to an identity</h4>
+<p>Let q be as above. Suppose distinct odd primes r dividing n+q, all greater than Q, can be assigned exponents −1, 0 or 1 with product r<sup>ε</sup> over these factors equal to −1 modulo q. Call the products on the positive and negative sides A and B, using 1 for an empty product. Then AB divides (n+q)/4, and q divides A+B. Define C=(A+B)/q and D=(n+q)/(4AB). Direct addition gives</p>
+<p><strong>4/n = 1/(ABD) + 1/(nBCD) + 1/(nACD).</strong></p>
+<p>Indeed 4ABCD = nC+A+B. Here ABD = (n+q)/4. This is the first identity family (F1) in the local notes. The signed factors must come from available prime occurrences. Membership in the subgroup they generate alone would be insufficient.</p>
+<h4>2. Uniform group calculation</h4>
+<p>Let G be the units modulo an odd q ≥ 3, g its order, and b the number of elements squaring to 1. For h ≥ 1 independent uniform draws in G let Z count nonzero signed exponent vectors in {−1,0,1}<sup>h</sup> giving product −1. Put D₀ = 3<sup>h</sup>−1. Then</p>
+<ul>
+<li>E Z = D₀/g,</li>
+<li>Var Z ≤ 2D₀/g + 5<sup>h</sup>b/g²,</li>
+<li>P(Z=0) ≤ 2g/D₀ + 5<sup>h</sup>b/D₀².</li>
+</ul>
+<p>Every nonzero vector has a coordinate ±1, so its product is uniform. A pair with different supports has a two-column minor of determinant ±1. Use a coordinate from the support difference and any coordinate of the other vector. Conditioning on the rest gives two independent uniform products. Equal or opposite vectors contribute at most 2D₀/g in total. For equal supports with vectors neither equal nor opposite, two columns have determinant ±2. After sign changes the two-coordinate map is (u,v) ↦ (uv,u/v), with kernel of order b. Hence each joint probability is at most b/g². There are at most 5<sup>h</sup> ordered pairs of equal support, with one zero-zero option or four sign choices at each coordinate. Dropping the negative terms in these covariances proves the variance bound. The last inequality follows from Chebyshev.</p>
+<p>For prime q, b=2. For odd composite q, b=2<sup>ω(q)</sup>, where ω counts distinct prime divisors, by the Chinese remainder theorem. The determinant-two term matters even for small groups.</p>
+<h4>3. Transferring the divisibility events</h4>
+<p>Let S be the set of primes q in the statement and k=|S|. The prime number theorem in the two odd progressions modulo 4 gives k ∼ Q/(4 log Q). Put</p>
+<ul>
+<li>y = exp(T<sup>0.0005</sup>),</li>
+<li>z = X<sup>1/(1000 k L)</sup>,</li>
+<li>m = ⌈40 k L⌉.</li>
+</ul>
+<p>Eventually Q &lt; y &lt; z. For a uniform integer n from 1 to ⌊X⌋, let U consist of the labels (r,q) with prime y &lt; r ≤ z, q in S and r dividing n+q. At most one q is possible per r. We count over all n here. Only the final implication in section 1 needs n ≡ 1 mod 4.</p>
+<p>Make a comparison set V by choosing independently for each r one label (r,q) with probability 1/r for each q, and none with probability 1−k/r. A prescribed subset J with no repeated r occurs in U with probability ∏(1/r) + O(1/X), by a single residue class modulo the product of the distinct r. In V its probability is exactly the product. Incompatible subsets have probability zero in both.</p>
+<p><strong>Uniform transfer estimate.</strong> For any event on label sets, its two probabilities differ by O(exp(−2kL)). To see this let f denote its indicator. Write the inclusion-exclusion coefficients</p>
+<p>c(J) = ∑<sub>B⊆J</sub> (−1)<sup>|J|−|B|</sup> f(B).</p>
+<p>The sum of c(J) for J⊆U equals f(U), and |c(J)| ≤ 2<sup>|J|</sup>. Keep terms of size below m. On a set of size t≥m the absolute error is at most</p>
+<p>1 + ∑<sub>j&lt;m</sub> 2<sup>j</sup> binom(t,j) ≤ 3<sup>m</sup> binom(t,m),</p>
+<p>since binom(t,j) ≤ binom(t,m) binom(m,j). For t&lt;m there is no error. In either model, writing λ = k∑<sub>y&lt;r≤z</sub> 1/r ≤ kL for sufficiently large X, the expected value of binom(t,m) is at most</p>
+<p>λ<sup>m</sup>/m! + O((kz)<sup>m</sup>/X).</p>
+<p>This follows by summing inclusion probabilities, and the bound on λ follows from the harmonic sum over primes in section 4. The expectations of the two truncated sums differ by O(m(2kz)<sup>m</sup>/X). Now m log z = (0.04+o(1))T and m log(3k) = o(T). Thus the errors with denominator X are at most X<sup>−0.9</sup> eventually. The other term is bounded by (3e/40)<sup>m</sup>. These estimates prove the transfer, and also give P(|V|≥m) ≪ exp(−2kL).</p>
+<p><strong>Why independence across shifts can now be used.</strong> Replace the labels by independent Poisson counts W<sub>r,q</sub> with means 1/r. Interpret repeated occurrences as separate factors for this artificial model only. Define a successful shift by the signed product condition, counting each occurrence at most once. On an exact configuration permitted by V with fewer than m labels, the categorical probability divided by its Poisson probability is at most exp(km/y). For an unoccupied r use 1−k/r ≤ exp(−k/r). For one occupied label the ratio is exp(k/r). Since km/y tends to zero, for the event F of too few successful shifts,</p>
+<p><strong>P(U in F) ≤ (1+o(1)) P(W in F) + O(exp(−2kL)).</strong></p>
+<p>The comparison is one-sided. In the actual set U every r occurs at most once. No independence assumption was imposed on the shifts of n.</p>
+<h4>4. Uniform residues from prime factors</h4>
+<p>For fixed q in S and a unit a modulo q, the Poisson count of draws in residue a has mean</p>
+<p>∑<sub>y&lt;r≤z, r prime, r≡a mod q</sub> 1/r = (log log z − log log y)/φ(q) + o(1/Q),</p>
+<p>uniformly in q and a. Use the <a href="https://www.rnta.eu/Nesin2017/PV-lecture1.pdf#page=19">Siegel–Walfisz theorem, p. 19</a> and partial summation. In detail, q≤(log u)<sup>1261</sup> throughout y≤u≤z, with 1261 fixed. Removing prime powers from the weighted prime sum costs O(√u log²u). Partial summation against 1/(u log u) gives the main integral and an error O(exp(−c√(log y))) for some c&gt;0, after decreasing c to absorb polynomial factors. This is o(1/Q). The same argument with modulus 1 gives the total prime harmonic sum above. The constant and onset of the estimate need not be effective.</p>
+<p>Here log log z − log log y = (1−0.63−0.0005)L + O(log L) = 0.3695L + O(log L). Each residue mean therefore exceeds 0.369L/φ(q) eventually. By independently retaining a suitable fraction of the draws of each residue we obtain independent Poisson counts with this latter common mean. Equivalently, each shift receives Poisson(0.369L) draws, independently across shifts, uniform in the units given their number. A success persists on restoring discarded draws.</p>
+<h4>5. Counting successful prime shifts</h4>
+<p>Use h=⌈0.574L⌉. In the thinned model the probability of exactly h draws at a shift is, by Stirling’s formula,</p>
+<p>exp(−(I+o(1))L), where I = 0.574 log(0.574/0.369) − 0.574 + 0.369 = 0.0486119998… .</p>
+<p>Conditional on h draws, the failure bound in section 2 tends uniformly to zero, since 0.574 log 3 = 0.63060345… &gt; 0.63, g ≤ T<sup>0.63</sup> and b=2. Consequently each shift succeeds with probability at least T<sup>−0.049</sup> for all sufficiently large X. These events are independent in the thinned model. Their expected count is at least</p>
+<p>k T<sup>−0.049</sup> ≫ T<sup>0.581</sup>/L.</p>
+<p>This dominates T<sup>0.58</sup> by a factor tending to infinity. The Chernoff lower-tail bound gives probability at most exp(−k T<sup>−0.049</sup>/8) of fewer than ⌊T<sup>0.58</sup>⌋ successes. The bound also holds before thinning. The two error terms from section 3 and the last probability sum to at most exp(−T<sup>0.58</sup>) for sufficiently large X. Multiply by ⌊X⌋ and apply section 1. This proves the proposed statement.</p>
+<h4>6. Another choice of parameters</h4>
+<p>If a smaller maximum shift matters, set Q=T<sup>1/2</sup>, y=exp(T<sup>0.01</sup>) and now include <strong>all</strong> q ≡ 3 mod 4 in (Q/2,Q]. Retain z,m as in section 3 with this new k. The proof still applies. Thin to mean 0.48L and order the retained occurrences uniformly at random conditional on their number, then use the first ⌈0.47L⌉ draws if available. The chance of too few draws is exp(−Ω(L)) by the Poisson lower tail. Here 0.47 log 3 &gt; 1/2, and b ≤ C<sub>ε</sub> q<sup>ε</sup> for every ε&gt;0 by splitting prime divisors at 2<sup>1/ε</sup>. Hence the per-shift failure probability is exp(−Ω(L)). Multiplying over k ∼ Q/8 shifts and using section 3 yields at most X exp(−c√T L) exceptions to the existence of at least one such shift, for some c&gt;0.</p>
+<h4>Scope and related work</h4>
+<p>The argument exploits a growing interval of prescribed denominators and uses only the first identity family. The general exceptional-set problem allows all denominators. An improvement to that unrestricted problem is not claimed. See <a href="https://arxiv.org/abs/1107.1010">Elsholtz and Tao on Type I and Type II solutions</a>, <a href="https://arxiv.org/abs/2608.24035">Dahan on search depth</a>, <a href="https://mathdiscoveries.org/results/erdos-straus-type-ii">Hughes on fixed shifts</a>, and <a href="https://hexagonmath.org/pdf/2612.00589v2">work on fixed-shift failures</a>. The unrestricted hypotheses and the types of allowed witnesses differ. <a href="https://arxiv.org/abs/2611.14167">Trybushnyi v2</a> reports a Lean-verified 3/4 exponent for the unrestricted exceptional set. That estimate counts inputs without any decomposition. This draft counts inputs lacking a specified multiplicity of small prime shifts. A full priority check remains open.</p>
+<p>The square-root and 0.63 conclusions are asymptotic. Neither substitutes numerical values at X=10¹¹. The finite search allows two other families, composite shifts and preliminary checks. Its measured maximum is a separate result.</p>
+</details>
+<details><summary>A constraint on individual primes across all seven families</summary>
+<p>For a prime p ≡ 1 mod 24 let ν be the least positive quadratic nonresidue mod p, meaning the smallest positive integer that is not a square modulo p. In any family hit at modulus m &lt; p, the following quantity must be a nonsquare modulo p.</p>
+<table><tr><th>Family</th><th>Required nonsquare</th></tr>
+<tr><td>F1, F2</td><td>AB</td></tr><tr><td>F3</td><td>m</td></tr><tr><td>F4</td><td>DE</td></tr><tr><td>F5</td><td>BCF</td></tr><tr><td>F6, F7</td><td>D</td></tr></table>
+<p>In particular every even modulus in these families is at least 4ν, and every odd one is at least ν. These are lower bounds for the original <em>modulus</em>, distinct from the shift q. They do not force a successful hit.</p>
+<p><b>Proof.</b> Use the Jacobi symbol. For u ≡ 3 mod 4 and any positive a coprime to pu with p ≡ −u or −u⁻¹ modulo 4a, one has (a/p)=(a/u). For odd prime factors of a this follows by quadratic reciprocity, since p ≡ 1 mod 4 and u ≡ 3 mod 4. If a is even, u ≡ 7 mod 8 and both symbols at 2 are positive.</p>
+<p>For F1 and F2 take a=AB, u the parameter dividing A+B. The ratio of A to B is −1 modulo u, so (AB/u)=−1. For F3, m=4BCD−1 gives (B/m)=(C/m)=1 by the same reciprocity calculation with m ≡ −1 mod 4BC. Hence (m/p)=(p/m)=(−1/m)(B/m)(C/m)=−1.</p>
+<p>For F4 use u=E and a=D. The congruence p ≡ −4B²D mod E gives (E/p)=−(D/E)=−(D/p). For F5 take u=F, a=BC. The congruence pB ≡ −C mod F gives (F/p)=−(BC/F)=−(BC/p). In F6, F divides 4B²D+1, and in F7, F divides p²+4C²D. Thus (D/F)=−1 in each, which transfers to (D/p). All symbols are units from the family conditions and m&lt;p. Checked on 13,346 hits for 300&lt;p≤30,000, m≤300.</p></details>
+<details><summary>Runbook and verification</summary><h3>Reproducing the 100-billion test</h3>
+<p>Use Python 3.10 or later with SymPy and a C11 compiler (Clang or GCC). Run from this directory in a POSIX shell. This directory includes the identity definitions used by the exact checker. No network or paid service is used during the runs. Keep assertions enabled.</p>
+<h4>Quick controls</h4>
+<pre><code>nice -n 10 python3 moments.py
+nice -n 10 python3 residues.py
+nice -n 10 python3 validate_grow.py
+</code></pre>
+<p>These test the variance bound on seven finite groups, verify the nonresidue implications on 13,346 family hits, and recheck all 333 exceptional records using exact divisor enumeration and rational arithmetic. The third script uses the bundled big.check and small.check. These tests cannot establish the asymptotic theorem.</p>
+<h4>Full recomputation</h4>
+<pre><code>nice -n 10 cc -O3 -std=c11 grow.c -o grow
+nice -n 10 cc -O3 -std=c11 scan.c -o scan
+nice -n 10 cc -O3 -std=c11 audit.c -o audit
+nice -n 10 ./grow 5001 3000000000 | nice -n 10 ./scan &gt; replicated-small.txt
+cmp small.check replicated-small.txt
+nice -n 10 ./grow 5001 100000000000 | nice -n 10 ./scan &gt; replicated.txt
+nice -n 10 ./audit &gt; independent.txt.new
+cmp big.check replicated.txt
+cmp replicated.txt independent.txt.new
+</code></pre>
+<p>Expected counts for 100 billion are 310,554 candidates before exact factor checks, then 333 rows in each tabulation. Each row gives the prime and the first successful parameter among primes that escaped the preliminary tests and all parameters through 31. Each cmp should exit successfully. A first parameter of zero or one above 55 would invalidate the result. The earlier three-billion subset has 33 rows. The checker covers primes through 5,000 separately. The full scan counts survivors only. The eligible-prime total comes from the earlier segmented prime sweep, outside this snapshot.</p>
+<h4>What is checked</h4>
+<p>All inputs are primes p congruent to 1 modulo 24. A prime divisor r ≡ 3 mod 4 of (p+1)/2 or p+4 yields family 3 with parameters (1,1,(r+1)/4) or (1,(r+1)/4,1). Otherwise search q = 3,7,11,…, including composites. For N=(p+q)/4 and M=(qp+1)/4, look for AB dividing N or M with q dividing A+B. For N also accept q dividing A+pB. The prime factors used for ratios are units modulo q, since p is prime greater than the q in question for these survivors.</p>
+<p>The sieve removes composites with small prime factors and certified successes for q ≤ 31. For a prime r from 5 through 5,000 and d=gcd(6,(q+1)/4), d divides both N and M since p ≡ 1 mod 24. If r divides the relevant shift and ab divides d, then (ar)b divides that shift as r is coprime to d. Whenever ar+b vanishes modulo q this is a solution. The first sieve computes residue classes using inverses. The second tests a whole period directly. The first checker tracks attainable ratios one prime occurrence at a time. The second enumerates the residues of divisors of the square of the shift, using that a divisor of N² divided by N is precisely a product of the prime powers with signed exponents between minus and plus their multiplicities. Neither approach needs to store N² itself.</p>
+<p>The Python check uses a third route on the records, looping over A dividing N and B dividing N/A (and analogously for M). Records below 5,001 are handled directly. The C programs are sized for the bounds shown above. Increasing the range requires fresh checks of integer sizes and trial division limits.</p>
+</details>
+<details><summary>Earlier experiments · fixed lists, three billion and family overlap</summary>
+<h2>Can a fixed list of parameters always work?</h2>
+<article><b>Through three billion, 51 was enough with three tests.</b> The prime-only search needed 131. Two programs agreed on all nine cutoffs. A separate argument shows why no fixed list would suffice if Dickson’s conjecture is true.</article>
+<p>We checked all 18,053,856 primes p ≡ 1 mod 24 up to 3,000,000,000. The table counts how many still lacked a solution from the specified tests. Each column uses the same two preliminary checks. Here q ≡ 3 mod 4 is a parameter in a factorization, distinct from the modulus cutoff in the earlier study.</p>
+<h2>How many primes remain?</h2>
+<table><tr><th>Max q</th><th>Prime q<br>F1, F2</th><th>All q<br>F1, F2</th><th>All q<br>F1, F2, F6</th></tr>
+<tr><td>31</td><td>264</td><td>53</td><td>33</td></tr><tr><td>43</td><td>191</td><td>14</td><td>5</td></tr><tr><td>47</td><td>54</td><td>4</td><td>1</td></tr><tr><td>51</td><td>54</td><td>3</td><td>0</td></tr><tr><td>55</td><td>54</td><td>1</td><td>0</td></tr><tr><td>59</td><td>25</td><td>1</td><td>0</td></tr><tr><td>71</td><td>6</td><td>0</td><td>0</td></tr><tr><td>107</td><td>1</td><td>0</td><td>0</td></tr><tr><td>131</td><td>0</td><td>0</td><td>0</td></tr>
+</table>
+<p><b>Where 107 failed.</b> The only prime to escape the prime-only search through 107 was 2,298,978,049. The first successful prime q was 131. The composite q = 15 worked because 74 divides (15p+1)/4 and 74+1 is divisible by 15.</p>
+<p><b>Where 51 mattered.</b> For p = 440,277,049, the last survivor at 47, (51p+1)/4 = 5,613,532,375 is divisible by 1,529 and 1,529+1 = 30 × 51. The resulting identity is</p>
+<pre>4 / 440277049 = 1 / 110141250
+              + 1 / 168405971250
+              + 1 / 2471509468530961375</pre>
+<h2>What would a proof have to explain?</h2>
+<p>Let N = (p+q)/4 and M = (qp+1)/4. Seek positive A,B with AB dividing N or M. F1 and F2 require A+B divisible by q. F6 gives a third chance on N when A+pB is divisible by q. The question is whether some q, allowed to grow with p, always works. The computation gives no growth bound.</p>
+<details><summary>How the three tests work</summary>
+<p>First check for a prime factor 3 mod 4 in (p+1)/2 or p+4. Either gives F3 as described below. In the subsequent search, p and q are coprime whenever p is prime and q &lt; p. The small eligible primes are also coprime to the q values needed before their first hit. The factor tests use ratios A/B modulo q only for units. F1 and F2 follow by substituting C=(A+B)/q and D=N/(AB) or M/(AB) in the two solution shapes below.</p>
+<p>For the additional test, AB divides N and q divides A+pB. Write D=N/(AB). Since 4ABD=p+q, reducing modulo q gives A(1+4B²D) ≡ 0. Cancel A to obtain F6 with parameters (B,D,q). For instance p=2017, q=11, A=3, B=13 gives D=13 and denominators 507, 92,976 and 812,641,232. This is the ratio test with target −p studied alongside −1 in <a href="https://arxiv.org/pdf/2608.24035">Dahan, §4.2</a>.</p></details>
+<details open><summary>Conditional limit on any fixed finite list</summary>
+<p><strong>Assumption.</strong> <a href="https://arxiv.org/abs/0906.3850">Dickson’s conjecture</a> predicts simultaneous primes for finitely many distinct positive-slope linear forms with no fixed prime dividing their product. The following implication relies on this open conjecture.</p>
+<p>Fix any finite list of q ≡ 3 mod 4, including composites. Take L divisible by 120 and every q(q+1). Put p=1+Lt and request that all these expressions be prime, removing duplicates.</p>
+<pre>1+Lt,  1+(L/2)t,  1+(L/5)t,
+1+[L/(q+1)]t,  1+[qL/(q+1)]t   for each q</pre>
+<p>All are 1 at t=0, so no prime divides their product for every t. Dickson would give infinitely many positive t. Then (p+1)/2 and (p+4)/5 are primes congruent to 1 mod 4, so both preliminary checks fail.</p>
+<p>For each q, both N and M equal (q+1)/4 times a prime congruent to 1 mod q. Since p ≡ 1 mod q, the third test is identical to the first on N. Remove the large prime from A or B if present. The congruence is unchanged, but the remaining product divides (q+1)/4. Now 0 &lt; A+B ≤ AB+1 ≤ (q+1)/4+1 &lt; q, impossible for a multiple of q. This rules out a fixed list under the assumption. It leaves open a bound depending on p and other solution methods.</p></details>
+<details><summary>Exact factor rules for q = 11, 15 and 23</summary>
+<p>These rules characterize failure for a single shift. Every occurrence of a prime factor can contribute its residue, its inverse or 1 to A/B. The target is −1, with −p also allowed for N.</p>
+<p><b>q = 15.</b> After q=3 has missed both shifts, p mod 5 is 1 or 4. Otherwise 5 divides one of the q=3 shifts and gives a hit. Thus both q=15 shifts are even, are units modulo 15, and are 1 or 4 modulo 15. A shift fails exactly when all its prime factors belong to H={1,2,4,8} mod 15.</p>
+<p>Indeed, H is a subgroup excluding −1 and −p. Reserve one factor 2. A factor 14, 7 or 13 gives −1 directly, by multiplying by 2, or by dividing by 2 respectively. A factor 11 needs a ratio 4 from the other factors. A further 2 or 8 combines with the reserved 2 to do this, and a 4 works alone. Otherwise the whole shift is congruent to 2 times a power of 11, hence 2 or 7, impossible.</p>
+<p><b>q = 11 or 23.</b> Remove d=(q+1)/4 from N or M, then discard prime factors congruent to 1. The remaining list counts multiplicities. A shift fails if and only if all remaining factors are squares mod q, or the list consists of at most two members of E, where E={2,6} for 11 and E={5,14} for 23. For N, two equal members of E are excluded from the failure case.</p>
+<p>To see this, d=3 or 6 divides both shifts because p ≡ 1 mod 24. The ratios supplied by d are precisely the square residues except −E, by listing the divisors. Write E={e,1/e}. Any nonsquare outside E therefore yields −1. Three members of E can be oriented to give e³ outside E. One member with any other nonidentity square x gives ex or e/x outside E, since e has order 10 or 22. With only one or two members of E, exactly one must be used to reach a nonsquare, so −1 is impossible.</p>
+<p>For N, the product of the remaining factors equals p mod q. If all are squares, neither target is reachable. A single exceptional e leaves −p missing from the ratios of d, and two opposite members give p ≡ 1. Two equal e give p ≡ e², and choosing e⁻¹ together with the available base ratio −e³ reaches −p. The same argument applies with e inverted. The tests matched direct enumeration through 200,000 (2,212 primes for each of 11 and 23, 1,079 with p mod 5 in {1,4} for 15).</p></details>
+<p>These earlier comparisons provide historical context. The runbook above reproduces the combined three-family sweep using the current code.</p>
+<details><summary>Earlier experiments · family overlap and ten-million sweep</summary>
+<article><b>The other families caught 89% of family 3’s misses at cutoff 1,000.</b> A second test using factors of two expressions in p found solutions for all 82,887 eligible primes through ten million. The largest parameter needed in that search was 107. No universal bound follows.</article>
+<p>All samples use primes p ≡ 1 mod 24. A family is a recipe for writing 4/p as three positive unit fractions. The two experiments limit different parts of the recipe.</p>
+<h2>1 · Same modulus limit for every family</h2>
+<p>A fresh sieve through 100 billion reproduced the saved histogram across 514,742,404 primes. Each row counts the primes missed by family 3 (F3) and the share of those caught by the other six families at the same cutoff.</p>
+<table><tr><th>Cutoff</th><th>F3 misses</th><th>Still missed</th><th>Caught</th></tr><tr><td>100</td><td>4,315,513</td><td>3,498,097</td><td><b>18.94%</b></td></tr><tr><td>200</td><td>718,125</td><td>404,323</td><td><b>43.70%</b></td></tr><tr><td>300</td><td>229,055</td><td>99,560</td><td><b>56.53%</b></td></tr><tr><td>600</td><td>23,319</td><td>5,062</td><td><b>78.29%</b></td></tr><tr><td>1,000</td><td>3,035</td><td>334</td><td><b>89.00%</b></td></tr><tr><td>1,500</td><td>473</td><td>26</td><td><b>94.50%</b></td></tr><tr><td>2,000</td><td>123</td><td>3</td><td><b>97.56%</b></td></tr></table>
+<p>Each cutoff changes the group of misses. The increase across these selected rows does not establish monotonicity or convergence. The measured 18.94% at 100 is close to the exact limiting 18.87%.</p>
+<h2>2 · A test for one prime at a time</h2>
+<p>First look for a prime factor 3 mod 4 in (p+1)/2 or p+4. Then for each prime q ≡ 3 mod 4 test both numbers <b>(p+q)/4</b> and <b>(qp+1)/4</b>. In either number, seek two positive factors A and B whose product divides it and whose sum is divisible by q. This bounds q only. The modulus 4AB may be much larger.</p>
+<table><tr><th>Tests completed</th><th>Left ≤ 1 million</th><th>Left ≤ 10 million</th></tr>
+<tr><td>Starting primes</td><td>9,732</td><td>82,887</td></tr>
+<tr><td>First two checks</td><td>2,327</td><td>17,238</td></tr>
+<tr><td>q ≤ 7</td><td>119</td><td>654</td></tr>
+<tr><td>q ≤ 23</td><td>4</td><td>30</td></tr>
+<tr><td>q ≤ 31</td><td>0</td><td>8</td></tr>
+<tr><td>q ≤ 103</td><td>0</td><td>1</td></tr>
+<tr><td>q ≤ 107</td><td>0</td><td>0</td></tr></table>
+<p>For the last prime, p = 8,803,369, take q = 107. Then (p+107)/4 = 2,200,869 = 18,189 × 121 and 18,189 + 1 = 170 × 107. This gives</p>
+<p><b>4/8,803,369 = 1/2,200,869 + 1/181,085,300,330 + 1/3,293,760,527,702,370.</b></p>
+<details><summary>Proof of the factor test and a sufficient condition</summary>
+<p>A prime r ≡ 3 mod 4 in either first check yields F3 parameters (1,1,(r+1)/4) or (1,(r+1)/4,1), respectively. For each subsequent shift N, set C=(A+B)/q and D=N/(AB). Substitution gives 4ABCD = A+B+pC for the first shift (F1), or p(A+B)+C for the second (F2). Thus the test is exact for these parameters. Each prime factor occurrence of N can go to A, B, or neither. Track all ratios A/B mod q by multiplying by the factor, its inverse or 1. A hit is exactly the ratio −1. Neither shift is divisible by q.</p>
+<p>For q=3 or 7 a hit is equivalent to having a prime factor that is a nonsquare modulo q. If all factors are squares, −1 is impossible. For 3 any nonsquare is already −1. For 7 both shifts are even. For factors r ≡ 6, 3, 5 mod 7 use (A,B) = (1,r), (1,2r), (2,r) respectively.</p>
+<p>More generally let h=(q−1)/2 be prime. Count with multiplicity a square factors other than 1 modulo q and b nonsquare factors. A factor −1 wins immediately. Otherwise, if b ≥ 1, let j be the largest odd integer ≤ b. Then <b>2a+j ≥ h−1 suffices</b>. Use j nonsquares, each with either sign in the exponent, and give each of the a squares the choices −1,0,1 in the exponent. Within the square subgroup of prime order h, multiplication by a nonidentity element moves any nonempty proper subset. Union with its translate thus grows it by at least one until full. Each square gives two such expansions and each chosen nonsquare one (the ratio of its two choices is its square). The final coset is the nonsquares and contains −1. This sufficient test alone, including the immediate −1 checks, left 99 primes through ten million even at q ≤ 499. Exact ratio enumeration is stronger.</p></details>
+<details><summary>Why family 6 helps for infinitely many cutoffs</summary>
+<p>For any prime q ≡ 5 mod 12 above 5 and 4q ≤ K &lt; 7q, family 6 catches at least 2/(q−1) of F3 misses in the limiting distribution. No condition on the factors of (3q+1)/4 is needed. Use B=1, D=q, F=3 or (4q+1)/3. Both F divide 4q+1 and are 3 mod 4. Their two targets modulo q are −3 and −1/3.</p>
+<p>Only the F3 modulus 3q can involve q. If it hit −3, we would have BCD=(3q+1)/4 and 3C−B=jq with j=0,1,2. The case 0 would force 3 | BCD. Otherwise C &gt; q/3 so B ≤ 2. Modulo 3 forces B=j. For j=2 the product BC is too large. For j=1, C=(q+1)/3 would divide 3q+1=9C−2, impossible for q&gt;5. Swapping B,C excludes the reciprocal target. At q=5 this argument fails and the targets overlap F3.</p>
+<p>Conditioning on all other prime powers leaves both targets among at most q−1 options. Equidistribution of primes in fixed reduced classes gives the bound. For several such q at a common K, the Chinese remainder theorem lets us multiply their upper bounds 1−2/(q−1) on the fraction still missed. This only uses a moving window of q and does not force every prime to be covered.</p></details>
+<details><summary>Original small sweep and comparison near 10¹⁸</summary><h2>Fresh check through 100 million</h2>
+<p>A separate prime sieve and freshly enumerated recipes reproduced all 104 nonempty key counts across 719,781 eligible primes. Counts below use the same primes at every cutoff.</p>
+<table><tr><th>Cutoff</th><th>F3 misses</th><th>Extra hits</th><th>Still missed</th></tr>
+<tr><td>60</td><td>16,118</td><td>0</td><td>16,118</td></tr><tr><td>100</td><td>5,620</td><td>1,159</td><td>4,461</td></tr><tr><td>200</td><td>891</td><td>438</td><td>453</td></tr><tr><td>300</td><td>245</td><td>150</td><td>95</td></tr><tr><td>600</td><td>24</td><td>21</td><td>3</td></tr><tr><td>1,000</td><td>2</td><td>2</td><td>0</td></tr></table>
+<p>At 100 the measured rescue rate is 20.62%. The two cases at 1,000 give little information about growth. In the saved window near 10¹⁸, 3,495,662 of 512,737,760 missed all families at 100 (0.681764% versus 0.681738% predicted). Through 10¹¹ the saved share was lower at 0.679582%. The 10¹¹ run has since been replicated. The 10¹⁸ window was read from disk.</p>
+</details><details><summary>Why four classes suffice at 100</summary>
+<p>For p ≡ 1 mod 24, after all F3 tests through 100, an extra hit occurs exactly when p mod 68 is 45 or 65, or p mod 76 is 65 or 69. All four have F6 witnesses with B = 1 and (D,F) respectively (17,23), (17,3), (19,11), (19,7). For example 66,889 hits at 68. The prime 33,289 misses all seven through 100.</p>
+<p>The finite check enumerates every compatible unit residue. For the other even-modulus hits, the following F3 moduli already cover them. The entry for 76 excludes the two classes above.</p>
+<pre>20, 40, 60, 80, 100 → 15
+28, 56, 84 → 7       44, 88 → 11
+52 → 39              76 → 19       92 → 23</pre>
+<p>For primes p ≤ 100, the only candidate is 73, already covered by F3 at 7. For the limit, count units on the prime powers of 2, 3, 5 and 7, then multiply allowed fractions for the remaining independent primes conditional on those units. Each active F3 modulus contains at most one larger prime to the first power. This gives F3 miss density 6353555/756089856. Exclude 8 and 12 mod 19 and multiply by 7/8 for the independent mod 17 test. The all-family miss density is 82472845/12097437696. One minus the ratio gives 311/1648.</p></details>
+<details><summary>When families 3 and 4 describe the same solution</summary>
+<p>Fix B,D and put h=4BD. Factor p+hB = qE with q ≡ −1 mod h. Then C=(q+1)/h gives F3 at q and F4 at hE, with A=EC−B. Conversely an F4 hit gives this factorization. Missing both through K forces every such divisor into K &lt; q &lt; h(p+hB)/K. There may be no such divisor. With B=D=1, 73+4=11×7 works, while 97+4=101 has none.</p>
+<p>F4 can be indispensable at larger cutoffs. The script checks a unit residue modulo lcm(1,…,532) with only one hit through 532, F4(1,7,19). Dirichlet's theorem gives infinitely many primes in that class. The representative itself need not be prime.</p></details>
+<p>These earlier experiments summarize exploratory work. This snapshot omits their original code and raw data. The general derivations remain open to review.</p></details></details></html>

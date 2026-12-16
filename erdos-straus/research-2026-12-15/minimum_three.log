@@ -1,0 +1,7 @@
+family minima 1777 (2, 5)
+family minima 4801 (1, 14)
+composite family minimum (15, 2, 643, 43, 14)
+composite family minimum (6903, 43, 13763, 2, 14)
+[('all', 179), ('chains', 772), ('family minima', 378), ('nonprimitive', 30), ('prime powers', 1368), ('primitive', 153), ('transfers', 114), ('unequal weighted', 543)]
+('transfer', 0) (313, (1, 7, 2, 5, 1, 8), 1, 8, [(1, 7, 1, 20, 3, 4), (1, 7, 5, 16, 3, 1)])
+('transfer', 1) (313, (2, 23, 1, 45, 2, 40), 1, 8, [(2, 3, 1, 47, 16, 5), (2, 183, 4, 179, 1, 20)])

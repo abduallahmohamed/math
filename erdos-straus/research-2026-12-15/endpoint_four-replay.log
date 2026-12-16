@@ -1,0 +1,14 @@
+p, matched endpoint exits, all smaller exits 73 4 4
+p, matched endpoint exits, all smaller exits 97 5 5
+p, matched endpoint exits, all smaller exits 193 4 4
+p, matched endpoint exits, all smaller exits 241 4 4
+p, matched endpoint exits, all smaller exits 1201 7 7
+p, matched endpoint exits, all smaller exits 3049 10 15
+p, matched endpoint exits, all smaller exits 20521 10 14
+p, first pair, t, index from zero 9264103016401 ((51087, 362679471), 2, 1)
+p, first pair, t, index from zero 5180558176081 ((308939, 83844359), 5, 1)
+p, first pair, t, index from zero 1237459129 ((23, 13450643), 4, 0)
+p, failed unrestricted indices, first hit 241 (7,) ((11, 23), 1, 0)
+first small nonsquare index hit None
+p, failed unrestricted indices, first hit 11995511761 (11, 23) ((47, 510447311), 2, 1)
+first small nonsquare index hit ((31, 17588727), 22, 0)

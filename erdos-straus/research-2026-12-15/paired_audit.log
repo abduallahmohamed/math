@@ -1,0 +1,9 @@
+certified primes, d checks, worst p floor-root d Q radius 97 8627 4456020161041 2110928 33975 51231 51231
+restricted p floor-root N, lifts, inside 55829143082161 7471890 143690 4 [(45227, 2821279, 531, 637)]
+all candidates [(45227, 2821279, 531, 637), (47065, 1839, 12527019, 9413), (67871, 31687, 7559459, 67871), (128214, 27215, 10469951, 42738)]
+canonical n A B C D 45227 637 12605334023 23738860 923
+rate lower bounds 0.38076520505151373 1.602137610267385e-05
+cofactor branches, local counts, root averaging and weight bounds verified
+unrestricted 73 (7, 7, 3, (20, 220, 4015))
+unrestricted 241 (23, 11, 23, (63, 1386, 334026))
+same two progressions, minimum with and without 13 dividing D 2663 219

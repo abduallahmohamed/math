@@ -1,0 +1,14 @@
+not closed by forced factors (mod 1560,5,13) [(241, 1, 7), (1081, 1, 2)]
+s, allowed divisor residues 7 [1, 7]
+s, allowed divisor residues 28 [1, 28]
+p and earlier exits 355609 [(11, 'M'), (19, 'N'), (31, 'N'), (35, 'N')]
+p F residual active exit 355609 39 [2, 2, 2, 5557] 4 False
+p and earlier exits 451609 [(7, 'M'), (11, 'N'), (11, 'M'), (15, 'M'), (23, 'N'), (35, 'N')]
+p F residual active exit 451609 39 [2, 2, 2, 7057] 4 False
+p and earlier exits 1290643369 [(3, 'M'), (7, 'M'), (11, 'N'), (11, 'M'), (15, 'M'), (23, 'N'), (23, 'M'), (27, 'M'), (31, 'N'), (31, 'M'), (35, 'M')]
+p F residual active exit 1290643369 39 [2, 59, 59, 23173] 4 False
+p and earlier exits 12199750201 [(35, 'N'), (35, 'M')]
+p F residual active exit 12199750201 39 [2, 2, 5, 76248439] 3 True
+p and earlier exits 79161092641 []
+p F residual active exit 79161092641 39 [5, 2803, 706039] 1 True
+19 allowed divisor residues per target {1: [1, 3, 9, 13], 17: [1, 13]}

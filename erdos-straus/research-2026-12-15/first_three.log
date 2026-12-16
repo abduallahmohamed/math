@@ -1,0 +1,7 @@
+39 4-term lists without a productive subword up to inversion 16 example (2, 2, 2, 7)
+87 4-term lists without a productive subword up to inversion 144 example (2, 2, 2, 5)
+p F residual active exit 1873 15 [2, 2, 59] 0 True
+p F residual active exit 19441 39 [5, 487] 1 True
+p F residual active exit 91249 39 [11411] 1 False
+p F residual active exit 355609 39 [2, 2, 2, 5557] 4 False
+p F residual active exit 451609 39 [2, 2, 2, 7057] 4 False

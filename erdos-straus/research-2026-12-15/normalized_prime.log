@@ -1,0 +1,6 @@
+constant cases before final tests [6600, 195, 37] after [0, 0, 0]
+unrestricted constant cases [20912, 195, 37] survivor [(164, 1155, 77, 615, 89099)] two exact substitutions
+refinement primes [59, 61, 67, 71, 73, 79] remaining c at D=41 [4, 8, 12, 24, 48, 64, 72, 96, 144, 256, 288, 384, 576, 1152, 2304, 26896, 53792, 215168, 968256]
+counting controls (large C, sign of H) [(False, -1), (False, 0), (False, 1), (True, 0), (True, 1)]
+unbounded D identity at c=4, d=3 checked
+root test and norm equation 18701 107 (1819, 24, 23623, 13, 15) H 729640

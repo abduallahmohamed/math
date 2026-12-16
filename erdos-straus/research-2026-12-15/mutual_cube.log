@@ -1,0 +1,2 @@
+all triples on small primes [(False, 429), (True, 321)] {'extra shape': (73, (2, 5, 8), [(1, 2, 5, 1, 2)]), 'n only': (73, 2, 15, (2, 5, 8)), 'h only': (97, 1, 7, (8, 15, 1))}
+selected controls first branches [('h', 167), ('n', 166)] max k 17 (20826274681, 'h', 582147, (34244, 35775, 17))

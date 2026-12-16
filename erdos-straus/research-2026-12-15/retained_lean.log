@@ -1,0 +1,5 @@
+'RetainedPart.row_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RetainedPart.displacement_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RetainedPart.positive_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RetainedPart.large_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RetainedPart.retained' depends on axioms: [propext, Classical.choice, Quot.sound]

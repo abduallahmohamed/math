@@ -1,0 +1,7 @@
+parabola excluded 135 71 64
+exceptional pairs before Q mod 4 135 [(64, 71)]
+parabola excluded 71 1 384
+parabola excluded 71 3 128
+exceptional pairs before Q mod 4 71 []
+control 4409 steps 2 min 3568535/322624 neighbors 45643/568 46760209683/183250432
+control 2617 steps 1 min 273/16 neighbors 23 517223/256

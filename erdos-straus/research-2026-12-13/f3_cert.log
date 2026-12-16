@@ -1,0 +1,4 @@
+discard 143 R 13 s 11 B,C,D 9 2 2 true p residue 2 nonzero remainder 13
+discard 143 R 11 s 13 B,C,D 4 9 1 true p residue 2 nonzero remainder 22
+candidate counts [(1, 6), (3, 23), (5, 54), (7, 90), (9, 171), (11, 226)]
+tested z 1249 hits 0 first possible modulus at least 34522712143931

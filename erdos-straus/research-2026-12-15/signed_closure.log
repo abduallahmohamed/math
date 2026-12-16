@@ -1,0 +1,5 @@
+escape by negation 34297 [262, 34035, 5] [('lift', (3, 6860, 2)), ('swap', (3, 5, 2287))]
+p, least nonsquare, (size,M,Y,next size), reached, total 34297 5 [(17148, 5, 6859, 17148)] 17148 17148
+p, least nonsquare, (size,M,Y,next size), reached, total 12457 5 [(3114, 23, 541, 6228)] 6228 6228
+p, least nonsquare, (size,M,Y,next size), reached, total 13 2 [(2, 6, 2, 2)] 2 6
+p, least nonsquare, (size,M,Y,next size), reached, total 257 3 [(16, 45, 5, 16)] 80 128

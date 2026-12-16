@@ -1,0 +1,34 @@
+trace pair 1 9 no norm seed
+trace pair 1 113 no norm seed
+trace pair 3 9161 no norm seed
+trace pair 5 9177 no norm seed
+seed 17 9 bit lengths 14 7
+trace pair 17 9 ('excluded by prime, period', (19,), 1)
+trace pair 17 9441 no norm seed
+trace pair 19 9 no norm seed
+trace pair 19 9513 no norm seed
+trace pair 25 9777 no norm seed
+trace pair 27 9881 no norm seed
+trace pair 35 9 no norm seed
+seed 35 1153 bit lengths 53 44
+trace pair 35 1153 survives this filter
+seed 37 9 bit lengths 19 10
+trace pair 37 9 ('excluded by prime, period', (11, 101), 5)
+trace pair 53 9 no norm seed
+seed 71 9 bit lengths 239 229
+trace pair 71 9 ('excluded by prime, period', (3,), 2)
+trace pair 73 9 no norm seed
+trace pair 89 9 no norm seed
+trace pair 107 9 no norm seed
+trace pair 109 9 no norm seed
+seed 125 9 bit lengths 324 313
+trace pair 125 9 ('excluded by prime, period', (7,), 1)
+trace pair 127 9 no norm seed
+seed 145 9 bit lengths 84 73
+trace pair 145 9 survives this filter
+indices remaining, forbidden prime [(-136, 53), (-96, 113), (-91, 71), (-51, 1847), (-46, 47), (-6, 71), (-1, 53)]
+boundary -141 bits of F and G 21023 21017
+boundary 141 bits of F and G 21111 21110
+indices remaining, forbidden prime [(1, 47), (16, 61), (26, 61), (31, 487), (41, 47), (56, 61), (61, 37), (71, 191), (76, 61), (86, 61), (91, 157), (101, 47), (106, 61), (121, 47), (131, 7853)]
+boundary -132 bits of F and G 39210 39211
+boundary 132 bits of F and G 39368 39375

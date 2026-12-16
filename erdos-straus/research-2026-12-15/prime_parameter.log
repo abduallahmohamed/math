@@ -1,0 +1,12 @@
+7 M 1 only composite D [(2, 6, 6)] full misses []
+7 N 12 only composite D [(2, 6, 6)] full misses []
+11 M 43 only composite D [(3, 3, 4, 10, 10), (3, 10, 10)] full misses [(3, 2, 6)]
+11 N 460 only composite D [(3, 3, 4, 10, 10), (3, 10, 10)] full misses [(3, 2), (3, 2, 6), (3, 6)]
+2689 M7 {2: 1, 13: 1, 181: 1} all rows 23 connected rows 4
+component 1 26 (15, 207, 1351)
+component 2 362 (7, 207, 34959)
+component 2 26 (7, 15, 486735)
+component 2 26 (4687, 15, 482055)
+3889 M7 {2: 1, 41: 1, 83: 1} all rows 30 connected rows 10
+transfer 3889 (47, 1, 328, 7, 3)
+shift 11 transfer 2017 43 43 (47, 1, 516, 11, 1)

@@ -1,0 +1,8 @@
+'SharedBound.small_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+SharedBound.small_sum (p L A B C D : ℤ) (hp : p = 24 * L + 1) (hl : 17 ≤ L) (ha : 0 < A) (hb : 0 < B) (hc : 0 < C)
+  (hd : 13 ≤ D) (hr : (4 * A * C * D - p) * B = A * p + C) (hsize : L ≤ A * C) : B + C < L
+'SharedBound.first_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+SharedBound.first_label (p q x y z : ℤ) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (hs : q ≤ x + y)
+  (he : 4 * x * y * z = p + q) : 3 * q ≤ p + 4
+'SharedBound.no_multiple' depends on axioms: [propext, Classical.choice, Quot.sound]
+SharedBound.no_multiple (A F D : ℤ) (ha : 0 < A) (hf : 0 < F) (hd : 0 < D) : A + F < 4 * A * F * D - 1

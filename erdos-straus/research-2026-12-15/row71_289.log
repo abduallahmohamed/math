@@ -1,0 +1,63 @@
+miss with negative by length [(1, 10), (2, 29), (3, 5), (4, 1)]
+(9,) occupied 56 4W mod71 46
+(9, 9) occupied 64 4W mod71 20
+(9, 9, 61) occupied 68 4W mod71 46
+(9, 44) occupied 68 4W mod71 51
+(9, 61) occupied 64 4W mod71 49
+(19,) occupied 58 4W mod71 31
+(19, 18) occupied 68 4W mod71 17
+(19, 36) occupied 66 4W mod71 62
+(19, 44) occupied 68 4W mod71 39
+(19, 53) occupied 68 4W mod71 54
+(21,) occupied 55 4W mod71 53
+(21, 16) occupied 67 4W mod71 17
+(21, 21) occupied 65 4W mod71 24
+(21, 21, 16) occupied 69 4W mod71 1
+(21, 21, 34) occupied 68 4W mod71 12
+(21, 34) occupied 64 4W mod71 62
+(21, 37) occupied 69 4W mod71 1
+(21, 55) occupied 68 4W mod71 12
+(25,) occupied 60 4W mod71 67
+(25, 36) occupied 66 4W mod71 63
+(25, 54) occupied 68 4W mod71 46
+(27,) occupied 56 4W mod71 55
+(27, 26) occupied 68 4W mod71 51
+(27, 34) occupied 66 4W mod71 63
+(27, 52) occupied 68 4W mod71 46
+(27, 53) occupied 68 4W mod71 50
+(37,) occupied 59 4W mod71 17
+(37, 26) occupied 68 4W mod71 39
+(53,) occupied 54 4W mod71 51
+(53, 36) occupied 64 4W mod71 31
+(53, 53) occupied 60 4W mod71 27
+(53, 53, 36) occupied 68 4W mod71 54
+(53, 53, 53) occupied 64 4W mod71 31
+(53, 53, 53, 53) occupied 68 4W mod71 54
+(53, 54) occupied 68 4W mod71 17
+(55,) occupied 58 4W mod71 62
+(55, 34) occupied 66 4W mod71 31
+(55, 52) occupied 68 4W mod71 17
+(55, 55) occupied 68 4W mod71 6
+(61,) occupied 56 4W mod71 63
+(61, 18) occupied 68 4W mod71 46
+(61, 36) occupied 66 4W mod71 55
+(63,) occupied 60 4W mod71 39
+(63, 16) occupied 68 4W mod71 46
+(63, 34) occupied 66 4W mod71 55
+Y [(21, 21, 16), (21, 37)] X with 3 [((21, 16), 17), ((21, 21, 16), 1), ((63, 16), 46)]
+67472783569 N (3, 23, 16) first H 3390
+67472783569 M (19, 39, 16, 26, 28) first H 1970
+152921187169 N (43, 8, 30) first H 2023695
+152921187169 M (26, 28, 28, 46) first H None
+172187338129 N (7, 28, 50) first H 2704230
+172187338129 M (9, 49) first H 170427058650
+templates 15326929 17 5 (0, 0, 0)
+templates 3518209 17 14 (0, 0, 0)
+templates 8023969 46 5 (0, 0, 0)
+templates 20906209 46 14 (0, 0, 0)
+N551 rows, left 252 95
+smallest allowed divisor set 485 9 17 [1, 7, 21, 89, 148, 233, 283, 315, 432, 485]
+order-seven obstruction 14910 95 max divisor alphabet 130
+five-term separation 14910 2 7 185
+order-seven obstruction 2130 1 max divisor alphabet 306
+five-term separation 2130 430 45 141

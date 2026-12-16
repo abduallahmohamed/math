@@ -1,0 +1,10 @@
+d,g,u,E,profiles 35 333 18 [1, 2, 3, 6, 9, 12, 18, 19] [(2, 3, 3), (2, 9), (2, 18, 18), (3, 6), (3, 12, 18), (6, 6, 18), (12, 19), (18,)]
+d,g,u,E,profiles 55 518 3 [1, 2, 3, 4, 6, 28, 29, 42] [(2, 2, 42), (2, 3, 28), (2, 29), (3,), (4, 42), (6, 28), (42, 42, 42)]
+p,d,signature,hit 3128645521 35 (18,) False
+p,d,signature,hit 3128645521 55 (6, 28) False
+p,d,signature,hit 26808621841 35 (2, 9) False
+p,d,signature,hit 26808621841 55 (26, 53) True
+p,d,signature,hit 68248580401 35 (9, 11, 32) True
+p,d,signature,hit 68248580401 55 (3,) False
+p,d,signature,hit 86008562641 35 (8, 12, 33) True
+p,d,signature,hit 86008562641 55 (23, 36) True

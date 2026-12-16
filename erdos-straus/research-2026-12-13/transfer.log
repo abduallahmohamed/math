@@ -1,0 +1,7 @@
+shared 3139798489 27 35 {59} 236 shared-but-unused
+shared 6323375881 31 43 {37} 333 cross
+shared 11951391841 27 35 {59} 236 cross
+shared 19479508801 31 43 {37} 333 shared-but-unused
+shared 55045069249 27 35 {59} 236 cross
+shared 69541723729 27 35 {59} 236 cross
+Counter({'none': 475, 'cross': 4, 'shared-but-unused': 2}) Counter({'none': 270, 'no earlier NR': 57, 'cross': 4, 'shared-but-unused': 2}) {'none': (27420121, 11, 39, [set(), {412051, 61}], [set(), {563, 23743}], set()), 'shared-but-unused': (3139798489, 27, 35, [{59, 13304231}, set()], [{1523, 171799}, {11161, 59}], {59}), 'cross': (6323375881, 31, 43, [set(), {37, 662245447}], [{73, 37, 25447}, {233, 1279}], {37})}

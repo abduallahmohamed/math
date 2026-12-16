@@ -1,0 +1,8 @@
+independent family generator 373 2825
+with bounded F6 262 prime residual possible 258 largest necessary numerator root with denominator one 29
+excluded witnesses [(7346253121, [(23, 19, 55)]), (12525682129, [(29, 41, 75)]), (33604274089, [(19, 38, 63)]), (80921977921, [(13, 13, 47)])]
+prime residual cases [('covered', 196), ('height', 5), ('t', 57)]
+1 full count, max minimum t, at t<=55 160 37 160
+numerator full count, max minimum t, at t<=55 227 3263 180
+either full count, max minimum t, at t<=55 246 3263 193
+both full count, max minimum t, at t<=55 253 1619 196

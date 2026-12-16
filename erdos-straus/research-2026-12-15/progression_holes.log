@@ -1,0 +1,4 @@
+p q L D allowed residual miss 12841 11 3 [5, 9] [(2, 6)] [79, 149] True
+p q L D allowed residual miss 71233 11 3 [5, 9] [(2, 6)] [17, 23, 167] True
+p q L D allowed residual miss 193 23 6 [9, 18] [(5, 14)] [5, 37] True
+p q L D allowed residual miss 650488317649 43 195661 [14, 25, 31, 40] [(3, 29), (12, 18)] [29, 61, 89, 227] False

@@ -1,0 +1,6 @@
+small shared check [(131, 1777, 547)]
+z t D a m k w -354 9 16 15 1623 1 1670 R 71 / 3
+z t D a m k w 198 72 2 339 72 2 14 R 9 / 2
+z, t, a, integer k, positive k, w, integer R [106, 1106, 2318, 4, 2, 2, 0]
+exception 42961 R 3167 start (95, 329483) exit (3, 329391) denominators (10741, 153814856, 151984920658168)
+exception 652609 R 48109 start (131, 384987) exit (39, 384895) denominators (163162, 2730281968, 40981551451653776)

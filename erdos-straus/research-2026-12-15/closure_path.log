@@ -1,0 +1,9 @@
+p, all products tested, longest selected path, relaxed adjacent pairs 73 72 10 0
+p, all products tested, longest selected path, relaxed adjacent pairs 137 136 10 1
+p, all products tested, longest selected path, relaxed adjacent pairs 241 240 13 0
+p, all products tested, longest selected path, relaxed adjacent pairs 2521 2520 24 0
+p, all products tested, longest selected path, relaxed adjacent pairs 5449 5448 19 0
+large control, endpoint, moves (1, 5) 4
+large control, endpoint, moves (5, 1) 4
+large control, endpoint, moves (1, 962685052560) 40
+large control, endpoint, moves (5, 192537010512) 40

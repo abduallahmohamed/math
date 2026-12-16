@@ -1,0 +1,24 @@
+first negative shift misses 821209 19 [205307] [7, 7, 11, 7237]
+47 misses 4729 N [2, 3, 199] M [2, 3, 3, 3, 3, 7, 7, 7]
+K 6 size 9 remaining p residues before dual rows [5, 10, 13, 19, 20, 26, 29, 30, 33, 38, 40]
+K 18 size 15 remaining p residues before dual rows [30, 40]
+K 42 size 21 remaining p residues before dual rows []
+92 refined classes [((47, 'F1'), 2), ((47, 'F6'), 21), ((127, 'D47_40'), 1), ((127, 'F1'), 6), ((127, 'F6'), 15), ((127, 'dual30'), 1), ((187, 'F1'), 2), ((187, 'F6'), 21), ((197, 'D47_20'), 1), ((197, 'D47_26'), 1), ((197, 'D47_40'), 1), ((197, 'F1'), 3), ((197, 'F6'), 9), ((197, 'dual30'), 1), ((197, 'left'), 7)]
+strict gain 386104321 N factors [2, 2, 3, 13, 433, 1429] negative entries [13, 10, 19, 38] base 13 score 28
+47 (actual,paired,layers) [((False, False, False), 318), ((True, False, False), 54), ((True, False, True), 41), ((True, True, False), 122), ((True, True, True), 131)]
+L mod 210 47 full (q,K) [(11, 15), (23, 36), (31, 10), (47, 42), (71, 60)]
+actual target 47 negative shifts through hit [79] W 2 denominators (1365184952124, 107849611217780, 9202166645433562664847795)
+one added divisor (r,p%r,q) [(11, 9, 167), (23, 4, 19), (47, 18, 311), (47, 21, 167), (47, 28, 19)]
+closed branch 47 L 224686690037 p 5392480560889 upper bound 437400 new shifts []
+L mod 210 127 full (q,K) [(11, 45), (23, 12), (31, 70), (71, 60)]
+actual target 127 negative shifts through hit [47] W 18 denominators (19157044554, 31233391984627908556, 21540221332382554973991067625676)
+one added divisor (r,p%r,q) [(23, 16, 191), (71, 24, 47)]
+closed branch 127 L 3192840757 p 76628178169 upper bound 145800 new shifts []
+L mod 210 187 full (q,K) [(11, 45), (23, 12), (31, 10), (47, 126), (71, 60)]
+actual target 187 negative shifts through hit [43] W 47 denominators (1699873043273, 268797057051891249150760, 9721720667949459216471061233634840)
+one added divisor (r,p%r,q) [(23, 4, 19), (23, 16, 191), (47, 28, 19)]
+closed branch 187 L 283312173877 p 6799492173049 upper bound 437400 new shifts []
+L mod 210 197 full (q,K) [(11, 15), (23, 36), (31, 70), (59, 63), (71, 60), (311, 1260)]
+actual target 197 negative shifts through hit [19, 43, 47, 79, 83] W 69 denominators (656344233978243, 20760855589227613541856326496, 1253616642976856458385186261995907345367959712)
+one added divisor (r,p%r,q) [(11, 9, 167), (311, 120, 191)]
+closed branch 197 L 109390705663037 p 2625376935912889 upper bound 1312200 new shifts []

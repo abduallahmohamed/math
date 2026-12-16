@@ -1,0 +1,11 @@
+137 lift 17495197890075668281 count 12 winning L []
+137 lift 1038048773646616213561 count 12 winning L [7]
+strict (183695, 971) to 183683 959 prime 3
+N 135 excluded 4551131310989 t [71]
+N 71 excluded 53855053846703 t [16, 1152]
+N 39 excluded 129252129232087 t []
+M 71 excluded 746089526461639 residue 39
+M 39 excluded 10081666080102767 residue 20
+strict (95, 123) to 3 31 prime 23
+w 4 admissible tuples 24 length 73
+w 7 admissible tuples 24 length 73

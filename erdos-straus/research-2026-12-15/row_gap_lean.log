@@ -1,0 +1,7 @@
+'RowGap.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+RowGap.gap (p A B C D Q k : ℤ) (hp : 0 < p) (hp4 : p % 4 = 1) (hC : 0 < C) (hD : 0 < D) (hq : 3 ≤ Q)
+  (hs : A + B = C * Q) (hr : 4 * A * B * D = p * Q + 1) (hk : 0 < k) (hu : k * p ≤ C * Q) :
+  4 * k * C * D + 3 * (C + k) ≤ C * Q - k * p
+'RowGap.excludes_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+RowGap.excludes_sum (p A B C D Q : ℤ) (hp : 0 < p) (hp4 : p % 4 = 1) (hC : 0 < C) (hD : 0 < D) (hq : 3 ≤ Q)
+  (hcd : 3 ≤ C * D) (hs : A + B = C * Q) (hr : 4 * A * B * D = p * Q + 1) : ¬2 * p + 25 ∣ A + B

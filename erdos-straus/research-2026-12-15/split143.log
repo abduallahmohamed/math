@@ -1,0 +1,5 @@
+unit step, bit lengths 1856 3244 3226
+power 5, bits of A,F,G 32381 16183 16199
+residues A,d mod L, F mod 19, G mod 11 3659693 4249511 2 3
+11 reduced classes verified as congruences
+period 110 d=2 mod11 leaves G mod11 counts [(3, 11), (8, 11)]

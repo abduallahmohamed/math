@@ -1,0 +1,16 @@
+input 85 row (2, 2, 9, 1, 13, 11) path [2] passing labels 2
+input 41113 row (2, 774, 808, 2, 13, 791) path [774, 17, 2] passing labels 0
+input 41113 row (2, 13, 669, 62, 13, 11) path [13, 2] passing labels 1
+label 19 product 791 factors [7, 113] divisors 4 matches []
+label 11 product 8697 factors [3, 13, 223] divisors 8 matches [13, 669]
+p 19753303122001 T factors [3, 3, 13, 23, 1231, 11926087]
+input 19753303122001 row (2, 774, 388214638479, 490789683, 13, 791) path [774, 17, 2] passing labels 0
+label 19 product 379871213885 factors [5, 317, 239666381] divisors 8 matches []
+label 11 product 4178583352731 factors [3, 1392861117577] divisors 4 matches []
+input 19753303122001 row (2, 1218, 23892277571478, 311881128, 13, 76607) path [1218, 211] passing labels 1
+label 1007 product 379871213904 factors [2, 2, 2, 2, 3, 3, 7, 13, 29, 157, 6367] divisors 480 matches [1218]
+label 2299 product 873323920720775 factors [5, 5, 173, 487, 709, 584809] divisors 48 matches []
+step 40248 heights 12 fixed pairs 1 shallow pairs 0
+step 17664847200 heights 768 fixed pairs 1 shallow pairs 0
+step 512280568800 heights 1536 fixed pairs 2 shallow pairs 1
+covered offsets modulo 29 [0, 8, 21] composite offset 25

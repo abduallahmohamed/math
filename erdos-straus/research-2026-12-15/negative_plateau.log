@@ -1,0 +1,660 @@
+600889 prime 17 27 63 8837 556706 to [8837, 278353]
+600889 prime 8837 27 20947 17 356083 to [17, 43]
+600889 prime 43 79 135 3494 471628 to [157]
+600889 prime 157 107 135 957 129172 to [43]
+600889 prime 278353 512523 63 1 34 to [17]
+ q 27 W 150229 signed primes [-17, -8837] support 5
+ q 27 W 4056001 signed primes [-947, -4283] support 9
+ hits []
+ q 63 W 150238 signed primes [2, 11, 6829] support 18
+ q 63 W 9464002 signed primes [2, -17, -278353] support 24
+ hits []
+ q 79 W 150242 signed primes [2, -43, 1747] support 21
+ q 79 W 11867558 signed primes [2, 5933779] support 9
+ hits []
+ q 107 W 150249 signed primes [3, 11, 29, -157] support 61
+ q 107 W 16073781 signed primes [3, 2239, 2393] support 23
+ hits []
+ q 135 W 150256 signed primes [2, 2, 2, 2, 9391] support 17
+ q 135 W 20280004 signed primes [2, 2, -43, -157, 751] support 56
+ hits []
+ q 20947 W 155459 signed primes [-83, 1873] support 9
+ q 20947 W 3146705471 signed primes [7, 7, 13, 13, -43, -8837] support 225
+ hits []
+ q 512523 W 278353 signed primes [-278353] support 3
+ q 512523 W 76992358237 signed primes [-43, -1790519959] support 9
+ hits []
+closed 5 states 7 labels
+ q 479 W 150342 signed primes [2, 3, -25057] support 27
+ q 479 W 71956458 signed primes [2, 3, 3, 3, 7, -19, -43, 233] support 478
+ hits [(2, (1, 2394, 5, 30057), (150285, 359782290, 43237844091162))]
+522601 cofactor 11 31 27 11878 320687 to [320687]
+522601 cofactor 320687 760147 27 1 11 to [11]
+ q 27 W 130657 signed primes [130657] support 3
+ q 27 W 3527557 signed primes [-11, -320687] support 9
+ hits []
+ q 31 W 130658 signed primes [2, -11, 5939] support 23
+ q 31 W 4050158 signed primes [2, 7, 289297] support 15
+ hits []
+ q 760147 W 320687 signed primes [-320687] support 3
+ q 760147 W 99313395587 signed primes [7, 619, -3037, -7547] support 81
+ hits []
+closed 2 states 3 labels
+ q 71 W 130668 signed primes [2, 2, 3, -10889] support 31
+ q 71 W 9276168 signed primes [2, 2, 2, 3, -11, -41, 857] support 70
+ hits [(2, (8, 35137, 495, 33), (130680, 573962895, 4847734672968))]
+prime pair 5906926364089 246121931837 L mod 210 47
+5906926364089 matched 29 27 43 50921779001 2189636497033 to [29, 50921779001, 2189636497033]
+5906926364089 matched 50921779001 27 165967279707 29 4813051111481 to [29, 50921779001, 4813051111481]
+5906926364089 matched 2189636497033 2851619624043 43 1 29 to [29, 2189636497033]
+5906926364089 matched 4813051111481 13345278081835 165967279707 1 50921779001 to [50921779001, 4813051111481]
+ q 27 W 1476731591029 signed primes [-29, -50921779001] support 9
+ q 27 W 39871752957601 signed primes [39871752957601] support 3
+ hits []
+ q 43 W 1476731591033 signed primes [1229, 3299, 364223] support 13
+ q 43 W 63499458413957 signed primes [-29, -2189636497033] support 9
+ hits []
+ q 165967279707 W 1518223410949 signed primes [7, -1399, -155031493] support 27
+ q 165967279707 W 245089125019352895810481 signed primes [-50921779001, -4813051111481] support 9
+ hits []
+ q 2851619624043 W 2189636497033 signed primes [-2189636497033] support 3
+ q 2851619624043 W 4211076784403289779047957 signed primes [19, 31, 7149536136508132052713] support 27
+ hits []
+ q 13345278081835 W 4813051111481 signed primes [-4813051111481] support 3
+ q 13345278081835 W 19707393734422560186805829 signed primes [11, 19, -13297, -455977, 15552001937149] support 243
+ hits []
+closed 4 states 5 labels
+order 2 2953463182044
+index in squares of subgroup generated below 29 1
+ q 143 W 1476731591058 signed primes [2, 3, -29, 907, -9357181] support 113
+ q 143 W 211172617516182 signed primes [2, 3, 7, 5027919464671] support 52
+ hits [(1, (1, 56143086, 392609, 26303), (1476731591058, 60999614848066294540903, 3424706622381862908111247646658)), (6, (9357181, 386518735261906805, 6, 26303), (1476731591058, 60999613761563608151490, 561930263241594184764382156237462120213735))]
+prime pair 11003449999369 458477083307 L mod 210 47
+11003449999369 both 29 27 43 94857327581 4078865085973 to [29, 94857327581, 4078865085973]
+11003449999369 both 94857327581 27 309164623227 29 8965774073561 to [29, 94857327581, 8965774073561]
+11003449999369 both 4078865085973 5312010344523 43 1 29 to [29, 4078865085973]
+11003449999369 both 8965774073561 24859646294875 309164623227 1 94857327581 to [94857327581, 8965774073561]
+ q 27 W 2750862499849 signed primes [-29, -94857327581] support 9
+ q 27 W 74273287495741 signed primes [271, 274071171571] support 3
+ hits []
+ q 43 W 2750862499853 signed primes [13, 211604807681] support 9
+ q 43 W 118287087493217 signed primes [-29, -4078865085973] support 9
+ hits []
+ q 309164623227 W 2828153655649 signed primes [7, 404021950807] support 9
+ q 309164623227 W 850469368313012568185941 signed primes [-94857327581, -8965774073561] support 9
+ hits []
+ q 5312010344523 W 4078865085973 signed primes [-4078865085973] support 3
+ q 5312010344523 W 14612610055522431455651497 signed primes [14612610055522431455651497] support 3
+ hits []
+ q 24859646294875 W 8965774073561 signed primes [-8965774073561] support 3
+ q 24859646294875 W 68385468751913970484483469 signed primes [11, 36178017193, 171840838110703] support 27
+ hits []
+closed 4 states 5 labels
+order 2 5501724999684
+index in squares of subgroup generated below 29 1
+ q 143 W 2750862499878 signed primes [2, 3, 23, -29, -687371939] support 108
+ q 143 W 393373337477442 signed primes [2, 3, 7, 7, 1013, 1320833711] support 60
+ hits [(1, (1, 2001, 14, 1374743878), (2750862499878, 211776957329162912581748, 423765691615654988076077748))]
+exact exit (2750862499878, 211776957329162912581748, 423765691615654988076077748)
+prime pair 77267520148009 3219480006167 L mod 210 47
+77267520148009 matched 29 27 43 666099311621 28642270399693 to [29, 666099311621, 28642270399693]
+77267520148009 matched 666099311621 27 2170990348987 29 62958720120601 to [29, 666099311621, 62958720120601]
+77267520148009 matched 28642270399693 37301561450763 43 1 29 to [29, 28642270399693]
+77267520148009 matched 62958720120601 174567360334395 2170990348987 1 666099311621 to [666099311621, 62958720120601]
+ q 27 W 19316880037009 signed primes [-29, -666099311621] support 9
+ q 27 W 521555760999061 signed primes [-1864823, -279681107] support 5
+ hits []
+ q 43 W 19316880037013 signed primes [13, -1485913849001] support 9
+ q 43 W 830625841591097 signed primes [-29, -28642270399693] support 9
+ hits []
+ q 2170990348987 W 19859627624249 signed primes [7, 19, 5711, -26146123] support 81
+ q 2170990348987 W 41936760132871528200804221 signed primes [-62958720120601, -666099311621] support 9
+ hits []
+ q 37301561450763 W 28642270399693 signed primes [-28642270399693] support 3
+ q 37301561450763 W 720549787737256481631495217 signed primes [-29, 59, -421127871266660713986847] support 27
+ hits []
+ q 174567360334395 W 62958720120601 signed primes [-62958720120601] support 3
+ q 174567360334395 W 3372096757955653196533367389 signed primes [11948903269, 282209729381955481] support 9
+ hits []
+closed 4 states 5 labels
+order 2 19316880037002
+index in squares of subgroup generated below 29 1
+additional negative divisors below p [1711, 1864823, 26146123, 183022861, 279681107, 496776337, 3477434359, 149320508453, 1045243559171, 1485913849001, 2837089660607, 19316880037013, 19859627624249]
+doubled states [58, 1332198623242, 48649920093193, 57284540799386]
+distinct labels in one extra move including originals 29
+ q 143 W 19316880037038 signed primes [2, 3, -29, -3823, 29039119] support 80
+ q 143 W 2762313845291322 signed primes [2, 3, 7, 65769377268841] support 52
+ hits []
+ q 159 W 19316880037042 signed primes [2, 7, 1529027, 902389] support 40
+ q 159 W 3071383925883358 signed primes [2, 23, -29, -2302386751037] support 69
+ hits []
+ q 3639 W 19316880037912 signed primes [2, 2, 2, -5101357, -473327] support 63
+ q 3639 W 70294126454651188 signed primes [2, 2, -29, 59, -10270912690627] support 127
+ hits []
+ q 6639 W 19316880038662 signed primes [2, -29, -29, 59, -199, -978151] support 405
+ q 6639 W 128244766565657938 signed primes [2, 7, -317, -28896973088251] support 81
+ hits []
+ q 3591511 W 19316880934880 signed primes [2, 2, 2, 2, 2, 5, 101, -641, -1864823] support 891
+ q 3591511 W 69376787138573987900 signed primes [2, 2, 5, 5, -3461, -200453011090939] support 213
+ hits []
+ q 25464051 W 19316886403015 signed primes [5, -147761, -26146123] support 27
+ q 25464051 W 491886018423107181115 signed primes [5, 11, 8863, 1009069406876611] support 81
+ hits []
+ q 75206827 W 19316898838709 signed primes [97, 109, -1827002633] support 27
+ q 75206827 W 1452761255122581814361 signed primes [7, 7, -541, 5471, 383113, -26146123] support 405
+ hits []
+ q 339217527 W 19316964841384 signed primes [2, 2, 2, 7, 79, 167, -26146123] support 567
+ q 339217527 W 6552624275507571738436 signed primes [2, 2, -116833, -14021347298082673] support 41
+ hits []
+ q 538645095 W 19317014698276 signed primes [2, 2, -31, -557, -279681107] support 135
+ q 538645095 W 10404942682634680466464 signed primes [2, 2, 2, 2, 2, 227, -2903, -343901, 1434773617] support 827
+ hits []
+ q 1071308971 W 19317147864245 signed primes [5, 7, 11, 19, 101, -26146123] support 729
+ q 1071308971 W 20694346875371322372185 signed primes [5, 23, -733, -2069, 118655922115747] support 243
+ hits []
+ q 1853143191 W 19317343322800 signed primes [2, 2, 2, 2, 5, 5, 79, -7759, -78787] support 1215
+ q 1853143191 W 35796944711934547639180 signed primes [2, 2, 5, 19, -26146123, -3602923694807] support 389
+ hits []
+ q 11788669931 W 19319827204485 signed primes [3, 3, 5, -30391, -14126863] support 135
+ q 11788669931 W 227720322852942591954345 signed primes [3, 5, 7, 19, 11243, -388301779, -26146123] support 2187
+ hits []
+ q 187908954459 W 19363857275617 signed primes [47, 3137, -9221, -14243] support 81
+ q 187908954459 W 3629814731163022030130533 signed primes [5711, 393677, -61748293, -26146123] support 81
+ hits []
+ q 379144247551 W 19411666098890 signed primes [2, 5, 13, 5711, -26146123] support 243
+ q 379144247551 W 7323883946662151113943990 signed primes [2, 5, 732388394666215111394399] support 27
+ hits []
+ q 2349817249583 W 19904334349398 signed primes [2, 3, -433, -7661406601] support 81
+ q 2349817249583 W 45391137919073386363382562 signed primes [2, 3, 3, 80687, -21033007, -1485913849001] support 405
+ hits []
+ q 2577037089707 W 19961139309429 signed primes [3, -29, -31, -7401238157] support 81
+ q 2577037089707 W 49780316312775524812610841 signed primes [3, 7, -2753, 5711, 9767, 590407, -26146123] support 2187
+ hits []
+ q 2664397246511 W 19982979348630 signed primes [2, 3, 5, -666099311621] support 81
+ q 2664397246511 W 51467841981772098694711650 signed primes [2, 3, 3, 3, 5, 5, 41, -1014887, -1106069, 828358673] support 8505
+ hits []
+ q 4835387595471 W 20525726935870 signed primes [2, 5, 13, 17, -83, -103, 109, -9967] support 6561
+ q 4835387595471 W 93404602114122071134516810 signed primes [2, 5, 19, -419, -8929, -197269, -666099311621] support 2187
+ hits []
+ q 6758011326391 W 21006382868600 signed primes [2, 2, 2, 5, 5, 15139, -6937837] support 315
+ q 6758011326391 W 130543694080597404681951380 signed primes [2, 2, 5, 7, 19, 5711, 765659, -429259, -26146123] support 10807
+ hits []
+ q 73673682001631 W 37735300537410 signed primes [2, 3, 5, 7, -73, 2461532977] support 729
+ q 73673682001631 W 1423145677109757831124850670 signed primes [2, 3, 5, 11, 13, 19, 47, 4967, -50333, -1485913849001] support 59049
+ hits []
+ q 98138631912131 W 43851538015035 signed primes [3, 5, 367, 977, 2221, -3671] support 729
+ q 98138631912131 W 1895732179642155263950649295 signed primes [3, 3, 5, 11, 1429, 3137, -55088053, -15508422089] support 3645
+ hits []
+ q 114569081598815 W 47959150436706 signed primes [2, 3, -31, 257844894821] support 81
+ q 114569081598815 W 2213117205193831296789752334 signed primes [2, 3, 11, 11, -106429091113, -28642270399693] support 405
+ hits []
+ q 117332160224763 W 48649920093193 signed primes [3137, -15508422089] support 9
+ q 117332160224763 W 2266491263544073825116736717 signed primes [-37, -67, 914276427407855516384323] support 27
+ hits []
+ q 151870643049535 W 57284540799386 signed primes [2, -28642270399693] support 9
+ q 151870643049535 W 2933666992930257152579656454 signed primes [2, 61, -479, -53617, 936295551485046449] support 243
+ hits []
+ q 375 W 19316880037096 signed primes [2, 2, 2, -29, 79, -103, 10232569] support 200
+ q 375 W 7243830013875844 signed primes [2, 2, -37, -48944797391053] support 41
+ hits [(1, (1, 666099311624, 1776264831, 29), (19316880037096, 3980179779907276739772891, 2651195011536000862911189677196384984)), (6, (1, 206046720395, 116, 166524827906), (19316880037096, 3980179779907276739772920, 2651195011523133902415819090822845830))]
+ q 391 W 19316880037100 signed primes [2, 2, 5, 5, 193168800371] support 75
+ q 391 W 7552900094467880 signed primes [2, 2, 2, 5, -29, 79, 443, -2861, 65029] support 352
+ hits [(2, (2, 412096251335, 1053954607, 9164), (19316880037096, 3980206925387578669761580, 583593860225195997339696450920))]
+no matched hit with intact cofactors over 38 ordinary powers at 5906926364089
+ q 27 W 847 signed primes [7, -11, -11] support 13
+ q 27 W 22687 signed primes [7, 7, 463] support 7
+ hits []
+ q 31 W 848 signed primes [2, 2, 2, 2, -53] support 15
+ q 31 W 26048 signed primes [2, 2, 2, 2, 2, 2, -11, -37] support 25
+ hits []
+ q 71 W 858 signed primes [2, 3, -11, -13] support 45
+ q 71 W 59658 signed primes [2, 3, -61, -163] support 55
+ hits []
+ q 159 W 880 signed primes [2, 2, 2, 2, 5, -11] support 50
+ q 159 W 133600 signed primes [2, 2, 2, 2, 2, 5, 5, 167] support 37
+ hits []
+ q 863 W 1056 signed primes [2, 2, 2, 2, 2, 3, -11] support 99
+ q 863 W 725136 signed primes [2, 2, 2, 2, 3, 15107] support 53
+ hits []
+ q 2271 W 1408 signed primes [2, 2, 2, 2, 2, 2, 2, -11] support 45
+ q 2271 W 1908208 signed primes [2, 2, 2, 2, 19, 6277] support 69
+ hits []
+ q 2847 W 1552 signed primes [2, 2, 2, 2, -97] support 27
+ q 2847 W 2392192 signed primes [2, 2, 2, 2, 2, 2, 2, -11, -1699] support 111
+ hits []
+ q 7903 W 2816 signed primes [2, 2, 2, 2, 2, 2, 2, 2, -11] support 51
+ q 7903 W 6640496 signed primes [2, 2, 2, 2, 415031] support 21
+ hits []
+ q 8479 W 2960 signed primes [2, 2, 2, 2, 5, -37] support 81
+ q 8479 W 7124480 signed primes [2, 2, 2, 2, 2, 2, 2, 2, 2, 5, -11, -11, 23] support 759
+ hits []
+ q 5723 W 2271 signed primes [3, -757] support 9
+ q 5723 W 4808751 signed primes [3, -29, -31, 1783] support 81
+ hits []
+ q 3419 W 1695 signed primes [3, 5, -113] support 27
+ q 3419 W 2872815 signed primes [3, 5, -11, 23, -757] support 243
+ hits []
+ q 1363 W 1181 signed primes [-1181] support 3
+ q 1363 W 1145261 signed primes [-13, -37, 2381] support 27
+ hits []
+ q 3251 W 1653 signed primes [3, 19, -29] support 27
+ q 3251 W 2731653 signed primes [3, 3, -257, -1181] support 45
+ hits []
+ q 6087 W 2362 signed primes [2, -1181] support 9
+ q 6087 W 5114602 signed primes [2, 23, 111187] support 27
+ hits []
+ q 7975 W 2834 signed primes [2, -13, -109] support 27
+ q 7975 W 6700994 signed primes [2, -1181, -2837] support 27
+ hits []
+ q 2091 W 1363 signed primes [-29, 47] support 9
+ q 2091 W 1756963 signed primes [-13, -135151] support 9
+ hits []
+ q 5027 W 2097 signed primes [3, 3, -233] support 15
+ q 5027 W 4223937 signed primes [3, -29, 47, -1033] support 81
+ hits []
+ q 7543 W 2726 signed primes [2, -29, 47] support 27
+ q 7543 W 6338006 signed primes [2, 73, 43411] support 27
+ hits []
+ q 10479 W 3460 signed primes [2, 2, 5, -173] support 45
+ q 10479 W 8804980 signed primes [2, 2, 5, -17, 19, -29, 47] support 1092
+ hits []
+ q 5003 W 2091 signed primes [3, -17, 41] support 27
+ q 5003 W 4203771 signed primes [3, -11, -13, 41, 239] support 219
+ hits []
+ q 4019 W 1845 signed primes [3, 3, 5, 41] support 45
+ q 4019 W 3376965 signed primes [3, 5, -17, -17, 19, 41] support 405
+ hits []
+ q 3207 W 1642 signed primes [2, -821] support 9
+ q 3207 W 2694682 signed primes [2, 1347341] support 9
+ hits []
+ q 2431 W 1448 signed primes [2, 2, 2, -181] support 21
+ q 2431 W 2042648 signed primes [2, 2, 2, -311, -821] support 55
+ hits []
+ q 9775 W 3284 signed primes [2, 2, -821] support 15
+ q 9775 W 8213444 signed primes [2, 2, 2053361] support 13
+ hits []
+ q 9467 W 3207 signed primes [3, -1069] support 9
+ q 9467 W 7954647 signed primes [3, 2651549] support 9
+ hits []
+ q 1187 W 1137 signed primes [3, 379] support 9
+ q 1187 W 997377 signed primes [3, -311, -1069] support 27
+ hits []
+ q 8851 W 3053 signed primes [-43, 71] support 9
+ q 8851 W 7437053 signed primes [-13, -271, 2111] support 27
+ hits []
+ q 6671 W 2508 signed primes [2, 2, 3, -11, 19] support 135
+ q 6671 W 5605308 signed primes [2, 2, 3, 3, 3, -17, -43, 71] support 907
+ hits []
+ q 7619 W 2745 signed primes [3, 3, 5, -61] support 45
+ q 7619 W 6401865 signed primes [3, 5, -173, -2467] support 81
+ hits []
+ q 2999 W 1590 signed primes [2, 3, 5, -53] support 81
+ q 2999 W 2519910 signed primes [2, 3, 3, 3, 3, 3, 5, -17, -61] support 551
+ hits []
+ q 5155 W 2129 signed primes [-2129] support 3
+ q 5155 W 4331489 signed primes [4331489] support 3
+ hits []
+ q 1163 W 1131 signed primes [3, -13, -29] support 27
+ q 1163 W 977211 signed primes [3, 3, 3, -17, -2129] support 63
+ hits []
+ q 227 W 897 signed primes [3, -13, 23] support 27
+ q 227 W 190737 signed primes [3, 3, 21193] support 15
+ hits []
+ q 2039 W 1350 signed primes [2, 3, 3, 3, 5, 5] support 105
+ q 2039 W 1713270 signed primes [2, 3, 5, -13, 23, -191] support 651
+ hits []
+ q 3815 W 1794 signed primes [2, 3, -13, 23] support 81
+ q 3815 W 3205554 signed primes [2, 3, -11, -17, 2857] support 243
+ hits []
+ q 271 W 908 signed primes [2, 2, -227] support 15
+ q 271 W 227708 signed primes [2, 2, -13, -29, 151] support 125
+ hits []
+ q 583 W 986 signed primes [2, -17, -29] support 27
+ q 583 W 489866 signed primes [2, -13, 83, -227] support 81
+ hits []
+ q 2399 W 1440 signed primes [2, 2, 2, 2, 2, 3, 3, 5] support 141
+ q 2399 W 2015760 signed primes [2, 2, 2, 2, 3, 5, -37, -227] support 459
+ hits []
+ q 3903 W 1816 signed primes [2, 2, 2, -227] support 21
+ q 3903 W 3279496 signed primes [2, 2, 2, -11, 83, -449] support 173
+ hits []
+ q 975 W 1084 signed primes [2, 2, -271] support 15
+ q 975 W 819244 signed primes [2, 2, -109, -1879] support 41
+ hits []
+ q 179 W 885 signed primes [3, 5, 59] support 27
+ q 179 W 150405 signed primes [3, 5, -37, -271] support 57
+ hits []
+ q 1263 W 1156 signed primes [2, 2, -17, -17] support 25
+ q 1263 W 1061236 signed primes [2, 2, -11, 89, -271] support 127
+ hits []
+ q 5311 W 2168 signed primes [2, 2, 2, -271] support 21
+ q 5311 W 4462568 signed primes [2, 2, 2, -11, -17, 19, 157] support 530
+ hits []
+ q 5599 W 2240 signed primes [2, 2, 2, 2, 2, 2, 5, 7] support 101
+ q 5599 W 4704560 signed primes [2, 2, 2, 2, 5, 7, -31, -271] support 465
+ hits []
+ q 539 W 975 signed primes [3, 5, 5, -13] support 45
+ q 539 W 452895 signed primes [3, 5, -109, -277] support 69
+ hits []
+ q 1259 W 1155 signed primes [3, 5, 7, -11] support 81
+ q 1259 W 1057875 signed primes [3, 5, 5, 5, 7, -13, -31] support 447
+ hits []
+ q 4439 W 1950 signed primes [2, 3, 5, 5, -13] support 135
+ q 4439 W 3729870 signed primes [2, 3, 3, 5, 41443] support 135
+ hits []
+ q 5159 W 2130 signed primes [2, 3, 5, 71] support 81
+ q 5159 W 4334850 signed primes [2, 3, 3, 3, 5, 5, -13, -13, 19] support 1511
+ hits []
+ q 951 W 1078 signed primes [2, 7, 7, -11] support 45
+ q 951 W 799078 signed primes [2, 7, 57077] support 27
+ hits []
+ q 1791 W 1288 signed primes [2, 2, 2, 7, 23] support 63
+ q 1791 W 1504888 signed primes [2, 2, 2, 7, 7, -11, -349] support 225
+ hits []
+ q 5263 W 2156 signed primes [2, 2, 7, 7, -11] support 75
+ q 5263 W 4422236 signed primes [2, 2, 7, -13, -12149] support 127
+ hits []
+ q 443 W 951 signed primes [3, -317] support 9
+ q 443 W 372231 signed primes [3, 3, 59, 701] support 43
+ hits []
+ q 395 W 939 signed primes [3, -313] support 8
+ q 395 W 331899 signed primes [3, -317, -349] support 27
+ hits []
+ q 4247 W 1902 signed primes [2, 3, -317] support 27
+ q 4247 W 3568542 signed primes [2, 3, 19, 23, 1361] support 243
+ hits []
+ q 4199 W 1890 signed primes [2, 3, 3, 3, 5, 7] support 189
+ q 4199 W 3528210 signed primes [2, 3, 5, 7, -53, -317] support 513
+ hits []
+ q 183 W 886 signed primes [2, -443] support 9
+ q 183 W 153766 signed primes [2, 76883] support 9
+ hits []
+ q 1375 W 1184 signed primes [2, 2, 2, 2, 2, -37] support 33
+ q 1375 W 1155344 signed primes [2, 2, 2, 2, -163, -443] support 69
+ hits []
+ q 3727 W 1772 signed primes [2, 2, -443] support 15
+ q 3727 W 3131612 signed primes [2, 2, -11, -103, 691] support 127
+ hits []
+ q 299 W 915 signed primes [3, 5, -61] support 24
+ q 299 W 251235 signed primes [3, 3, 3, 5, 1861] support 37
+ hits []
+ q 1031 W 1098 signed primes [2, 3, 3, -61] support 45
+ q 1031 W 866298 signed primes [2, 3, 144383] support 27
+ hits []
+ q 2495 W 1464 signed primes [2, 2, 2, 3, -61] support 63
+ q 2495 W 2096424 signed primes [2, 2, 2, 3, 3, -11, -2647] support 291
+ hits []
+ q 1535 W 1224 signed primes [2, 2, 2, 3, 3, -17] support 100
+ q 1535 W 1289784 signed primes [2, 2, 2, 3, -61, -881] support 133
+ hits []
+ q 8351 W 2928 signed primes [2, 2, 2, 2, 3, -61] support 81
+ q 8351 W 7016928 signed primes [2, 2, 2, 2, 2, 3, 19, 3847] support 265
+ hits []
+ q 7391 W 2688 signed primes [2, 2, 2, 2, 2, 2, 2, 3, 7] support 135
+ q 7391 W 6210288 signed primes [2, 2, 2, 2, 3, 3, 7, -61, -101] support 1143
+ hits []
+ q 6619 W 2495 signed primes [5, -499] support 9
+ q 6619 W 5561615 signed primes [5, 1112323] support 9
+ hits []
+ q 8139 W 2875 signed primes [5, 5, 5, 23] support 21
+ q 8139 W 6838795 signed primes [5, -499, -2741] support 27
+ hits []
+ q 3155 W 1629 signed primes [3, 3, -181] support 15
+ q 3155 W 2650989 signed primes [3, -11, -11, -67, -109] support 135
+ hits []
+ q 5915 W 2319 signed primes [3, 773] support 9
+ q 5915 W 4970079 signed primes [3, 3, 3, 3, 3, -113, -181] support 99
+ hits []
+ q 9671 W 3258 signed primes [2, 3, 3, -181] support 45
+ q 9671 W 8126058 signed primes [2, 3, 1354343] support 27
+ hits []
+ q 12431 W 3948 signed primes [2, 2, 3, 7, 47] support 135
+ q 12431 W 10445148 signed primes [2, 2, 3, 3, 7, -181, -229] support 651
+ hits []
+ q 9259 W 3155 signed primes [5, -631] support 9
+ q 9259 W 7779875 signed primes [5, 5, 5, -109, -571] support 63
+ hits []
+ q 6019 W 2345 signed primes [5, 7, -67] support 27
+ q 6019 W 5057465 signed primes [5, 7, -229, -631] support 81
+ hits []
+ q 8435 W 2949 signed primes [3, -983] support 9
+ q 8435 W 7087509 signed primes [3, 3, -11, -13, 5507] support 135
+ hits []
+ q 8711 W 3018 signed primes [2, 3, 503] support 27
+ q 8711 W 7319418 signed primes [2, 3, -17, 73, -983] support 243
+ hits []
+ q 6787 W 2537 signed primes [-43, 59] support 9
+ q 6787 W 5702777 signed primes [5702777] support 3
+ hits []
+ q 3747 W 1777 signed primes [-1777] support 3
+ q 3747 W 3148417 signed primes [-17, -43, 59, 73] support 81
+ hits []
+ q 3491 W 1713 signed primes [3, -571] support 9
+ q 3491 W 2933313 signed primes [3, -31, -31541] support 27
+ hits []
+ q 4691 W 2013 signed primes [3, -11, -61] support 27
+ q 4691 W 3941613 signed primes [3, 3, -13, 59, -571] support 135
+ hits []
+ q 19 W 845 signed primes [5, -13, -13] support 13
+ q 19 W 15965 signed primes [5, -31, -103] support 15
+ hits []
+ q 219 W 895 signed primes [5, 179] support 9
+ q 219 W 184015 signed primes [5, -13, 19, -149] support 67
+ hits []
+ q 279 W 910 signed primes [2, 5, 7, -13] support 75
+ q 279 W 234430 signed primes [2, 5, 7, -17, -197] support 81
+ hits []
+ q 479 W 960 signed primes [2, 2, 2, 2, 2, 2, 3, 5] support 85
+ q 479 W 402480 signed primes [2, 2, 2, 2, 3, 3, 5, -13, -43] support 387
+ hits []
+ q 799 W 1040 signed primes [2, 2, 2, 2, 5, -13] support 69
+ q 799 W 671360 signed primes [2, 2, 2, 2, 2, 2, 2, 5, 1049] support 61
+ hits []
+ q 4959 W 2080 signed primes [2, 2, 2, 2, 2, 5, -13] support 99
+ q 4959 W 4166800 signed primes [2, 2, 2, 2, 5, 5, -11, -947] support 300
+ hits []
+ q 4639 W 2000 signed primes [2, 2, 2, 2, 5, 5, 5] support 63
+ q 4639 W 3897920 signed primes [2, 2, 2, 2, 2, 2, 5, -13, -937] support 311
+ hits []
+ q 3031 W 1598 signed primes [2, -17, 47] support 27
+ q 3031 W 2546798 signed primes [2, 19, 67021] support 27
+ hits []
+ q 891 W 1063 signed primes [-1063] support 3
+ q 891 W 748663 signed primes [-17, 47, -937] support 27
+ hits []
+ q 4087 W 1862 signed primes [2, 7, 7, 19] support 45
+ q 4087 W 3434102 signed primes [2, 7, -17, 47, -307] support 243
+ hits []
+ q 9423 W 3196 signed primes [2, 2, -17, 47] support 45
+ q 9423 W 7917676 signed primes [2, 2, -13, -43, 3541] support 127
+ hits []
+ q 8763 W 3031 signed primes [7, -433] support 9
+ q 8763 W 7363111 signed primes [7, -37, -28429] support 27
+ hits []
+ q 11031 W 3598 signed primes [2, 7, -257] support 27
+ q 11031 W 9268798 signed primes [2, 7, -11, 139, -433] support 243
+ hits []
+ q 7443 W 2701 signed primes [-37, 73] support 9
+ q 7443 W 6253981 signed primes [-67, 269, -347] support 27
+ hits []
+ q 4915 W 2069 signed primes [-2069] support 3
+ q 4915 W 4129829 signed primes [-11, -37, 73, 139] support 81
+ hits []
+ q 4803 W 2041 signed primes [-13, 157] support 9
+ q 4803 W 4035721 signed primes [1117, 3613] support 9
+ hits []
+ q 5939 W 2325 signed primes [3, 5, 5, -31] support 45
+ q 5939 W 4990245 signed primes [3, 5, -13, 157, -163] support 243
+ hits []
+ q 2407 W 1442 signed primes [2, 7, -103] support 27
+ q 2407 W 2022482 signed primes [2, 7, -11, 23, -571] support 243
+ hits []
+ q 2491 W 1463 signed primes [7, -11, 19] support 27
+ q 2491 W 2093063 signed primes [7, -103, -2903] support 21
+ hits []
+ q 5375 W 2184 signed primes [2, 2, 2, 3, 7, -13] support 189
+ q 5375 W 4516344 signed primes [2, 2, 2, 3, 3, 3, 7, -29, -103] support 754
+ hits []
+ q 8175 W 2884 signed primes [2, 2, 7, -103] support 45
+ q 8175 W 6869044 signed primes [2, 2, 7, -13, -113, 167] support 353
+ hits []
+ q 6267 W 2407 signed primes [-29, 83] support 9
+ q 6267 W 5265847 signed primes [5265847] support 3
+ hits []
+ q 2243 W 1401 signed primes [3, 467] support 9
+ q 2243 W 1884681 signed primes [3, 3, 3, -29, -29, 83] support 105
+ hits []
+ q 2451 W 1453 signed primes [-1453] support 3
+ q 2451 W 2059453 signed primes [-11, -187223] support 9
+ hits []
+ q 3583 W 1736 signed primes [2, 2, 2, 7, -31] support 63
+ q 3583 W 3010616 signed primes [2, 2, 2, 7, -37, -1453] support 133
+ hits []
+ q 8263 W 2906 signed primes [2, -1453] support 9
+ q 8263 W 6942986 signed primes [2, 3471493] support 9
+ hits []
+ q 6443 W 2451 signed primes [3, 19, -43] support 27
+ q 6443 W 5413731 signed primes [3, 1804577] support 9
+ hits []
+ q 1511 W 1218 signed primes [2, 3, 7, -29] support 77
+ q 1511 W 1269618 signed primes [2, 3, 7, 19, -37, -43] support 461
+ hits []
+ q 2803 W 1541 signed primes [23, -67] support 9
+ q 2803 W 2355221 signed primes [-11, 19, 59, -191] support 81
+ hits []
+ q 475 W 959 signed primes [7, 137] support 9
+ q 475 W 399119 signed primes [7, 23, -37, -67] support 81
+ hits []
+ q 8967 W 3082 signed primes [2, 23, -67] support 27
+ q 8967 W 7534522 signed primes [2, 3767261] support 9
+ hits []
+ q 6639 W 2500 signed primes [2, 2, 5, 5, 5, 5] support 45
+ q 6639 W 5578420 signed primes [2, 2, 5, 23, -67, -181] support 389
+ hits []
+ q 7851 W 2803 signed primes [-2803] support 3
+ q 7851 W 6596803 signed primes [-229, -28807] support 9
+ hits []
+ q 3019 W 1595 signed primes [5, -11, -29] support 27
+ q 3019 W 2536715 signed primes [5, -181, -2803] support 27
+ hits []
+ q 5619 W 2245 signed primes [5, -449] support 9
+ q 5619 W 4721365 signed primes [5, -11, -85843] support 27
+ hits []
+ q 5699 W 2265 signed primes [3, 5, 151] support 21
+ q 5699 W 4788585 signed primes [3, 3, 3, 5, -79, -449] support 189
+ hits []
+ q 1155 W 1129 signed primes [-1129] support 3
+ q 1155 W 970489 signed primes [-13, -74653] support 9
+ hits []
+ q 3691 W 1763 signed primes [41, -43] support 9
+ q 3691 W 3101363 signed primes [41, -67, -1129] support 27
+ hits []
+ q 5671 W 2258 signed primes [2, -1129] support 9
+ q 5671 W 4765058 signed primes [2, 2382529] support 9
+ hits []
+ q 8207 W 2892 signed primes [2, 2, 3, -241] support 45
+ q 8207 W 6895932 signed primes [2, 2, 3, -509, -1129] support 127
+ hits []
+ q 2099 W 1365 signed primes [3, 5, 7, -13] support 81
+ q 2099 W 1763685 signed primes [3, 3, 5, 7, -11, -509] support 309
+ hits []
+ q 5879 W 2310 signed primes [2, 3, 5, 7, -11] support 237
+ q 5879 W 4939830 signed primes [2, 3, 3, 5, 7, 7841] support 255
+ hits []
+ q 6719 W 2520 signed primes [2, 2, 2, 3, 3, 5, 7] support 299
+ q 6719 W 5645640 signed primes [2, 2, 2, 3, 5, 7, -11, -13, 47] support 3323
+ hits []
+ q 1675 W 1259 signed primes [-1259] support 3
+ q 1675 W 1407419 signed primes [-13, -108263] support 9
+ hits []
+ q 1831 W 1298 signed primes [2, -11, 59] support 27
+ q 1831 W 1538498 signed primes [2, -13, 47, -1259] support 81
+ hits []
+ q 6711 W 2518 signed primes [2, -1259] support 9
+ q 6711 W 5638918 signed primes [2, -241, -11699] support 27
+ hits []
+ q 3339 W 1675 signed primes [5, 5, -67] support 15
+ q 3339 W 2805595 signed primes [5, -13, -17, 2539] support 81
+ hits []
+ q 3959 W 1830 signed primes [2, 3, 5, -61] support 81
+ q 3959 W 3326550 signed primes [2, 3, 5, 5, -67, -331] support 405
+ hits []
+ q 10039 W 3350 signed primes [2, 5, 5, -67] support 45
+ q 10039 W 8435270 signed primes [2, 5, 843527] support 27
+ hits []
+ q 9995 W 3339 signed primes [3, 3, 7, -53] support 45
+ q 9995 W 8398299 signed primes [3, 7, -13, -30763] support 81
+ hits []
+ q 8651 W 3003 signed primes [3, 7, -11, -13] support 81
+ q 8651 W 7269003 signed primes [3, 3, 7, 7, -53, -311] support 225
+ hits []
+ q 9907 W 3317 signed primes [-31, 107] support 9
+ q 9907 W 8324357 signed primes [-103, -80819] support 9
+ hits []
+ q 10931 W 3573 signed primes [3, 3, -397] support 15
+ q 10931 W 9184773 signed primes [3, -13, -31, 71, 107] support 242
+ hits []
+ q 9731 W 3273 signed primes [3, -1091] support 9
+ q 9731 W 8176473 signed primes [3, 3, -17, -53441] support 45
+ hits []
+ q 11939 W 3825 signed primes [3, 3, 5, 5, -17] support 75
+ q 11939 W 10031745 signed primes [3, 5, -613, -1091] support 81
+ hits []
+ q 9379 W 3185 signed primes [5, 7, 7, -13] support 45
+ q 9379 W 7880705 signed primes [5, 7, 225163] support 27
+ hits []
+ q 12179 W 3885 signed primes [3, 5, 7, -37] support 81
+ q 12179 W 10233405 signed primes [3, 3, 3, 5, 7, 7, 7, -13, -17] support 1323
+ hits []
+ q 8675 W 3009 signed primes [3, -17, 59] support 27
+ q 8675 W 7289169 signed primes [3, 2429723] support 9
+ hits []
+ q 11771 W 3783 signed primes [3, -13, -97] support 27
+ q 11771 W 9890583 signed primes [3, -17, 19, 59, -173] support 243
+ hits []
+ q 7267 W 2657 signed primes [-2657] support 3
+ q 7267 W 6106097 signed primes [6106097] support 3
+ hits []
+ q 10511 W 3468 signed primes [2, 2, 3, -17, -17] support 75
+ q 10511 W 8831868 signed primes [2, 2, 3, -277, -2657] support 127
+ hits []
+ q 4451 W 1953 signed primes [3, 3, 7, -31] support 45
+ q 4451 W 3739953 signed primes [3, 7, 178093] support 27
+ hits []
+ q 3863 W 1806 signed primes [2, 3, 7, -43] support 81
+ q 3863 W 3245886 signed primes [2, 3, 3, 3, 7, -31, -277] support 567
+ hits []
+ q 999 W 1090 signed primes [2, 5, -109] support 27
+ q 999 W 839410 signed primes [2, 5, -11, -13, 587] support 211
+ hits []
+ q 2719 W 1520 signed primes [2, 2, 2, 2, 5, 19] support 81
+ q 2719 W 2284640 signed primes [2, 2, 2, 2, 2, 5, -109, -131] support 253
+ hits []
+ q 5359 W 2180 signed primes [2, 2, 5, -109] support 45
+ q 5359 W 4502900 signed primes [2, 2, 5, 5, -37, -1217] support 213
+ hits []
+ q 635 W 999 signed primes [3, 3, 3, -37] support 21
+ q 635 W 533559 signed primes [3, -13, -13681] support 27
+ hits []
+ q 623 W 996 signed primes [2, 2, 3, 83] support 42
+ q 623 W 523476 signed primes [2, 2, 3, 3, 3, -37, -131] support 261
+ hits []
+ q 4631 W 1998 signed primes [2, 3, 3, 3, -37] support 63
+ q 4631 W 3891198 signed primes [2, 3, -17, -38149] support 81
+ hits []
+ q 1719 W 1270 signed primes [2, 5, -127] support 27
+ q 1719 W 1444390 signed primes [2, 5, 144439] support 27
+ hits []
+ q 99 W 865 signed primes [5, -173] support 9
+ q 99 W 83185 signed primes [5, -127, -131] support 19
+ hits [(6, (1, 34, 5, 173), (865, 29410, 19769402))]
+ordinary labels [27, 31, 71, 159, 863, 2271, 2847, 7903, 8479] first modular hit 97 635 [(99, 6)]
+direct 1129 [11, 26] A=1 rows (B,Q,C,d,C negative) [(11, 3, 4, 103, False), (13, 7, 2, 87, False), (29, 15, 2, 39, False), (76, 7, 11, 15, True), (77, 3, 26, 15, True), (104, 7, 15, 11, False)]
+direct 3049 [] A=1 rows (B,Q,C,d,C negative) [(43, 11, 4, 71, False), (65, 11, 6, 47, False), (278, 31, 9, 11, False)]
+exit via B (780, 33540, 25565865)
+unit ratio orbit miss 57 967
+unit ratio hit 19 73 731 183 735
+unit ratio hit 11 1 22 23 23
+ q 47 W 5814 signed primes [2, 3, 3, 17, -19] support 46
+ q 47 W 272706 signed primes [2, 3, 7, -43, -151] support 46
+ hits [(1, (6, 323, 7, 3), (5814, 2924334, 157426647)), (6, (1, 494, 9, 646), (5814, 2872116, 7406548916)), (2, (1, 2114, 45, 129), (5805, 12271770, 6329233554))]

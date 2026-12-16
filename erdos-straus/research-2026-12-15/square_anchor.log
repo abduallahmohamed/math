@@ -1,0 +1,11 @@
+12 shortcuts and 15 early tests miss 821209 outside row (2, 3, 107115, 18, 3802, 5951) (1003315126011210, 205308, 7330522140)
+q 3 core 1 missing squares []
+q 7 core 4 missing squares []
+q 11 core 45 missing squares []
+q 23 core 72 missing squares [16]
+exception d 260089 R factors [5419] unrestricted (1, 4, 16257, 707, 1, 23) (65028, 735531692, 2989384679211)
+exception Q 716809 R factors [37, 9283] unrestricted (2, 4, 111, 5, 9283, 23) (2954437248468, 185660, 5152065)
+minimum of j,k,C over all A dividing F 821209 2 example (2, 3, 34699, 2, 34220, 17351)
+minimum of j,k,C over all A dividing F 1124403289 3 example (2, 1, 197, 18, 15695985, 11)
+local certificate only T 2 L mod 35 22 B 48 lines 33 step digits 38 anchor s 3381893804236702757
+local certificate only T 2 L mod 35 12 B 48 lines 33 step digits 38 anchor s 2327797034085003197

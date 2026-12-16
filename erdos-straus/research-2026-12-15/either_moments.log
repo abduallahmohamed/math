@@ -1,0 +1,27 @@
+size test fails at all 27 labels (308, 11935, 57335740)
+p Qcount retained exits 73 2 4
+p Qcount retained exits 97 3 3
+p Qcount retained exits 241 2 3
+p Qcount retained exits 1201 4 4
+p Qcount retained exits 2521 4 2
+p Qcount retained exits 3049 8 8
+p r Q M size 1672609 37 131 54777945 28
+order, peak, half 10 3 5
+u k pairs coefficients 1 (3, 1, [120])
+u k pairs coefficients 99 (3, 0, [0])
+order, peak, half 26 6 13
+order, peak, half 130 28 65
+opposite exits [(7, 131)]
+p r Q M size 1672609 37 2351 983075940 560
+order, peak, half 10 5 5
+u k pairs coefficients 1 (3, 0, [0])
+u k pairs coefficients 628 (5, 0, [0, 0])
+u k pairs coefficients 1326 (5, 1, [1264, 960])
+order, peak, half 50 16 25
+order, peak, half 94 28 47
+order, peak, half 470 118 235
+order, peak, half 2350 560 1175
+opposite exits [(14351, 2351)]
+p r Q M size 49993 5 43 537425 17
+normalized cancellation (17, 2, [0, 30, 13, 0, 30, 13, 0, 30])
+opposite exits [(407, 43), (23711, 43)]
