@@ -1,6 +1,10 @@
 # A sharp gap above multiples of the input in an Erdős–Straus parametrization
 
-Abduallah Mohamed · 15 December 2026 · Research note
+[Abduallah Mohamed](https://orcid.org/0000-0002-6074-6010) · 15 December 2026 · Preprint
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25270345.svg)](https://doi.org/10.5281/zenodo.25270345)
+
+Cite [this version on Zenodo](https://doi.org/10.5281/zenodo.25270346). The paper, LaTeX source and Lean proof in this deposit are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Three-page paper](paper.pdf) · [Lean proof](RowGap.lean) · [LaTeX source](paper.tex)
 
