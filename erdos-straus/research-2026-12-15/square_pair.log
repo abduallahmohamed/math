@@ -1,0 +1,8 @@
+N M J T 333 5000 9 55 Counter({'divisors': 1014097, 'before offset check': 103856, 'no compatible scaling': 102500, 'targets': 35779, 'over bound': 1066})
+matched primes 196 witness tuples 310
+budget 1 numerator only, either, both, product limited 160 160 160 160
+budget 3 numerator only, either, both, product limited 178 189 189 189
+budget 5 numerator only, either, both, product limited 178 191 193 191
+budget 7 numerator only, either, both, product limited 178 191 194 191
+budget 9 numerator only, either, both, product limited 180 193 196 193
+gain 974733769 (1, 3, 47, 2704, 5, 164, 231) (243683500, 1028316102714000, 16864380087857463600)

@@ -1,0 +1,4 @@
+'PrefixExit.large_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrefixExit.upper_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrefixExit.pattern_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrefixExit.q_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

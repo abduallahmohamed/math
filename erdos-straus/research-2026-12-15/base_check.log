@@ -1,0 +1,15 @@
+sieve small valid across 28 sides 1507
+trim 0 flagged, exact, prime flagged, prime exact 2 0 1 0
+trim 1 flagged, exact, prime flagged, prime exact 2 0 1 0
+sieve log valid across 28 sides 2355551
+trim 0 flagged, exact, prime flagged, prime exact 991 46 112 6
+trim 1 flagged, exact, prime flagged, prime exact 991 46 112 6
+p q ratio numerator denominator unused earlier sides 39095344993 51 1679 176821 1679 [2]
+p q ratio numerator denominator unused earlier sides 58007794993 51 6989 9943 10643 [2, 6]
+p q ratio numerator denominator unused earlier sides 59527754161 51 1679 269233 1679 [2]
+p q ratio numerator denominator unused earlier sides 66923694697 51 2921 116521 2507 [2, 6]
+p q ratio numerator denominator unused earlier sides 74911736857 51 1271 591247 1271 [6]
+p q ratio numerator denominator unused earlier sides 94452291841 51 21289 40319 1403 [2, 6]
+first among selected {0: 325, 1: 8} one-base example (1469013121, 43, (1, 6, 1, 367253291, (73, 33317, 151)))
+outside K=55 k r p first q family parameters 77 24733 825743097961 (7, 1, 1, 62, 9, 3329609266)
+outside K=55 k r p first q family parameters 3987 1221193 40771103021401 (15, 1, 1, 374651759, 24976784, 27206)

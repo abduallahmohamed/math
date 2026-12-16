@@ -1,0 +1,4 @@
+parent,a,Y:h,total degree,nonzero choices 143271361 154804990268161 {11: 45, 22: 1, 23: 3} 26 {}
+parent,a,Y:h,total degree,nonzero choices 159847921 194333024253601 {11: 45, 22: 1, 23: 3} 26 {}
+parent,a,Y:h,total degree,nonzero choices 179156881 321850767576241 {11: 1665, 13: 1, 22: 1, 23: 93, 26: 105} 30 {5: 4, 29: 4}
+parent,a,Y:h,total degree,nonzero choices 200833921 7924741377841 {11: 45, 13: 1, 22: 1, 23: 93, 26: 105} 30 {5: 4, 29: 1}

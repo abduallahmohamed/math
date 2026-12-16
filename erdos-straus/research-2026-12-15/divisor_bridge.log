@@ -1,0 +1,9 @@
+p 169807029841 T factors [3, 3, 13, 2902684271]
+input 169807029841 d 23 F1 True restricted F6 rows [(2, 1, 7382914341, 2, 21225878733, 3691457171), (2, 3, 22148743067, 1018, 13900379, 21757115)]
+input 169807029841 d 35 F1 True restricted F6 rows []
+input 169807029841 d 43 F1 False restricted F6 rows [(2, 1, 3949000694, 1, 42451757471, 3949000695)]
+input 39769 rows 6 all sources [51, 65, 85, 833, 905, 1810]
+stress 82282489 A 1 min(j,k) 8 example (2, 1, 356251, 11492, 1790, 31)
+stress 82282489 A 2 min(j,k) 9 example (2, 2, 60703, 855, 12030, 71)
+stress 82282489 A 3 min(j,k) 6 example (2, 3, 8020, 113, 60703, 71)
+stress 82282489 A 6 min(j,k) 5 example (2, 6, 4148697, 9, 380938, 460967)

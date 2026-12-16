@@ -1,0 +1,5 @@
+stop after four hit/miss combinations; shifts checked 66
+N/M results and p,nu,L,J,q [((False, False), (27420121, 17, 136, 1, 743)), ((False, True), (285673441, 47, 1504, 3, 8351)), ((True, False), (27420121, 17, 272, 2, 1559)), ((True, True), (1785863641, 17, 272, 2, 1319))]
+multiple choices control p,nu,primes,shifts 6541736041 17 13 11
+miss control W, factors, signed reach 6855216 (2, 2, 2, 2, 3, 17, 31, 271) 367
+miss control W, factors, signed reach 5093287476 (2, 2, 3, 31, 61, 389, 577) 433

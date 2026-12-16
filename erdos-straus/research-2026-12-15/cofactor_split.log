@@ -1,0 +1,4 @@
+p 4343329 lift 1306 s 92693 narrow [] all shifts []
+p 33879073 lift 199 s 723029 narrow [(1, 11, (223, 88, 96248, 432, 1))] all shifts [(11, (223, 88, 96248, 432, 1))]
+AD=8 with D=2 (543, 4, 135746, 250, 2)
+finite repartition check, final k 999 first hits by family [(1, 44)]

@@ -1,0 +1,54 @@
+mod 5 73 (27, 23) error 5 (7, 3) (20, 220, 4015)
+mod 5 97 (23, 27) error 125 (3, 7) (25, 850, 16490)
+two orders 70 (7, 7) error 4
+two orders 69 (15, 15) error 0
+greedy steps, sink, error (5, (115, 59), 1113)
+3049 predecessor (219, 527) target (47, 11) r,t,ratio 43 3 30
+3049 predecessor (131, 71) target (71, 11) r,t,ratio 15 1 10
+3049 predecessor (39, 20007) target (31, 1391) r,t,ratio 2 2327 1
+3049 predecessor (31, 71) target (11, 31) r,t,ratio 5 2 0
+p, original seed, strict seed 73 (407, 527) (655, 1047)
+targets, edges, positive errors, equal, positive multiples (8, 34, 34, 1, 5)
+target 7 3 strict i,j,r,k,t 74 2 5 2 20
+target 7 23 strict i,j,r,k,t 74 2 5 2 19
+target 11 23 strict i,j,r,k,t 75 2 7 1 14
+target 15 3 strict i,j,r,k,t 68 1 11 2 10
+p, original seed, strict seed 97 (567, 751) (871, 1423)
+targets, edges, positive errors, equal, positive multiples (10, 44, 44, 0, 2)
+target 3 7 strict i,j,r,k,t 105 1 5 1 28
+target 3 167 strict i,j,r,k,t 105 1 5 1 20
+target 7 15 strict i,j,r,k,t 92 3 13 2 11
+target 15 15 strict i,j,r,k,t 94 6 7 2 19
+target 39 7 strict i,j,r,k,t 82 5 17 2 9
+p, original seed, strict seed 241 (1695, 2431) (2167, 3839)
+targets, edges, positive errors, equal, positive multiples (8, 44, 44, 0, 1)
+target 7 71 strict i,j,r,k,t 224 15 31 2 13
+target 11 23 strict i,j,r,k,t 265 1 7 1 60
+target 23 23 strict i,j,r,k,t 257 0 11 2 39
+target 155 23 strict i,j,r,k,t 246 0 11 1 42
+p, original seed, strict seed 3049 (82799, 153407) (27439, 110199)
+targets, edges, positive errors, equal, positive multiples (30, 196, 195, 0, 0)
+target 11 31 strict i,j,r,k,t 3405 15 17 1 1216
+target 11 167 strict i,j,r,k,t 3405 15 17 1 1214
+target 11 1391 strict i,j,r,k,t 3405 15 17 1 1196
+target 19 9527 strict i,j,r,k,t 3410 11 13 1 1408
+target 31 71 strict i,j,r,k,t 3415 0 11 2 1881
+target 31 1391 strict i,j,r,k,t 3415 0 11 2 1851
+target 47 11 strict i,j,r,k,t 3373 8 43 2 482
+target 71 11 strict i,j,r,k,t 3397 11 13 2 1592
+target 119 71 strict i,j,r,k,t 3404 0 11 2 1883
+target 175 479 strict i,j,r,k,t 3362 15 31 2 665
+target 207 291 strict i,j,r,k,t 3393 0 11 2 1880
+target 231 71 strict i,j,r,k,t 3327 33 41 2 505
+target 391 11 strict i,j,r,k,t 3330 8 43 2 484
+target 559 71 strict i,j,r,k,t 3286 33 41 2 507
+target 2231 71 strict i,j,r,k,t 3140 0 11 2 1931
+least factor exact and loose 120121 (1581, 52291, []) (1581, 101848, [(35, 1279, 589, 31)])
+alternative 31 3 23 (30038, 117658846, 10821821011)
+alternative 3 79 59 (30031, 1207546510, 284973859190)
+shared predecessor 97 (23, 567) winning slope 28 losing slope 27
+shared predecessor 337 (23, 3287) winning slope 164 losing slope 163
+small orientation, shared only 1672609 37 (11301, 1047000, [])
+shared after swap 400096437671 131
+shared after swap 194942579 2351
+alternative 41 (418200, 3662229675, 3266921767718440) (1881582, 38, 41, 2, 38461319)

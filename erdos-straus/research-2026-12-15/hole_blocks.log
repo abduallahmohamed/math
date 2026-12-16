@@ -1,0 +1,11 @@
+dense p q f H C t missing first cut class 27420121 71 6 342 5011 36 [25, 54] whole
+dense p q f H C t missing first cut class 112098529 107 2 1881 1594171 106 [59, 78] prime
+dense p q f H C t missing first cut class 1433771161 79 6 2530 141677 26 [4, 13, 20, 62, 65, 73] whole
+dense p q f H C t missing first cut class 3139798489 59 2 21 735111551 56 [58] prime
+dense p q f H C t missing first cut class 4126975609 83 6 357 2890039 10 [16, 26] whole
+dense p q f H C t missing first cut class 73178774761 59 2 645 334693621 54 [58] whole
+trimmed small branches [('miss', 11044), ('prime', 501), ('three', 5), ('whole', 5782)]
+examples [('miss', (73, 3, 6, (19, 19, 1, 1, 1))), ('prime', (1297, 27, 2, (8755, 5, 1751, 10, 3))), ('three', (22129, 35, 2, (193629, 3, 64543, 20, 3))), ('whole', (73, 3, 2, (55, 55, 1, 0, 2)))]
+K 55 plain, trimmed (old, new, extra branches) 206 209 14 201 201 4
+K 95 plain, trimmed (old, new, extra branches) 328 329 25 326 326 11
+K 143 plain, trimmed (old, new, extra branches) 333 333 26 333 333 19

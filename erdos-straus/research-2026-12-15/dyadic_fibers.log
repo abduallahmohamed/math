@@ -1,0 +1,5 @@
+457 31 v A |lambda| delta 5 1 2 0 P [1, 30] Q []
+4057 31 v A |lambda| delta 5 1 2 0 P [1, 7, 11, 15] Q []
+2521 23 v A |lambda| delta 11 2 5 3 P [1, 3, 7, 21] Q [83]
+sharp simultaneous miss 2617 71 2 [{1, 3}, {21, 7}] other row (656, 245344, 642065248)
+no shared negative 39153721 9788448 694978548 (9788432, 54784982733552, 86998537027064907)

@@ -1,0 +1,13 @@
+independent brute checks passed
+L, all (x,y,c,m,n,s) 11 [(9, 4, 1, 1, 2, 13)]
+L, all (x,y,c,m,n,s) 13 [(2, 9, 2, 1, 1, 11)]
+L, all (x,y,c,m,n,s) 19 []
+L, all (x,y,c,m,n,s) 6859 []
+L, all (x,y,c,m,n,s) 2476099 []
+cutoff for the 19 example 6131066257801
+start,error,prime (151, 39) 400 2
+p,f,Q,R,denominators 19801 143 31 554 (4986, 690561, 3038621858)
+start,error,prime (151, 66810104919) 1789605438604 2
+p,f,Q,R,denominators 42992302510081 143 66810104911 1194230625284 (10748075627556, 3231360271196955275746266, 30871915177412640263953530500502912788)
+start,error,prime (155, 1163) 25113 3
+p,f,Q,R,denominators 36433 143 1151 4572 (9144, 2329688, 381948853068)

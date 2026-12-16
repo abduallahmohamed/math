@@ -1,0 +1,11 @@
+p,U,t,row,equality 409 22 11 (71, 5, 66, 1, 22) False
+p,U,t,row,equality 2953 102 51 (143, 5, 138, 1, 153) False
+p,U,t,row,equality 7393 822 137 (55, 2, 53, 1, 959) True
+defect-one label 279 triple (27, 140, 2)
+p,U,t,row,equality 2192257 313182 17399 (2047, 32, 2015, 1, 17399) True
+defect-one label 34815 triple (63, 1088, 32)
+p,U,t,row,equality 1201 94 1 (3, 1, 53, 18, 17) False
+p,U,t,row,equality 1201 22 11 (159, 4, 155, 1, 77) False
+p=1201 F2 rows, rows retaining 47 7 0
+root does not divide quotient 1153 236 (27, 35, 4, 5, 171)
+signed displacements (i>0,j>0), counts [((False, False), 6), ((False, True), 40), ((True, False), 13), ((True, True), 47)]

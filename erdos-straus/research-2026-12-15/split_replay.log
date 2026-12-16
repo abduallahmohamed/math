@@ -1,0 +1,3 @@
+profile 3 2 X 500000 Counter({'h': 16, 'intervals': 16, 'systems': 12}) hits 6 [(4, 1, 13, 11), (4, 1, 13, 583), (5, 3, 13, 11)]
+profile 4 8 X 500000 Counter({'h': 17, 'systems': 12, 'intervals': 12}) hits 1 [(7, 47, 13, 187)]
+profile 2 15 X 100000000000 Counter({'intervals': 21567, 'h': 9643, 'systems': 72}) hits 0 []

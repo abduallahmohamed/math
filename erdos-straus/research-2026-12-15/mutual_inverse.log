@@ -1,0 +1,13 @@
+small inverse controls, successful sufficient tests [('endpoint', 32), ('lift', 552), ('swap', 139)]
+p, nu,a,b,c, lift/swap 601 7 1 1 0 [('endpoint', (1, 86, 8))]
+p, nu,a,b,c, lift/swap 73 5 2 3 1 [('lift', (2, 15, 3)), ('swap', (2, 5, 8))]
+p, nu,a,b,c, lift/swap 13729 17 7 5 2 [('lift', (7, 404, 5))]
+p, nu,a,b,c, lift/swap 3049 11 9 5 4 [('swap', (9, 11, 31))]
+p, nu,a,b,c, lift/swap 5569 13 8 5 3 [('lift', (8, 143, 5))]
+p, nu,a,b,c, lift/swap 4868004216435361 43 13 10 3 []
+p, nu,a,b,c, lift/swap 55321322281 17 12 10 7 []
+K,J and first cube hit 3254195429 32541954283 13 h 259 (20, 213595839, 13) [(1, 1, 2776745906, 13, 5)]
+all triples, with either label divisible by nu 75 3
+no label divisible by 11 at p=2521 [(2, 29, 44), (2, 87, 15)]
+negative expansions through 3 digits [(2, 32), (3, 296)]
+negative expansion for 259 [213595839, 13, 20]

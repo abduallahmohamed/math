@@ -1,0 +1,8 @@
+nonresidue count, all profiles after removing 1 4 [(3, 17, 23, 27), (13, 17, 23, 37)]
+nonresidue count, all profiles after removing 1 5 [(3, 3, 7, 37, 37), (3, 17, 17, 23, 27), (7, 13, 13, 27, 27), (13, 17, 17, 23, 37)]
+nonresidue count, all profiles after removing 1 6 []
+closure, states, eligible, maximum 319 10 5
+p,U,alpha,beta,J,prime factors,missing 18553 3718 37 201 1003 [17, 37, 59] [7, 9, 11, 13, 21, 27, 33, 39]
+p,U,alpha,beta,J,prime factors,missing 8859481 1854310 412069 9 43 [7, 37, 37, 43, 43] [33, 39]
+positive control 859369897 [7, 37, 37, 43, 43, 97] 33 ((2, 2, 132793, 5, 21484571, 26559), (4903565726780657038582, 214845710, 14265003184015))
+positive control 859369897 [7, 37, 37, 43, 43, 97] 39 ((1, 5, 2531281, 2, 17, 1265643), (215158885, 146092882490, 73960427536433938))

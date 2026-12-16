@@ -1,0 +1,12 @@
+fixed t comparisons, nonempty, empty 144 2099
+p, least nonsquare, solutions at d=nu, all d 577 5 [(7, 29, 201), (87, 3, 241), (447, 1, 385), (5607, 1, 5549)] [5, 7, 29, 73, 74, 79, 101]
+p, least nonsquare, solutions at d=nu, all d 601 7 [] [11, 14, 19, 29, 38, 41, 51, 161]
+p, least nonsquare, solutions at d=nu, all d 1201 11 [(159, 1, 89)] [11, 17, 34, 53, 62, 77]
+p, least nonsquare, solutions at d=nu, all d 2521 11 [(27, 4, 74)] [11, 19, 29, 47, 53, 326]
+primitive form without d-witness 313 14 congruence remainder 336
+primitive form without d-witness 25801 14 congruence remainder 0
+exponent-two hits 97 [(2, 1)]
+exponent-two hits 313 [(1, 1), (2, 1), (9, 1), (36, 1)]
+exponent-two hits 3361 []
+subgroup near miss 313 16 16 [1, 3, 5, 7, 11, 13]
+subgroup near miss 457 5 20 [1, 3, 7, 11, 13, 17]

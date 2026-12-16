@@ -1,0 +1,20 @@
+small plus, c=1 and b>=2 5 4 []
+small plus, c=1 and b>=2 10 3 []
+small plus, c=1 and b>=2 26 3 []
+minimum sign checks and reductions {-1: 15, 1: 15, 'w': 8, 'h': 5} nonminimum failures [(313, 8, 1, 167, -1), (601, 14, 1, 15, 1)]
+rigid 2857 147 83 5207 u,b,t,w,h,k,S 21 7 136 4 248 12 5 transfer []
+rigid 5359609 63871 5555 61688279 u,b,t,w,h,k,S 2777 23 1930 2 22214 8 21 transfer [7, 23, 155351, 510439]
+product two 409 39
+product two 17977 7191
+product two 5359609 510439
+lift 46 admissible forms 55 d,N,M,h [(1, 1, 49, 1), (5, 15, 15, 117), (17, 153, 153, 21), (85, 85, 2975, 85)]
+lift 17 admissible forms 55 d,N,M,h [(1, 1, 49, 1), (5, 15, 15, 1521), (17, 153, 153, 21), (85, 85, 2975, 85)]
+large factor 68947008228289 405570636637 46 83 276895615375 9857
+large factor 3806300496817009 22390002922453 17 1392311 911266831 2
+L=0 control 937 67 7 135
+real neighbor 68947008228289 1 14 [(83, 3, 1, 83)]
+real neighbor 68947008228289 -1 0 []
+neighbor model 46 7 55
+real neighbor 3806300496817009 1 20 [(257, 3, 1, 257)]
+real neighbor 3806300496817009 -1 0 []
+neighbor model 17 5 55

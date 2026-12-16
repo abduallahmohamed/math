@@ -1,0 +1,6 @@
+p mod 11, lists (10 reduced mod two), t=3 successes 1 [(6,)] []
+p mod 11, lists (10 reduced mod two), t=3 successes 3 [(3, 6), (6, 6, 6), (7,)] []
+p mod 11, lists (10 reduced mod two), t=3 successes 4 [] []
+p mod 11, lists (10 reduced mod two), t=3 successes 5 [] []
+p mod 11, lists (10 reduced mod two), t=3 successes 9 [(3, 3, 6), (3, 6, 6, 6), (3, 7), (6, 6, 6, 6, 6), (6, 6, 7), (6, 9), (10,)] [(3, 3, 6), (3, 6, 6, 6), (6, 6, 6, 6, 6), (6, 6, 7), (6, 9)]
+Q=19 lists [(2, 11), (3,), (3, 3, 3, 13, 13), (3, 3, 3, 17), (3, 3, 13), (3, 9, 13, 13), (3, 9, 17), (8, 13, 13), (8, 17), (9, 13)]

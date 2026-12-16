@@ -1,0 +1,6 @@
+Quotient175.progression (p : ℕ) (hp : p % 72800 = 54321) :
+  ∃ x y z, 0 < x ∧ 0 < y ∧ 0 < z ∧ 4 * x * y * z = p * (x * y + x * z + y * z)
+'Quotient175.progression' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quotient175.three_lifts (p : ℕ) (h₁ : p % 416 = 241) (h₂ : p % 7 = 1) (h₃ : p % 3 = 1)
+  (hv : p % 25 = 6 ∨ p % 25 = 11 ∨ p % 25 = 21) : Solved p
+'Quotient175.three_lifts' depends on axioms: [propext, Classical.choice, Quot.sound]

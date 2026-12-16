@@ -1,0 +1,11 @@
+base and auxiliary bits 9321 43808 53129
+direct powering controls 100
+factor and exact rank 1847 462
+factor and exact rank 7853 1309
+factor and exact rank 23649249181 11824624591
+orbit and anchor 35 1153 -361 bits of F,G 53894 53888
+CRT representative 7007681273041 local counts [2, 2, 3, 5, 10, 8, 2, 19, 23, 41, 71]
+large primes q checked 332 minimum slack, q, upper bound (4133, 4133, 0)
+orbit and anchor 145 9 311 bits of F,G 92654 92662
+CRT representative 59052546001 local counts [2, 2, 3, 5, 10, 8, 2, 19, 23, 41, 71]
+large primes q checked 332 minimum slack, q, upper bound (4133, 4133, 0)

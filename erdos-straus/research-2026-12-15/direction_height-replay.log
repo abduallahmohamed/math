@@ -1,0 +1,14 @@
+L,number of rays 1 3
+L,number of rays 2 5
+L,number of rays 3 7
+L,number of rays 6 15
+L,number of rays 12 31
+p s q hits 241 7 23 1
+p s q hits 313 7 11 1
+p s q hits 457 11 31 0
+p s q hits 1201 1 3 0
+p s q hits 3049 11 3 2
+p s q hits 20521 29 3 1
+p s q hits 555361 11 3 0
+p,s,q,cap L=0,1,2,6,12 9264103016401 11 27 [467595, 337188, 280990, 201508, 176734]
+p,s,q,cap L=0,1,2,6,12 9264103016401 23 87 [319167, 227008, 186452, 125075, 95428]

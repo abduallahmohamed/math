@@ -1,0 +1,18 @@
+rigorous lower product bound rounded down 0.400629391
+p Q prime shifts, unchanged, N only lost, M only lost, both lost 101641 1000 37 18 2 4 13
+p Q prime shifts, unchanged, N only lost, M only lost, both lost 101641 10000 280 121 45 46 68
+p Q prime shifts, unchanged, N only lost, M only lost, both lost 101641 100000 2225 951 346 328 600
+small independently enumerated [((2, 'matches'), 557), ((2, 'misses'), 497), ((2, 'tests'), 644), ((6, 'matches'), 354), ((6, 'misses'), 442), ((6, 'tests'), 644)]
+delayed 13460111809 47 51
+delayed 19714348369 35 47
+delayed 21459427609 39 47
+delayed 38622361969 35 43
+delayed 86786161081 47 51
+selected primes 333 unit pair first success delayed or lost by 143 5
+shift limit 31 any F2, F6, union 0 0 0
+shift limit 31 unit F2, F6, union 0 0 0
+shift limit 55 any F2, F6, union 292 316 333
+shift limit 55 unit F2, F6, union 290 315 333
+shift limit 143 any F2, F6, union 332 333 333
+shift limit 143 unit F2, F6, union 332 333 333
+common loss factor on evaluated pairs 10050 1938

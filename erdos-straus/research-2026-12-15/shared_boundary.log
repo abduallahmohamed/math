@@ -1,0 +1,10 @@
+h=1 guard 348769 (3, 23)
+Pell 1 p mod 24 17 S 28
+Pell 2 p mod 24 1 S 41328
+Pell 3 p mod 24 17 S 48015100
+Pell 4 p mod 24 1 S 55420360128
+Pell 5 p mod 24 17 S 63955420452028
+Pell 6 p mod 24 1 S 73804512448220400
+prime lift 30700313741155249 S 930425316437 first (3, 1240567088583)
+one-sided 2689 71 (435, 79) miss N 151 content 10
+one-sided 1129 41 (19, 423) miss M 95 content 654

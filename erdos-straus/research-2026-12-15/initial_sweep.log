@@ -1,0 +1,12 @@
+p 73 start (215, 2303) states 27
+first exit after 14 grid moves (103, 1103) r,b,t 11 2 24 target 15 3 (22, 110, 4015)
+all small-orientation hits reachable 4
+p 97 start (287, 3815) states 36
+first exit after 14 grid moves (175, 2183) r,b,t 17 2 31 target 39 7 (34, 85, 16490)
+all small-orientation hits reachable 5
+p 241 start (719, 23039) states 90
+first exit after 58 grid moves (255, 9247) r,b,t 31 2 73 target 7 71 (62, 2139, 1030998)
+all small-orientation hits reachable 4
+p 3049 start (9143, 3694175) states 1143
+first exit after 853 grid moves (2319, 1188159) r,b,t 11 2 27001 target 2231 71 (1320, 1804, 165011880)
+all small-orientation hits reachable 15

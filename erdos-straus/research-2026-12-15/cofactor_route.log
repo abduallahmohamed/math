@@ -1,0 +1,10 @@
+p, arc lengths, smaller exits, largest chosen j 73 [3, 6, 7, 8] 4 0
+p, arc lengths, smaller exits, largest chosen j 97 [3, 6, 7, 8] 5 0
+p, arc lengths, smaller exits, largest chosen j 241 [3, 6, 7, 8] 4 0
+p, arc lengths, smaller exits, largest chosen j 1033 [3, 6, 7, 8] 22 1
+p, arc lengths, smaller exits, largest chosen j 1201 [3, 6, 7, 8] 7 0
+p, arc lengths, smaller exits, largest chosen j 2521 [3, 6, 7, 8] 6 0
+p, arc lengths, smaller exits, largest chosen j 3049 [3, 6, 7, 8] 15 1
+p, exit, lift, auxiliary path 5929517521 (31, 765099039) (0, 'N', 31, 1482379388) [(13, 12, 31), (31, 0, 1673654139), (1673654139, 1, 1482379388)]
+p, exit, lift, auxiliary path 3661462081 (15, 143) (0, 'M', 143, 268) [(11, 27, 268), (268, 0, 488422647), (488422647, 0, 268)]
+p, exit, lift, auxiliary path 67424628049 (35, 215) (0, 'M', 215, 627) [(19, 596, 627), (627, 0, 5780021942), (5780021942, 0, 627)]

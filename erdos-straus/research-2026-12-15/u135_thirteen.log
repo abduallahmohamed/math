@@ -1,0 +1,32 @@
+row 39 kernel [1, 2, 4, 5, 8, 10, 11, 16, 20, 22, 25, 32] 20 misses 25 alone, W mod 39 = 20
+w 4
+level 1 new classes [1, 2, 5, 6, 7, 8, 11]
+  1 f 4679 content 0 h 184304640 slope 1 prime 2
+  2 f 39 content 40 h 32 slope 1 prime 2
+  5 f 39 content 40 h 5 slope 1 prime 5
+  6 f 39 content 40 h 2 slope 1 prime 2
+  7 f 39 content 40 h 50 slope 1 prime 2
+  8 f 39 content 40 h 8 slope 1 prime 2
+  11 f 39 content 40 h 20 slope 1 prime 2
+level 2 new classes [152]
+  152 f 11999 content 10 h 100 slope 1 prime 2
+level 3 new classes []
+level 4 new classes [25132, 28142]
+  25132 f 174795 content 0 h 57916881191 slope 1 prime 13
+  28142 f 419 content 0 h 334135853025 slope 1 prime 3
+w 7
+level 1 new classes [1, 2, 5, 6, 7, 8, 11]
+  1 f 4679 content 0 h 184304640 slope 1 prime 2
+  2 f 39 content 40 h 32 slope 1 prime 2
+  5 f 39 content 40 h 5 slope 1 prime 5
+  6 f 39 content 40 h 2 slope 1 prime 2
+  7 f 39 content 40 h 50 slope 1 prime 2
+  8 f 39 content 40 h 8 slope 1 prime 2
+  11 f 39 content 40 h 20 slope 1 prime 2
+level 2 new classes [152]
+  152 f 11999 content 10 h 100 slope 1 prime 2
+level 3 new classes []
+level 4 new classes [23728, 25132, 28142]
+  23728 f 331483799 content 0 h 211107031941195 slope 1 prime 3
+  25132 f 174795 content 0 h 57916881191 slope 1 prime 13
+  28142 f 419 content 0 h 334135853025 slope 1 prime 3

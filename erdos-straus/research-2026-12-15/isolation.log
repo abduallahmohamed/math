@@ -1,0 +1,13 @@
+dominant prime controls, excluded and reused 91 2
+second test required 5892197 [(16217131, 506858, 15710273, 1, 3)]
+63 coordinates, full-miss profiles and disjoint supports checked
+first i 5 j 17 D 26
+first j 6
+independent first square checked
+m r F1-rows U E upper-e 11 38794742377 77 21124369 83089076 62104
+m r F1-rows U E upper-e 63 166641052483 83 26172925 23966432 38313
+large-d search 193 11 candidate d,z 11 2 candidate d,z 7 10 cap roots trials candidates 152 151 645 2
+small-d checks 339 label triples
+large-d search 550179982801 38794742377 cap roots trials candidates 7441100 7444858 26397027 0
+large-d search 550179982801 166641052483 cap roots trials candidates 1732319 1732464 1430053 0
+neither prime divides A B C D Q d e in either family

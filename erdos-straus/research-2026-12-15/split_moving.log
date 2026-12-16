@@ -1,0 +1,12 @@
+complete 379777 F1 F2 46 156 rows using either factor [(2, 632967, 5, 632962, 1, 18989)]
+complete 1426753 F1 F2 94 200 rows using either factor []
+complete 2654401 F1 F2 37 94 rows using either factor []
+moving split 32818254389766817 188797403 173827891 (188797403, 7933, 344744049945, 1826, 3)
+moving split 38068051561 188707 201731 (943535, 131, 6604614, 7, 11)
+root case 15289 41 [9, 32] []
+root case 15289 373 [131, 242] []
+root case 187441 5 [1, 4] [(95, 6, 23934, 252, 31)]
+root case 187441 37489 [2819, 34670] []
+split at 59: A=67, D=1, 53 forms, allowed counts below full {7: 2, 59: 58}
+reciprocity path 5-307-673-11; minimum AD (25, 29)
+dual-label control (larger A, positive J) [(False, False), (True, False), (True, True)]

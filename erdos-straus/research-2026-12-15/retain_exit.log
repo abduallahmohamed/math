@@ -1,0 +1,6 @@
+p q t w nu 409 27 11 251 7 rows [(31, 71, 'strong', False, 19), (75, 71, 'strong', True, 46)] z count 9 bound excludes both False
+p q t w nu 23689 3 109 163 11 rows [(291, 44911, 'loose', True, 2)] z count 54 bound excludes both False
+p q t w nu 555361 11 541 2823 17 rows [] z count 257 bound excludes both False
+p q t w nu 555361 11 941 1623 17 rows [] z count 148 bound excludes both False
+p q t w nu 24552721 31 4324627 44 11 rows [] z count 1 bound excludes both True
+misses through 35 7651603322501041 d=39 works

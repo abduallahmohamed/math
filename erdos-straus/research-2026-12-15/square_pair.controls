@@ -1,0 +1,5 @@
+N M J T 375 600 5 31 Counter({'before offset check': 34553, 'no compatible scaling': 31769, 'divisors': 19726, 'targets': 1348, 'over bound': 1163})
+matched primes 373 witness tuples 1695
+budget 1 numerator only, either, both, product limited 371 371 371 371
+budget 3 numerator only, either, both, product limited 373 373 373 373
+budget 5 numerator only, either, both, product limited 373 373 373 373

@@ -1,0 +1,7 @@
+q 11 side N exceptional profiles [(2,), (2, 6), (6,)]
+q 11 side M exceptional profiles [(2, 6)]
+q 23 side N exceptional profiles [(5,), (5, 14), (14,)]
+q 23 side M exceptional profiles [(5, 14)]
+31 forced 11, possible extra nonzero classes on N: none or 5, on M: 5
+d=27 1204561 Q 28391 denominators (301147, 13435200174, 10298602463414118)
+d=27 7580161 Q 48366372151 denominators (1895047, 532028198614, 694768919204228103716558)

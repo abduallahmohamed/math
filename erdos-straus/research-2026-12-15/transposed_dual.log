@@ -1,0 +1,5 @@
+(False, False) 1166 (73, 3)
+(False, True) 32 (97, 3)
+(True, False) 40 (73, 39)
+(True, True) 52 (73, 7)
+both without shared factors 10009 19 5 2507

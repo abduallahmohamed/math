@@ -14,6 +14,8 @@ $$
 
 ## What to read
 
+**Paused 15 December 2026.** [Resume checkpoint](research-2026-12-15/README.md) covers the latest bounds, six-class coverage, failed approaches and next proof question.
+
 **15 December 2026.** [A sharp gap above multiples of the input](sharp-gap-2026-12-15/paper.pdf) proves a restriction on existing family 2 solutions. The [Lean proof](sharp-gap-2026-12-15/) includes the inequality, a construction attaining equality and a divisibility exclusion.
 
 **15 December 2026.** [One-step initial conditions for the Erdős–Straus equation at shift 167](initial-conditions-2026-12-15/paper.pdf) proves two sharp sufficient bounds for a fixed shift. The [reproduction guide](initial-conditions-2026-12-15/) includes exact prime certificates and the limits of two proposed descent rules.

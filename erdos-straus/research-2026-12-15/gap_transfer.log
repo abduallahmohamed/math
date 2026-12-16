@@ -1,0 +1,22 @@
+p=20521 retained (Q,f,s,b,B,shared,strong) [(63, 331, 5213, 1, 62, 5213, 5213), (791, 18687, 26, 377, 414, 13, 13)]
+gap exits (Q,f) [(95, 11), (335, 23), (551, 535), (659, 39), (1191, 23), (1895, 87)]
+nonidentity profiles with negatives and no direct divisor [(1, 1, 8, 8), (1, 1, 8, 9, 9), (1, 8, 9), (2, 8, 9, 9)]
+p 12841 M11 [3, 79, 149] pairs [] gap False
+p 3361 M11 [3, 3, 13, 79] pairs [(13, 9, 79), (79, 9, 13)] gap True
+p 57152617 M11 [3, 179, 541, 541] pairs [(541, 537, 541)] gap False
+p 15184860001 M11 [3, 1667, 1667, 5009] pairs [(1667, 5001, 5009)] gap False
+p 15184860001 (q,N hit,M hit) [(3, True, False), (7, True, False), (11, True, True), (15, False, False), (19, True, True), (23, False, True)]
+p 73 (q,N hit,M hit) [(3, False, True), (7, True, False), (11, True, False), (15, True, False), (19, False, False), (23, False, True)]
+p 97 (q,N hit,M hit) [(3, True, False), (7, True, True), (11, False, False), (15, True, True), (19, False, False), (23, False, False)]
+p 241 (q,N hit,M hit) [(3, False, False), (7, True, False), (11, True, False), (15, False, False), (19, False, False), (23, True, True)]
+p 1129 (q,N hit,M hit) [(3, False, True), (7, False, True), (11, True, False), (15, True, True), (19, True, False), (23, False, False)]
+p 12841 (q,N hit,M hit) [(3, False, False), (7, True, False), (11, True, False), (15, False, False), (19, False, False), (23, True, True)]
+p 20521 (q,N hit,M hit) [(3, False, False), (7, False, False), (11, True, False), (15, False, False), (19, False, False), (23, True, False)]
+p 57152617 (q,N hit,M hit) [(3, True, True), (7, False, True), (11, True, True), (15, True, False), (19, False, True), (23, True, True)]
+p 973561 (q,N hit,M hit) [(3, False, False), (7, False, False), (11, False, False), (15, False, False), (19, False, False), (23, True, False)]
+p 48152161 (q,N hit,M hit) [(3, False, False), (7, False, False), (11, False, False), (15, False, False), (19, True, False), (23, False, False)]
+p 8498755153516906321 M11 [3, 1374511, 1374511, 4123541] pairs [(1374511, 4123533, 4123541)] gap False
+p 8498755153516906321 (q,N hit,M hit) [(3, False, False), (7, False, False), (11, True, True), (15, True, False), (19, False, False), (23, True, True)]
+Q11 tight case grid 57152617 f 56730047 x 56734375 prime 541
+Q11 tight case grid 15184860001 f 15160607879 x 15160621215 prime 1667
+Q11 tight case grid 8498755153516906321 f 8498738665250819447 x 8498738665261815535 prime 1374511

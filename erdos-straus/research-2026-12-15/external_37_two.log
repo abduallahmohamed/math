@@ -1,0 +1,65 @@
+i,j,all,37 filter,41 filter 0 1 8 8 0
+i,j,all,37 filter,41 filter 1 0 4 0 0
+i,j,all,37 filter,41 filter 0 3 72 72 0
+i,j,all,37 filter,41 filter 1 2 86 5 0
+i,j,all,37 filter,41 filter 2 1 76 1 0
+i,j,all,37 filter,41 filter 3 0 66 4 4
+f,Q,D,v,required residues 479 40607 6 4 890 0
+f,Q,D,v,required residues 25343 1535 3 8 668 0
+f,Q,D,v,required residues 25787 55 7 1 224 0
+f,Q,D,v,required residues 6699255 16927 2 529 631 0
+i,j,all,37 filter,41 filter 0 5 390 390 22
+f,Q,D,v,required residues 1951 7070850623 2 122 0 66970
+f,Q,D,v,required residues 7199 20599519 5 8 0 61722
+f,Q,D,v,required residues 79359 37373439 1 80 0 58483
+f,Q,D,v,required residues 341759 395951311103 1 17088 0 2846
+f,Q,D,v,required residues 729619 15879 1 5 0 28512
+f,Q,D,v,required residues 1631783 482276558543 2 29139 0 22321
+f,Q,D,v,required residues 1634079 1158562719 10213 20 0 20025
+f,Q,D,v,required residues 1729199 877699 131 5 0 62747
+f,Q,D,v,required residues 1729199 1517717110799 33 13100 0 62747
+f,Q,D,v,required residues 16731919 1529709479 2 5255 0 15884
+f,Q,D,v,required residues 22280039 64364559 123778 5 0 50365
+f,Q,D,v,required residues 34759619 12599 105 3 0 45486
+f,Q,D,v,required residues 78992879 5380319 1019 30 0 59508
+f,Q,D,v,required residues 231752975 5711 714 2 0 28348
+f,Q,D,v,required residues 318607211 119855 681 11 0 14572
+f,Q,D,v,required residues 329940267 168727 7 131 0 53481
+f,Q,D,v,required residues 996626835 5062815 19 757 0 39746
+f,Q,D,v,required residues 1743655199 299 5 15 0 46101
+f,Q,D,v,required residues 2099066815 83775 1 616 0 60082
+f,Q,D,v,required residues 8771404191 16582175 1 17716 0 33637
+f,Q,D,v,required residues 125246346359 21619 5 1081 0 65207
+f,Q,D,v,required residues 3502810863119 241871 2 30234 0 60246
+i,j,all,37 filter,41 filter 1 4 224 12 0
+i,j,all,37 filter,41 filter 2 3 286 3 0
+i,j,all,37 filter,41 filter 3 2 308 23 1
+f,Q,D,v,required residues 174971 17519 1 3 261 17
+i,j,all,37 filter,41 filter 4 1 362 11 0
+i,j,all,37 filter,41 filter 5 0 354 20 20
+f,Q,D,v,required residues 35 23775071 3 1 50618 0
+f,Q,D,v,required residues 39255 138691447 4907 2 11398 0
+f,Q,D,v,required residues 43695 378765361327 2 5462 6958 0
+f,Q,D,v,required residues 123023 9456071 466 3 28936 0
+f,Q,D,v,required residues 178079 12382919 318 5 24533 0
+f,Q,D,v,required residues 1031151 73167 17 4 32562 0
+f,Q,D,v,required residues 1900799 10637999 1 270 24015 0
+f,Q,D,v,required residues 2633399 31283 33 3 557 0
+f,Q,D,v,required residues 23115119 1144924254767 14 82554 33302 0
+f,Q,D,v,required residues 23135839 1091 91 1 12582 0
+f,Q,D,v,required residues 23135839 25241201439 15890 364 12582 0
+f,Q,D,v,required residues 24076527 578579119 14 1894 34301 0
+f,Q,D,v,required residues 346720079 1179319 58966 5 50359 0
+f,Q,D,v,required residues 462346559 8639 1 120 14025 0
+f,Q,D,v,required residues 832127519 23775071 495314 12 50618 0
+f,Q,D,v,required residues 1074837455 175583 177 62 19205 0
+f,Q,D,v,required residues 1571800143 415343 509 68 13100 0
+f,Q,D,v,required residues 1803066719 14559 35 52 28122 0
+f,Q,D,v,required residues 2704422239 341639 2190 39 42737 0
+f,Q,D,v,required residues 36752298799 23129199 10910 530 49064 0
+p,start,hit,denominators 2073206017 (6699403, 17075) (6699255, 16927) (519976318, 160916106520, 18188836709733905201480)
+p,start,hit,denominators 21396769 (25491, 1683) (25343, 1535) (5355528, 4521603537, 175689086451953976)
+p,start,hit,denominators 49940641 (627, 40755) (479, 40607) (12485280, 1301717992320, 25319150996786036352)
+p,start,hit,denominators 81506377 (25935, 203) (25787, 55) (20383041, 64425834564, 91345230530785868)
+p,start,hit,denominators 498577 (175119, 17667) (174971, 17519) (168387, 479816, 1088713984557432)
+excluded on exact lifts 2 and 17 through third powers, and at 50402347886822999427361

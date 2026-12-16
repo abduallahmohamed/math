@@ -1,0 +1,5 @@
+p,d,k,original f,Q,legal last target f 1489321 169 21767 774447 19 774447
+p,d,k,original f,Q,legal last target f 450967441 1 5123 3 6831 67793852427542863
+eligible, misses for d=169, d=1, both 4096 51 69 0
+first narrow miss for d=169 after 9 successes miss 450967441
+B misses covered by A with m*m<=p 69 largest first m and p (3932, 557885161)

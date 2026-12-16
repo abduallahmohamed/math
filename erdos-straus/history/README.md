@@ -26,6 +26,10 @@ The source branch also contained two unrelated projects and a combined notebook.
 - [First public snapshot](https://github.com/abduallahmohamed/math/commit/3db00bf9dd0554656fc3943e15e735be8a3aad19) records the shift search, restricted certificates, asymptotic draft, earlier least-modulus study and Lean checks.
 - [Continuing research log](../research-2026-12-13/duality.md) traces the later reductions and failed approaches. Its commands and the [runbook](../research-2026-12-13/RUN.md) describe how to reproduce the calculations.
 
+## Codex · 14–15 December 2026
+
+The [checkpoint](../research-2026-12-15/README.md) preserves the extended notebooks, partial Lean proofs, six-class analysis and replay instructions. The last entry treats the two progressions in class 289.
+
 ## Verify the archive
 
 The [mapping](commits.tsv) gives the complete source and public identifiers. In a full checkout run `python3 erdos-straus/history/verify.py` from the repository root. The script checks the imported trees and their order against the recorded IDs, and compares directly with the original sources when they are available locally. This verifies the files and history. Mathematical verification requires the separate checks linked above.

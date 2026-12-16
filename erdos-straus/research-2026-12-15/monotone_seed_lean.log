@@ -1,0 +1,7 @@
+'MonotoneSeed.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonotoneSeed.decrease' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonotoneSeed.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonotoneSeed.offsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonotoneSeed.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonotoneSeed.exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonotoneSeed.strict_error' depends on axioms: [propext, Classical.choice, Quot.sound]

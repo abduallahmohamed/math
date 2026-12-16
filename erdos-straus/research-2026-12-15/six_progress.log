@@ -1,0 +1,12 @@
+121 lifts [((11, 117, 13, 1), 10), ((39, 20, 16, 1), 30), ((63, 52, 2, 1), 10), ((63, 52, 26, 2), 10)]
+row 31 10 F1 repairs [3, 6, 13, 15, 26, 30]
+row 47 42 F1 repairs [10, 19]
+row 59 105 F1 repairs [34, 38, 43, 52]
+family 1 base lifts left 13362 mixed remaining 2866678590 after fixed rules 3046390413854 base nonsquares by prime [(11, 4224760), (13, 3278058), (17, 16240056), (19, 31949260)]
+family 121 base lifts left 12971 mixed remaining 2022945750 after fixed rules 2152414278000 base nonsquares by prime [(11, 455700)]
+family 169 base lifts left 13059 mixed remaining 2302269601 after fixed rules 2449614855464 base nonsquares by prime [(17, 8767111)]
+family 289 base lifts left 12960 mixed remaining 1835150220 after fixed rules 1952599834080 base nonsquares by prime []
+family 361 base lifts left 13064 mixed remaining 1684519270 after fixed rules 1792328503280 base nonsquares by prime [(11, 2154586), (13, 83720), (19, 1605800)]
+family 529 base lifts left 12960 mixed remaining 1945619730 after fixed rules 2070139392720 base nonsquares by prime []
+universe per row 365136076800
+total remaining 12657183161

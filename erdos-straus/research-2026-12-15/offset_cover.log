@@ -1,0 +1,11 @@
+branch mod 169, period, total linear forms 2 313900096448260915235167739936042280960000 34
+b,p mod base period,period 2 488992563760377601 918944375152003200
+residual N 11 39 6 1
+residual M 19 65 3 1
+residual N 39 10 28 1
+branch mod 169, period, total linear forms 85 313900096448260915235167739936042280960000 34
+b,p mod base period,period 14281 674448093271814401 918944375152003200
+residual M 11 39 6 1
+residual N 19 65 3 1
+residual N 39 10 7 1
+t values, small candidates, hits 19743750 4963387 0

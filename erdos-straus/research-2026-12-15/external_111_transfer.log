@@ -1,0 +1,10 @@
+b,c,t,f,blocked by 1 29 2 119 [7]
+b,c,t,f,blocked by 1 17 5 131 []
+b,c,t,f,blocked by 2 29 2 119 [7]
+b,c,t,f,blocked by 4 20 781250 3125111 [11]
+b,c,t,f,blocked by 5 15 7812500 31250111 []
+excluded M prime 129426270643
+p, N prime, retained, exit, step prime 46640097529 1166002441 True 131 7479880027970351 3
+p, N prime, retained, exit, step prime 428910497703363924889 17156419908134557 True 31250111 1697105289009385848324371 3
+excluded M prime 37776902419
+p, N prime, retained, exit, step prime 13613298169 340332457 False 55 3 41

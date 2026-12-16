@@ -1,0 +1,16 @@
+1033 minimum D (2, 5)
+1777 minimum D (2, 5)
+3361 minimum D (5, 13)
+4801 minimum D (1, 14)
+fixed tests [((1, False), 167), ((1, True), 77), ((2, False), 193), ((2, True), 183)]
+branches [((1, ('A',)), 11), ((1, ('A', 'C')), 51), ((1, ('C',)), 16), ((1, ('q',)), 61), ((2, ('C',)), 19), ((2, ('d',)), 79), ((2, ('q',)), 145)]
+exclusive (1, 'A') (73, (7, 1, 20, 3, 1))
+exclusive (1, 'C') (73, (7, 2, 5, 1, 2))
+exclusive (1, 'q') (97, (3, 1, 5, 2, 5))
+exclusive (2, 'C') (313, (63, 29, 34, 1, 5))
+exclusive (2, 'd') (73, (23, 3, 20, 1, 7))
+exclusive (2, 'q') (73, (3, 1, 11, 4, 5))
+bridge 1033 [27] [7]
+bridge 1777 [3] [3]
+two-target controls [((1, False), 1127), ((2, False), 1093), ((2, True), 34)]
+smaller witnesses than constructed 6 [('7', 339), ('D1', 349), ('D2', 1)]

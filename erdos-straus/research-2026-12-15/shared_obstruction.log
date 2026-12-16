@@ -1,0 +1,22 @@
+maximal shared square coverage [(3, 1, [1]), (7, 4, [2]), (11, 15, [15]), (15, 8, [4]), (23, 12, [12]), (31, 80, [20]), (35, 153, [153]), (71, 180, [180]), (111, 280, [140])]
+miss 285673441 3 G 1
+miss 285673441 7 G 2
+miss 285673441 11 G 3
+miss 285673441 15 G 4
+miss 285673441 23 G 6
+miss 285673441 31 G 16
+miss 285673441 35 G 3
+miss 285673441 71 G 6
+miss 285673441 111 G 4
+first full hit 47 (71527064, 46993281048, 958909450061589012)
+m k K 1 1 31 forms before deduplication 109 bound 110 R T d 14403 864191 117544379
+L mod 210 127 seed divisor checks 488 primitive forms 100 exact forced witnesses 2
+L mod 210 187 seed divisor checks 512 primitive forms 100 exact forced witnesses 2
+L mod 210 197 seed divisor checks 506 primitive forms 100 exact forced witnesses 2
+L mod 210 47 seed divisor checks 508 primitive forms 100 exact forced witnesses 2
+m k K 7 2 55 forms before deduplication 1381 bound 1382 R T d 2540160003 64012032075659 1617199980899608979
+L mod 210 127 seed divisor checks 8798 primitive forms 1318 exact forced witnesses 2
+L mod 210 187 seed divisor checks 8872 primitive forms 1318 exact forced witnesses 2
+L mod 210 197 seed divisor checks 8826 primitive forms 1318 exact forced witnesses 2
+L mod 210 47 seed divisor checks 8922 primitive forms 1318 exact forced witnesses 2
+two-sign controls: 73 misses, 97 hits, 313 misses all d at C=5

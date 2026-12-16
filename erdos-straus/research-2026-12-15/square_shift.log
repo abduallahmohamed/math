@@ -1,0 +1,13 @@
+p, first m on F1 and F2 73 13 59
+p, first m on F1 and F2 97 29 22
+p, first m on F1 and F2 193 29 155
+p, first m on F1 and F2 241 68 12
+p, first m on F1 and F2 313 45 2
+p, first m on F1 and F2 337 22 76
+p, first m on F1 and F2 409 43 74
+p, first m on F1 and F2 433 29 2
+p, first m on F1 and F2 457 22 103
+p, first m on F1 and F2 577 307 130
+p, first m on F1 and F2 601 164 239
+reverse gap sets match at S=100 5
+first at p=577 [(7, 101, 130, 303)]

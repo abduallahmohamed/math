@@ -1,0 +1,3 @@
+profile 7 6 X 500000 Counter({'targets': 88, 'ratio': 12, 'size': 11, 'direct': 9}) potential matches 5 [(11, 1, 1, 1), (11, 1, 5, 16), (13, 1, 3, 2), (143, 11, 27, 5)]
+profile 8 9 X 500000 Counter({'targets': 98, 'ratio': 11, 'size': 11, 'direct': 10}) potential matches 4 [(11, 1, 1, 9), (11, 1, 5, 1), (121, 11, 89, 7566), (121, 11, 93, 7921)]
+profile 2 15 X 100000000000 Counter({'targets': 122985, 'size': 151, 'ratio': 103, 'direct': 96}) potential matches 0 []

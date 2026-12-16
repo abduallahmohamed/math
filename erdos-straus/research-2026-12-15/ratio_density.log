@@ -1,0 +1,3 @@
+square units 840 6
+smooth, compatible [((False, False), 1358), ((False, True), 1340), ((True, False), 302)]
+family, common factor removed, Q even [((1, False, True), 26), ((1, True, False), 25), ((1, True, True), 3), ((2, False, True), 55), ((2, True, False), 17), ((2, True, True), 9)]

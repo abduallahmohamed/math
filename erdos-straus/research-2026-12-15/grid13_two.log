@@ -1,0 +1,7 @@
+m,h,U,V,period,indices 1 5 6 7 336 [161, 329]
+m,h,U,V,period,indices 1 7 2 3 336 []
+m,h,U,V,period,indices 3 1 4 5 168 []
+m,h,U,V,period,indices 3 3 1 2 24 []
+m,h,U,V,period,indices 5 1 2 3 168 []
+m,h,U,V,period,indices 7 1 1 6 84 []
+last orbit forces Q=8 mod 9, incompatible with 9|M

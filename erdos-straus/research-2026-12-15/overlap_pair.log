@@ -1,0 +1,15 @@
+p, rows, via 3, via 5, via p²−1 73 6 2 1 2
+p, rows, via 3, via 5, via p²−1 97 10 10 3 10
+p, rows, via 3, via 5, via p²−1 193 5 3 1 3
+p, rows, via 3, via 5, via p²−1 241 9 2 4 7
+p, rows, via 3, via 5, via p²−1 1201 12 10 2 10
+p, rows, via 3, via 5, via p²−1 3049 17 4 2 6
+p, rows, via 3, via 5, via p²−1 20521 22 18 12 22
+p, rows, via 3, via 5, via p²−1 2521 1 1 1 1
+p, rows, via 3, via 5, via p²−1 2161 14 0 9 13
+2161 distinct s [46, 61, 109, 141, 271, 283, 546, 552]
+no nontrivial large-prime overlap above 43 for either sign and d dividing 24
+all d=1 positive-sign exceptions [(3, 73, 7, 4, 7, 5, 'H'), (3, 73, 15, 2, 15, 11, 'H'), (17, 409, 11, 5, 5, 21, 'Y'), (17, 409, 179, 7, 5, 21, 'Y')]
+cost zero at prior control 28730531314489 367 78284826471
+sharp cutoff witness D,p,d,f,Q,s,t 43 1033 12 167 3 5 5
+quartic example p,f,Q,overlap 65597636161 48807495 361807 48807765

@@ -1,0 +1,11 @@
+quotient states 20
+fixed primes [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 419] additional slope prime 8179
+label, stripped factor residue, size, missing target 111 94 23 83
+label, stripped factor residue, size, missing target 111 25 21 83
+label, stripped factor residue, size, missing target 259 75 108 194
+label, stripped factor residue, size, missing target 259 65 3 194
+label, stripped factor residue, size, missing target 703 490 27 527
+label, stripped factor residue, size, missing target 703 88 9 527
+g, 4H+1, possible labels 1 9900614069 []
+g, 4H+1, possible labels 8179 1210493 []
+identity control 263 1 7430 143 1311 30179

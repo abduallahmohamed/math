@@ -1,0 +1,2 @@
+N, small cofactor, hit [((False, False, False), 1398), ((False, False, True), 163), ((False, True, False), 464), ((True, False, False), 956), ((True, False, True), 224), ((True, True, False), 814), ((True, True, True), 31)]
+examples for the five conditions [('one', (73, 3, 5, False)), ('p', (73, 7, 4, True)), ('p2', (97, 3, 5, True)), ('plain', (73, 3, 5, False)), ('plain6', (73, 7, 4, True))]

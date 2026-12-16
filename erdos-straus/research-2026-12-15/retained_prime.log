@@ -1,0 +1,12 @@
+241 7 11 23 63 63 endpoint True
+2521 11 31 15 638 116 endpoint False
+2521 11 471 27 748 3179 endpoint False
+3049 11 31 71 770 550 endpoint False
+3049 11 31 1391 770 10780 endpoint True
+3049 11 119 71 792 2112 endpoint False
+3049 11 207 291 814 15059 endpoint False
+3049 11 559 71 902 9922 endpoint True
+3049 11 2231 71 1320 39600 endpoint True
+retaining primes below 100000 1181
+f m i h target Q 31 58 0 116 2 15
+f m i h target Q 471 68 1 289 122 27

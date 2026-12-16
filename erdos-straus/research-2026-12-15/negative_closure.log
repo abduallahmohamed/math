@@ -1,0 +1,8 @@
+escape 3457 (94, 1739, 439) (8, 55, 8)
+131 alpha,beta,c,K,J 25 21 4 262 5498 neighbors [131, 262, 2749, 5498]
+262 alpha,beta,c,K,J 25 21 2 131 2749 neighbors [131, 262, 2749, 5498]
+2749 alpha,beta,c,K,J 1440 21 11 13 262 neighbors [131, 262, 2749, 5498]
+4937 alpha,beta,c,K,J 262 2770 147 7 19243 neighbors [2749, 4937, 19243]
+5498 alpha,beta,c,K,J 4189 21 16 7 131 neighbors [131, 262, 2749, 5498, 19243]
+19243 alpha,beta,c,K,J 4189 2770 603 2 4937 neighbors [2749, 4937, 5498, 19243]
+solution outside tested rule ((1, 1, 5, 2, 1715, 3), (8575, 117638710, 588193550))

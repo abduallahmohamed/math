@@ -1,0 +1,4 @@
+brute totals, gaps through 80 by family [54, 81] [24, 4] shift above p True
+p=577 triple and f,q,t,m,s (147, 8078, 169638) (1, 11, 28, 307, 280)
+p=577 triple and f,q,t,m,s (202, 505, 582770) (2, 7, 101, 130, 303)
+constant difference identities verified; missed nearest-square witness (2, 7, 306, 5, 102)

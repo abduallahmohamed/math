@@ -1,0 +1,6 @@
+p, rows, restricted tests, full tests, hits 2521 29 1104 1589 [(-1, 6, 106, 23, 477, 83, 53)]
+p, rows, restricted tests, full tests, hits 94441 40 2795 3972 [(-1, 30, 788, 119, 63040, 2119, 985)]
+p, start, error, step prime, terminal, denominators 94441 (127, 2127) 49332 2 (119, 2119) (23640, 18761295, 4724894562920)
+p, start, error, step prime, terminal, denominators 94441 (71, 75) 1089 11 (27, 31) (23617, 82706734, 69123067838)
+p, rows, winning rows, coordinate at most 29 908472889 108 8 [(-29, 1955, 4006)]
+p, start, error, step prime, terminal, denominators 908472889 (7859, 3951) 6733139 17 (7791, 3883) (227120170, 26483445489730, 801182292589329254333)

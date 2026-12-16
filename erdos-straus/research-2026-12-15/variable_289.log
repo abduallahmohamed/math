@@ -1,0 +1,13 @@
+5 before and after signs 432 432
+14 before and after signs 336 336
+r2 after fixed 11 variable Counter({('N', 87, 46, 23, 2): 11}) left []
+base survivors 620 variable 274 left 346 Counter({(17, 5): 136, (46, 5): 102, (17, 14): 63, (46, 14): 45})
+top [(('N', 299, 231, 9, 1), 51), (('N', 71, 1710, 324, 1), 39), (('N', 391, 110, 1, 1), 22), (('N', 391, 130, 20, 1), 18), (('N', 391, 110, 484, 1), 18), (('N', 455, 2346, 14076, 2), 16), (('N', 391, 1430, 13, 1), 11), (('N', 391, 1430, 78650, 1), 11), (('N', 455, 2622, 12, 1), 11), (('N', 391, 110, 6050, 1), 11)]
+N551 fixed survivors 1212 base variable 498 extra variable 359 left 355
+remaining by p mod23 and mod13 [((5, 9), 52), ((5, 10), 77), ((5, 12), 91), ((14, 4), 36), ((14, 9), 44), ((14, 12), 55)]
+sparse filter 17 Counter({'left': 299, '71': 56})
+remaining Counter({(14, 4): 105, (5, 3): 83, (5, 9): 56, (5, 5): 55})
+14 mod23 by mod13 Counter({12: 40, 9: 34, 4: 31})
+sparse filter 46 Counter({'left': 147})
+remaining Counter({(14, 4): 45, (5, 9): 36, (5, 3): 35, (5, 5): 31})
+14 mod23 by mod13 Counter({4: 15, 9: 15, 12: 15})

@@ -1,0 +1,9 @@
+actual p, first (d,b), lifted (d,a,b,f,Q) 1093849681 (3, 6) (1, 4, 2, 79, 27692399)
+actual p, first (d,b), lifted (d,a,b,f,Q) 81877965493280881 None (1, 8, 1, 440399, 1487341533359)
+legal exit denominators (273462432, 6364399881252720, 4641131186576483768254880)
+pairs, forms, local primes, max content 1701 1789 369 379582304640
+distinct stripped forms 979
+rows excluded on the two sides combined 96
+f=167 miss, residual mod 167 60
+all fixed products excluded under simultaneous primality
+same progression fixed legal exit f,Q,H 271 1922043 130218413

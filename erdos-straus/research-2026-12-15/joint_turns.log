@@ -1,0 +1,13 @@
+three-run row resultants [45000, -1447992]
+double singular example 17 403 55
+p=2521 exact hits d<=p, no split line [(23, 83), (31, 15), (87, 15), (111, 83), (471, 27), (1583, 35)]
+sharp cap 313 4 15 11 339
+sharp cap 179953 52 279 323 180555
+escape via 3 12409 4 63 99 (6311, 6359)
+escape via 3 1364617 52 591 1155 (683351, 684071)
+C=2 all disconnected 3888721 [727, 1783] [(727, 2675, 486181, True), (1783, 1091, 486313, True)]
+C=2 all disconnected 14270041 [709, 6709] [(2127, 3355, 1784021, True), (20127, 355, 1786271, True)]
+C=2 factor-9 control 313 [(7, 23, 40, False), (15, 11, 41, True), (63, 3, 47, False)]
+subset margins OK
+odd c guard at 337: [(20, 17), (68, 5)]
+even-g control 169807029841 4 1531 110912495 383 10619871396

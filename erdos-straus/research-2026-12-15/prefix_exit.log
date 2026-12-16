@@ -1,0 +1,45 @@
+C t z A p r d Q x 1 1 1 7 433 29 379 15 495 (203, 232, 703192)
+C t z A p r d Q x 1 2 1 7 3793 127 3319 15 4335 (1778, 2032, 53951632)
+C t z A p r d Q x 1 1 3 14 34057 1109 28047 31 36919 (15526, 18853, 8989072694)
+C t z A p r d Q x 3 1 1 10 8737 139 7943 7 9055 (4170, 4587, 133588730)
+C t z A p r d Q x 1 4 1 7 56209 941 49183 15 56711 (26348, 30112, 11847957856)
+C t z A p r d Q x 1 2 3 2 2617 229 1047 7 2879 (916, 2290, 11985860)
+C t z A p r d Q x 1 1 7 4 8929 761 3247 15 9335 (3044, 8371, 298978636)
+small exceptional triples [(4, 8, 7), (4, 16, 15)]
+p hits placements prior rows-with-prime tests first L min(cost,a,c) 97 5 5 6 20 (175, 39, 7, 17) 1 (2, 2, 1)
+p hits placements prior rows-with-prime tests first L min(cost,a,c) 433 10 15 42 248 (495, 379, 15, 29) 1 (7, 7, 1)
+p hits placements prior rows-with-prime tests first L min(cost,a,c) 1129 14 21 220 3242 (847, 695, 7, 19) 1 (24, 8, 3)
+p hits placements prior rows-with-prime tests first L min(cost,a,c) 34537 73 153 2877 42304 (33543, 33503, 47, 5) 7 (1134, 162, 7)
+upper menu 73 1 new start 103 1103 hits 4
+upper menu 97 2 new start 175 2183 hits 5
+upper menu 241 1 new start 255 9247 hits 4
+upper menu 433 1 new start 495 31335 hits 10
+upper menu 1129 0 new start 1127 191759 hits 14
+upper menu 2617 2 new start 2991 1093575 hits 24
+upper menu 3793 2 new start 5311 2587815 hits 31
+upper menu 8737 1 new start 9055 11369095 hits 32
+upper menu 8929 3 new start 9335 12048167 hits 39
+upper menu 34057 2 new start 36919 177120639 hits 64
+upper menu 34537 0 new start 34535 173059895 hits 73
+upper menu 45481 1 new start 49303 314161599 hits 62
+upper menu 56209 2 new start 56711 460502831 hits 68
+first strong 1129 [(847, 695, 7, 19, 8, 3, 19, 1, 1)]
+first strong 2281 [(839, 735, 119, 13, 29, 1, 26, 29, 1)]
+first strong 34537 [(33543, 33503, 47, 5, 162, 7, 15, 1, 7)]
+first strong 12577 [(11023, 10983, 7, 5, 62, 19, 5, 31, 19)]
+split obstruction 2281 2059 {29: [(1, 1)], 71: [(31, 1)], 2059: []}
+transport 1129 847 19 11 7
+least proper multiple 1201 7 (1587, 23, 3, 17)
+Q=3 1129 [11]
+additive 1129 9 14 move [(695, 7, 19, 8, 13, 8, 11)] unmoved [(11, 311, 95, 3, 308)]
+Q=3 1201 [17, 53]
+additive 1201 2 7 move [] unmoved [(23, 479, 34, 9, 470)]
+Q=3 12577 []
+additive 12577 30 52 move [] unmoved [(3, 20967, 629, 5, 20962)]
+Q=3 2281 [29, 59]
+additive 2281 9 17 move [] unmoved [(7, 7191, 26, 22, 7169)]
+Q=3 34537 []
+additive 34537 53 73 move [] unmoved [(3, 57567, 1727, 5, 57562)]
+Q=3 3049 []
+additive 3049 10 15 move [] unmoved [(19, 9527, 13, 59, 9468)]
+first Q obstruction 20521 63 [(5213, 1, 62)] 21183

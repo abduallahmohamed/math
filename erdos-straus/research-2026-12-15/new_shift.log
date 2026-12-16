@@ -1,0 +1,11 @@
+split 2689 [(1, 1, (31, 8, 85, 3, 1))]
+equality 2689 [(3, (71, 2, 69, 1, 5)), None]
+complete 2689 23 retaining r or s 4
+split 8929 []
+equality 8929 [(3, (231, 2, 229, 1, 5)), None]
+complete 8929 65 retaining r or s 12
+split 13729 []
+equality 13729 [None, None]
+complete 13729 40 retaining r or s 0
+larger equality 662299009 (43, (3471, 644, 51421, 15, 5))
+if 7A=C is allowed 489217 7783 209056 90000

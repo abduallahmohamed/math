@@ -1,0 +1,6 @@
+closed feedback class, period 5449 49008960 (n,A,defect) [(1, 2, 2), (2, 6, 3), (3, 10, 2), (4, 3, 3), (5, 6, 2), (6, 22, 11), (8, 5, 5), (10, 24, 12), (11, 3, 3), (12, 11, 11), (13, 4, 4), (17, 13, 13), (22, 5, 5), (24, 17, 17)]
+p, moves, endpoint, peak error 73 188 (7, 23) 17689
+p, moves, endpoint, peak error 241 2128 (7, 71) 1640961
+p, moves, endpoint, peak error 5449 37 (3, 39) 13195
+one-step escape from (435, 115) using 37 to (2359, 2039) errors 481 0
+one-label peak certified 42

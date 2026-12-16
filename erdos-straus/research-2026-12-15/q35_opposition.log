@@ -1,0 +1,18 @@
+states and eligible states 3069 127
+2521 [3, 19, 43] [(False, 1), (True, 2), (True, -3)] 4 False True
+8713 [43, 197] [(True, -3), (True, 3)] 3 True False
+9649 [3, 53, 59] [(False, 1), (True, 1), (True, -2)] 3 False False
+226016569 [113, 197, 9871] [(True, -3), (True, 3), (False, 0)] 3 True False
+2415658249 [113, 181, 114827] [(True, -3), (True, 0), (False, 3)] 6 False True
+exit 2377223 35 (604508868, 614282652972, 51059791790269192071)
+single 3 states, eligible states 3365 134
+single 3 control 33937 [31, 31, 103] (11, 4, 2, (31, 31, 33)) False
+single 3 control 85081 [29, 43, 199] (11, 2, 1, None) False
+single 3 control 2521 [3, 3, 19, 43] (7, 2, 2, None) True
+single 3 control 9649 [3, 3, 53, 59] (5, 1, 2, None) False
+single 3 control 226016569 [3, 113, 197, 9871] (7, 3, 1, None) False
+single 3 control 2415658249 [3, 113, 181, 114827] (7, 0, 2, None) True
+mixed prefix survivor 27420121 [3, 773, 34487] (3, 7, 2, None)
+mixed prefix survivor 1433771161 [53, 78902501] (1, 0, 2, None)
+mixed prefix survivor 55575034321 [17, 29, 43, 7646297] (11, 3, 1, None)
+73 all Q [3, 23]
