@@ -10,7 +10,7 @@ $$
 A+B\ge kp\quad\Longrightarrow\quad A+B-kp\ge4kCD+3(C+k).
 $$
 
-At $p=29$ and $(A,B,C,D,Q)=(4,39,1,2,43)$ the gap above $p$ is exactly 14. The theorem constrains rows that already exist. Whether every eligible input has a row remains open.
+At $p=29$ and $(A,B,C,D,Q)=(4,39,1,2,43)$ the gap above $p$ is exactly 14. The theorem constrains rows that already exist. The Erdős–Straus conjecture remains open.
 
 ## Formal scope
 
@@ -38,4 +38,8 @@ pdflatex -halt-on-error paper.tex
 pdflatex -halt-on-error paper.tex
 ```
 
-OpenAI Codex assisted with exploration, drafting and formalization. The date identifies this version. Novelty and priority have not been established.
+## AI assistance
+
+OpenAI GPT (Codex) assisted with exploration, drafting and Lean formalization. Anthropic Claude assisted with the [earlier Erdős–Straus investigations](../history/README.md) that informed this work.
+
+The date identifies this version. Novelty and priority have not been established.
