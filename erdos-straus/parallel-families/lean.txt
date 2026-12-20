@@ -1,0 +1,4 @@
+'Class121.nonsquare13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyExits.family121' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyExits.closedBase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'At71.twoFamilies' depends on axioms: [propext, Classical.choice, Quot.sound]

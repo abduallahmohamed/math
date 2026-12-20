@@ -14,6 +14,8 @@ $$
 
 ## What to read
 
+**20 December 2026.** [Six parallel family proofs and remaining gaps](parallel-families/README.md) includes new Lean certificates for subfamilies of 121, 289 and 529, arithmetic checks in all six families and explicit limits on the claims.
+
 **20 December 2026.** [Divisors of R − 1 and R + 1](neighbor-labels/README.md) gives a working proof that these divisors add no coverage beyond five fixed tests on many primes in two progressions. It also records a counterexample to a different rule based on shared divisors. The [checker](neighbor-labels/verify.py) verifies the finite arithmetic.
 
 **15 December 2026.** [Previous checkpoint](research-2026-12-15/README.md) covers the six classes, bounds, failed approaches and the question that led to the new proof.
