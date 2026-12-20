@@ -1,6 +1,6 @@
 # Erdős–Straus research
 
-Abduallah Mohamed · Updated 15 December 2026
+Abduallah Mohamed · Updated 20 December 2026
 
 The question is whether every integer n ≥ 2 admits positive integers x, y and z with
 
@@ -14,7 +14,9 @@ $$
 
 ## What to read
 
-**Paused 15 December 2026.** [Resume checkpoint](research-2026-12-15/README.md) covers the latest bounds, six-class coverage, failed approaches and next proof question.
+**20 December 2026.** [Divisors of R − 1 and R + 1](neighbor-labels/README.md) gives a working proof that these divisors add no coverage beyond five fixed tests on many primes in two progressions. It also records a counterexample to a different rule based on shared divisors. The [checker](neighbor-labels/verify.py) verifies the finite arithmetic.
+
+**15 December 2026.** [Previous checkpoint](research-2026-12-15/README.md) covers the six classes, bounds, failed approaches and the question that led to the new proof.
 
 **15 December 2026.** [A sharp gap above multiples of the input](sharp-gap-2026-12-15/paper.pdf) proves a restriction on existing family 2 solutions. The [Zenodo preprint](https://doi.org/10.5281/zenodo.25270346) includes the paper, source and formal proof. The [Lean proof](sharp-gap-2026-12-15/) includes the inequality, a construction attaining equality and a divisibility exclusion.
 
