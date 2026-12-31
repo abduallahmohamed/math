@@ -1,0 +1,2 @@
+'IntegralGap.kernel_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntegralGap.kappa_intrinsic' depends on axioms: [propext, Classical.choice, Quot.sound]

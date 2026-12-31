@@ -1,0 +1,2 @@
+'Records.Input536.fermatTest' does not depend on any axioms
+'Records.Input536.prime' depends on axioms: [propext, Classical.choice, Quot.sound]

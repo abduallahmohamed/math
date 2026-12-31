@@ -1,0 +1,12 @@
+Offset.transfer {p r x s : ℕ} (hp : 0 < p) (pp : p % 4 = 1) (rp : 0 < r) (e : x * s = p + r) (cop : r.Coprime p)
+  (dvd : 4 * r ∣ p + s) : ∃ R X K L, Gap p R X K L ∧ r * K = x + 1 ∧ 4 * X = r * (p + s)
+'Offset.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Offset.firstThree {p r x s : ℕ} (res : p % 4 = 1) (rp : 0 < r) (small : r ≤ 3) (el : Eligible p r x s) : Sol p
+'Offset.sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.tiny' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.firstThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Offset.scaledThree {p r x s : ℕ} (res : p % 4 = 1) (rp : 0 < r) (small : r ≤ 3) (el : Eligible p (4 * r) x s) : Sol p
+'Offset.tinySign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.scaledThree' depends on axioms: [propext, Classical.choice, Quot.sound]

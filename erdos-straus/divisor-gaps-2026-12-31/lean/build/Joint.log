@@ -1,0 +1,33 @@
+Joint.force {q : ℕ} [Fact (Nat.Prime q)] {p N a m t : ℕ} {R E : List ℕ} (hp : 0 < p) (hN : 0 < N) (row : 4 * N = p + q)
+  (div : (R ++ a :: E).prod ∣ N) (actE : ∀ b ∈ E, Active (-↑p) b) (actR : ∀ b ∈ R, Active (-↑p) b)
+  (inside : ∀ b ∈ E, ↑b ^ m = 1) (nz : ↑a ≠ 0) (out : ↑a ^ m ≠ 1) (order : (-↑p) ^ (2 * t + 1) = 1)
+  (big : (q - 1) * t < (2 * t + 1) * (2 * (E.length + 1) + R.length)) : Sol p
+'Joint.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joint.noSol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joint.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joint.doubled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joint.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joint.force' depends on axioms: [propext, Classical.choice, Quot.sound]
+Joint.obstruction {q : ℕ} [Fact (Nat.Prime q)] {p N a m t : ℕ} {R E : List ℕ} (hp : 0 < p) (hN : 0 < N)
+  (row : 4 * N = p + q) (div : (R ++ a :: E).prod ∣ N) (half : q - 1 = m * 2) (inside : ∀ b ∈ E, ↑b ^ m = 1)
+  (nz : ↑a ≠ 0) (out : ↑a ^ m ≠ 1) (order : (-↑p) ^ (2 * t + 1) = 1) (fail : ¬Sol p) :
+  ∃ J,
+    1 ∈ J ∧
+      -↑p ∉ J ∧
+        (∀ c ∈ J, c ^ m = 1) ∧
+          (∀ c ∈ J, ∀ d ∈ J, c * d ∈ J) ∧ (2 * t + 1) * ((2 * (outside J E + 1) + outside J R) * #J) ≤ (q - 1) * t
+'Joint.jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joint.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joint.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joint.boundary' depends on axioms: [propext, Quot.sound]
+'Joint.control' depends on axioms: [propext, Classical.choice, Quot.sound]
+Joint.wideBlock {q : ℕ} [Fact (Nat.Prime q)] {p N m t : ℕ} {E : List ℕ} (hp : 0 < p) (hN : 0 < N) (row : 4 * N = p + q)
+  (div : E.prod ∣ N) (inside : ∀ b ∈ E, ↑b ^ m = 1) (out : ↑N ^ m ≠ 1) (order : (-↑p) ^ (2 * t + 1) = 1)
+  (wide : (q - 1) * t < (2 * t + 1) * (2 * (supp q E).card)) : Sol p
+Joint.at23 {p N : ℕ} (hp : 0 < p) (hN : 0 < N) (row : 4 * N = p + 23) (div : 18 ∣ N) (off : ↑N ^ 11 ≠ 1)
+  (ord : (-↑p) ^ 11 = 1) : Sol p
+'Joint.wideBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joint.at23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joint.repair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Joint.lift383 (s : ℕ) : Sol (468 * s + 85)
+'Joint.lift383' depends on axioms: [propext, Classical.choice, Quot.sound]

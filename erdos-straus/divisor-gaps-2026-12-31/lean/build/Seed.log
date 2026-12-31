@@ -1,0 +1,10 @@
+Offset.bounded {p : ℕ} (hp : Nat.Prime p) (pp : p % 24 = 1) : ∃ v r x, Least p v ∧ 0 < r ∧ r ≤ 2 * v ∧ Eligible p r x 3
+'Offset.existsLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.productSign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+Offset.early {p v : ℕ} (hp : Nat.Prime p) (lv : Least p v)
+  (good : v % 4 = 3 ∨ v % 4 = 1 ∧ ∃ d, d ∣ p / v + 1 ∧ d % 4 = 3) : ∃ r x s, 0 < r ∧ r < v ∧ Eligible p r x s
+'Offset.below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.nextMultiple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.early' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,10 @@
+DualSign.opposite {p q h D a d : ℕ} (pp : p % 4 = 1) (oq : Odd q) (mh : h % 4 = 3) (co : p.Coprime h)
+  (row : 4 * D = p + h) (ad : a ∣ D) (dd : d ∣ D) (norm : q * h = p ^ 2 + 4 * a * d) : J(↑p | q) * J(↑p | h) = -1
+'DualSign.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DualSign.opposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+DualSign.companion {p q N : ℕ} (hp : Nat.Prime p) (pp : p % 4 = 1) (hq : Nat.Prime q) (row : 4 * N = p + q)
+  (large : 3 * p ≤ q) (hit : Pair p q N) :
+  ∃ h D, 0 < h ∧ h < p ∧ h % 4 = 3 ∧ 4 * D = p + h ∧ Pair p h D ∧ J(↑p | q) * J(↑p | h) = -1
+'DualSign.twin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DualSign.companionCandidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DualSign.companion' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+'Multiple.Valley.PrimeCase.prime_of_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.PrimeCase.opposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.PrimeCase.second_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.PrimeCase.exceptional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.PrimeCase.exceptionalFromTriple' depends on axioms: [propext, Classical.choice, Quot.sound]

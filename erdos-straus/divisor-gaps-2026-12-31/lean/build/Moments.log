@@ -1,0 +1,18 @@
+'Moments.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moments.evenAlone' depends on axioms: [propext, Classical.choice, Quot.sound]
+Moments.balance {q : ℕ} [Fact (Nat.Prime q)] {S : Finset (ZMod q)} {p n : ZMod q} (cl : Closed S n) (pn : p ≠ 0)
+  (nn : n ≠ 0) (miss : Miss (-p) S) :
+  #(cross S p 3) + 2 * #(alone S p) = 2 * #(cross S p 2) + 2 * #(unused S p) + #(leftover S p)
+Moments.parity {q : ℕ} [Fact (Nat.Prime q)] {S : Finset (ZMod q)} {p n : ZMod q} (cl : Closed S n) (pn : p ≠ 0)
+  (nn : n ≠ 0) (ns : ∀ (x : ZMod q), x ^ 2 ≠ n) (miss : Miss (-p) S) (sat : q - 1 ≤ 2 * (#S + #(cross S p 2))) :
+  #(cross S p 3) % 4 = 2 * #(cross S p 2) % 4
+'Moments.vacancies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moments.parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Moments.exposed {q : ℕ} [Fact (Nat.Prime q)] {S : Finset (ZMod q)} {p n : ZMod q} (cl : Closed S n) (pn : p ≠ 0)
+  (nn : n ≠ 0) (bad : #(cross S p 3) + 2 * #(alone S p) ≠ 2 * #(cross S p 2) + 2 * #(unused S p) + #(leftover S p)) :
+  ∃ x ∈ S, p * x ∈ S ∧ -p * (p * x) ∈ S
+'Moments.exposed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moments.corrected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moments.parity2953' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moments.at383' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moments.sparseHit' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,8 @@
+'Records.Input61.exactRow' does not depend on any axioms
+'Records.Input61.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Records.Input61.equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Records.Input277.exactRow' does not depend on any axioms
+'Records.Input277.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Records.Input277.equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Records.Input536.exactRow' does not depend on any axioms
+'Records.Input536.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]

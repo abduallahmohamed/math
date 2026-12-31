@@ -1,0 +1,16 @@
+Multiple.Valley.dichotomy {c v p s n m z R : ℕ} (hp : Nat.Prime p) (pp : p % 24 = 1) (lv : Offset.Least p v)
+  (np : 0 < n) (mp : 0 < m) (zp : 0 < z) (le : n ≤ m) (cn : ¬p ∣ n) (cm : ¬p ∣ m)
+  (eq : 4 * n * m * (p * z) = p * (n * m + n * (p * z) + m * (p * z))) (line : 4 * z = p * s + 1) (div : R ∣ s)
+  (offset : 4 * R + c = p) :
+  14 * v ≤ 15 * c + 31 ∨ s = 7 * R ∧ ∃ y, n * m = z * y ∧ y % 84 = 17 ∧ v ≤ y ∧ 7 * c + 11 = 6 * y
+Multiple.Valley.fromTriple {c v p s n m z R : ℕ} (hp : Nat.Prime p) (pp : p % 24 = 1) (lv : Offset.Least p v)
+  (np : 0 < n) (mp : 0 < m) (zp : 0 < z) (le : n ≤ m) (cn : ¬p ∣ n) (cm : ¬p ∣ m)
+  (eq : 4 * n * m * (p * z) = p * (n * m + n * (p * z) + m * (p * z))) (line : 4 * z = p * s + 1) (div : R ∣ s)
+  (offset : 4 * R + c = p) : 6 * v ≤ 7 * c + 11 ∧ (6 * v = 7 * c + 11 → s = 7 * R ∧ n * m = z * v ∧ v % 84 = 17)
+'Multiple.Valley.residueTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.modThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.once' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.fromTriple' depends on axioms: [propext, Classical.choice, Quot.sound]

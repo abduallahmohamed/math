@@ -1,0 +1,3 @@
+'IntegralGap.intrinsic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntegralGap.existsKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntegralGap.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]

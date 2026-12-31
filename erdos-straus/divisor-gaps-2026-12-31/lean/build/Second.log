@@ -1,0 +1,10 @@
+Offset.firstBound {p r y s g f W x : ℕ} (gap : Gap p r y s g) (small : f + 2 * g + p = 2 * y * s) (hs : p ≤ x * s)
+  (hy : p ≤ W * y) : f ≤ W * x + 4
+Offset.polynomial {p r y s g x A B : ℕ} (gap : Gap p r y s g) (form : A * p + B = x * s) :
+  (↑x * ↑g) ^ 2 = lead ↑x ↑A ↑y * ↑p ^ 2 + mid ↑x ↑B ↑A ↑y * ↑p + constantTerm ↑x ↑B ↑y
+'Offset.firstBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.discriminant' depends on axioms: [propext, Quot.sound]
+'Offset.conic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.minimumIdentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Offset.zeroFactor' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+'Counts.encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Counts.Hit.unique' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+'SeedCount.divisor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SeedCount.bound' depends on axioms: [propext, Classical.choice, Quot.sound]

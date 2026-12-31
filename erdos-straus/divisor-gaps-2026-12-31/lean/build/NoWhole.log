@@ -1,0 +1,8 @@
+Multiple.noWhole {p n m z : ℕ} (hp : Nat.Prime p) (pp : p % 24 = 1) (np : 0 < n) (mp : 0 < m) (zp : 0 < z) (le : n ≤ m)
+  (cn : ¬p ∣ n) (cm : ¬p ∣ m) (eq : 4 * n * m * (p * z) = p * (n * m + n * (p * z) + m * (p * z))) :
+  ∃ s, 4 * z = p * s + 1 ∧ ¬(p + 1) / 2 ∣ s ∧ ¬(p + 3) / 4 ∣ s ∧ ¬(3 * p + 1) / 4 ∣ s
+'Multiple.Row.base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.noHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.noPlus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.noTimes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.noWhole' depends on axioms: [propext, Classical.choice, Quot.sound]

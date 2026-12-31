@@ -1,0 +1,2 @@
+'Rare.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rare.bound14' depends on axioms: [propext, Classical.choice, Quot.sound]

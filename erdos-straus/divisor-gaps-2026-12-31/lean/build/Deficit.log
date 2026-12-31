@@ -1,0 +1,16 @@
+Deficit.linear {q : ℕ} [Fact (Nat.Prime q)] {p : ZMod q} {S : Finset (ZMod q)} {M r : ℕ} (pn : p ≠ 0)
+  (hm : q - 1 = 2 * M) (ne : S.Nonempty) (ok : Quiet S p (r + 1)) (wrong : p ^ M ≠ (-1) ^ #(cross S p (r + 1))) :
+  #S + r * #(cross S p (r + 1)) + (r + 1) ≤ M
+'Deficit.decreasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deficit.charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deficit.layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deficit.alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deficit.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Deficit.force {q : ℕ} [Fact (Nat.Prime q)] {p N M r : ℕ} {B : List ℕ} (hp : 0 < p) (hN : 0 < N) (row : 4 * N = p + q)
+  (div : B.prod ∣ N) (pn : ↑p ≠ 0) (hm : q - 1 = 2 * M) (quiet : ∀ i ∈ Ico 2 (r + 1), cross (supp q B) (↑p) i = ∅)
+  (big : M < #(supp q B) + r * #(cross (supp q B) (↑p) (r + 1)) + (r + 1))
+  (wrong : ↑p ^ M ≠ (-1) ^ #(cross (supp q B) (↑p) (r + 1))) : Sol p
+'Deficit.absentPower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deficit.force' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deficit.at43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deficit.sharp47' depends on axioms: [propext, Classical.choice, Quot.sound]

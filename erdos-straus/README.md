@@ -1,6 +1,6 @@
 # Erdős–Straus research
 
-Abduallah Mohamed · Updated 15 December 2026
+Abduallah Mohamed · Updated 31 December 2026
 
 The question is whether every integer n ≥ 2 admits positive integers x, y and z with
 
@@ -14,7 +14,9 @@ $$
 
 ## What to read
 
-**Paused 15 December 2026.** [Resume checkpoint](research-2026-12-15/README.md) covers the latest bounds, six-class coverage, failed approaches and next proof question.
+**31 December 2026.** [Sharp divisor gaps, equality orbits and exceptional counts in Type I Erdős–Straus decompositions](divisor-gaps-2026-12-31/paper.pdf) classifies lower equality cases and bounds the number of exceptional prime rows. The [proof package](divisor-gaps-2026-12-31/) includes 82 Lean modules and numerical certificates.
+
+**Research checkpoint, 15 December 2026.** [Resume checkpoint](research-2026-12-15/README.md) covers the December 15 bounds, six-class coverage, failed approaches and next proof question.
 
 **15 December 2026.** [A sharp gap above multiples of the input](sharp-gap-2026-12-15/paper.pdf) proves a restriction on existing family 2 solutions. The [Zenodo preprint](https://doi.org/10.5281/zenodo.25270346) includes the paper, source and formal proof. The [Lean proof](sharp-gap-2026-12-15/) includes the inequality, a construction attaining equality and a divisibility exclusion.
 

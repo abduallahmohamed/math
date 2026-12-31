@@ -1,0 +1,2 @@
+'PolyRows.backward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolyRows.forward' depends on axioms: [propext, Classical.choice, Quot.sound]

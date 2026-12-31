@@ -1,0 +1,95 @@
+Joint
+Placement
+Moments
+Paths
+Saturation
+Deficit
+Range
+DualSign
+Height
+Offset
+Second
+Multiple
+Ordinary
+Minimum
+Character
+Trio
+NoWhole
+Seed
+Valley
+ValleyBound
+ValleyMain
+ValleySharp
+ValleySeries
+WindowOrbit
+IntegralGap
+KernelGap
+UpperGap
+Equality
+UpperFamily
+PrimeCase
+Growth
+Records
+Sieve
+OrbitClass
+Paper
+Lucas61
+RowData
+EqualityRow
+Codes
+DensityDefs
+TailBound
+ShortUpper
+ShortLower
+DensityResidue
+Density
+DensityProduct
+DensitySandwich
+CountFinal
+SeedCount
+WindowCount
+WindowReduce
+WindowFinal
+RareCore
+RareRows
+StepDefs
+StepConstraints
+StepDerivatives
+StepSparse
+StepNonzero
+StepMultiplicity
+StepArithmetic
+StepReal
+Stepanov
+Mertens
+Denom
+PolyRows
+Rare
+Kappa
+AllCounts
+Statement
+Sizes
+Least536
+Prime536
+Composite277
+b mod 48 3 period modulo 48 [1, 3, 36, 7, 37, 24, 9, 43, 4, 15, 45, 40]
+b mod 48 15 period modulo 48 [1, 15, 36, 43, 13, 24, 33, 31, 4, 27, 45, 40]
+b mod 48 27 period modulo 48 [1, 27, 36, 31, 37, 24, 9, 19, 4, 39, 45, 40]
+b mod 48 39 period modulo 48 [1, 39, 36, 19, 13, 24, 33, 7, 4, 3, 45, 40]
+Exact fraction checks including composite inputs 1000
+Index, prime, n,m,z,R,s (-10, 360372507646466607889, 90863209897072743038, 10630218892585308841273, 56817400616988652272941770983421379871022, 90093126911616651969, 630651888381316563783)
+Lucas test 2 360372507646466607888
+Lucas test 3 227872863350119142847
+Lucas test 15559 3691872576899349376
+Lucas test 31151 92360971719476135081
+Lucas test 75167 59249921964653756610
+Lucas test 206077 155073703679454747276
+Alternative at 3, p+3 divisible by 68 True
+Harmonic
+DenseSmooth
+OffDiag
+Variance
+AddSieve
+Fibers
+Linnik
+LinnikRows

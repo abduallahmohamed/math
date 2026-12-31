@@ -1,0 +1,2 @@
+'Window.finiteBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.realBound' depends on axioms: [propext, Classical.choice, Quot.sound]
