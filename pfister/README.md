@@ -2,7 +2,7 @@
 
 **Abduallah Mohamed and Astra6.3 (AI coauthor)**
 
-[Paper](ring-proof/ring.pdf) · [LaTeX](ring-proof/ring.tex) · [Full proof](lean/) · [Scope review](lean/target-review.md) · [Audit output](lean/audit.log) · [Simulator](ring-proof/simulator.html)
+[aiXiv 2701.01284](https://aixiv.online/abs/2701.01284) · [Paper](ring-proof/ring.pdf) · [LaTeX](ring-proof/ring.tex) · [Full proof](lean/) · [Scope review](lean/target-review.md) · [Audit output](lean/audit.log) · [Simulator](ring-proof/simulator.html)
 
 We give an affirmative answer to [Pfister’s rotating dust star problem](https://aixiv.online/problems/pfisters-rotating-dust-star-problem) when toroidal bodies and meridional circulation are allowed. The particles go around the axis and circulate through the cross-section. Their collective density stays steady. The restricted question with purely circular motion is separate.
 
