@@ -2,6 +2,8 @@
 
 This is the process used for `prime-rotations/` (Dec 2026). It is meant to be reused for every new project in this repo. Follow the phases in order; each one ends with a **gate** that must pass before moving on.
 
+For open problems, use the [Lego proof playbook](playbooks/parallel-proofs.md) and [worksheet](playbooks/proof-worksheet.md) during Phases 0 and 1. The dust torus case study shows how to review parallel attempts, change direction and close a conditional Lean certificate.
+
 **Roles**
 - **You:** direction, decisions, logins, final approvals.
 - **Main agent (Claude Opus):** orchestration, writing, audits.

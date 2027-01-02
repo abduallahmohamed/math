@@ -8,6 +8,8 @@ We give an affirmative answer to [Pfister’s rotating dust star problem](https:
 
 The [closing theorem](lean/Ring/Existence.lean) proves [the existence of one star](lean/Ring/Target.lean). The proof covers smooth Einstein dust fields, positive ADM mass and complete dust trajectories. See [AdmFlux](lean/Ring/AdmFlux.lean) for the mass integral. Stability, completeness of arbitrary geodesics and auxiliary asymptotics in the paper lie outside this formal claim. The simulator shows prescribed paths.
 
+[How we built the proof](../playbooks/parallel-proofs.md) · [Reusable worksheet](../playbooks/proof-worksheet.md)
+
 ## Reproduce
 
 From the repository root with elan and Python 3.9+ installed, run
