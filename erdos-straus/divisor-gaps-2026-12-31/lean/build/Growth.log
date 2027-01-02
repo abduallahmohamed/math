@@ -1,0 +1,5 @@
+'Multiple.Valley.equalityGrowth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.tailCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.shortRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.shortStrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.shortCut' depends on axioms: [propext, Classical.choice, Quot.sound]

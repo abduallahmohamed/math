@@ -1,0 +1,13 @@
+Saturation.parity {q : ℕ} [Fact (Nat.Prime q)] {p : ZMod q} {S : Finset (ZMod q)} (pn : p ≠ 0) (ne : S.Nonempty) {M : ℕ}
+  (hm : q - 1 = 2 * M) {s : ℕ} (ok : Quiet S p (s + 2)) (large : M ≤ #S + (s + 1) * #(cross S p (s + 2)) + 1) :
+  p ^ M = (-1) ^ #(cross S p (s + 2))
+'Saturation.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Saturation.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Saturation.signedProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Saturation.parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Saturation.force {q : ℕ} [Fact (Nat.Prime q)] {p N M s : ℕ} {B : List ℕ} (hp : 0 < p) (hN : 0 < N) (row : 4 * N = p + q)
+  (div : B.prod ∣ N) (pn : ↑p ≠ 0) (hm : q - 1 = 2 * M) (quiet : ∀ i ∈ Ico 2 (s + 2), cross (supp q B) (↑p) i = ∅)
+  (big : M ≤ #(supp q B) + (s + 1) * #(cross (supp q B) (↑p) (s + 2)) + 1)
+  (wrong : ↑p ^ M ≠ (-1) ^ #(cross (supp q B) (↑p) (s + 2))) : Sol p
+'Saturation.force' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Saturation.at19' depends on axioms: [propext, Classical.choice, Quot.sound]

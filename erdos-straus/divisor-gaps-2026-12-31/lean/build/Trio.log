@@ -1,0 +1,4 @@
+'Multiple.table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.reject' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.last' depends on axioms: [propext, Classical.choice, Quot.sound]

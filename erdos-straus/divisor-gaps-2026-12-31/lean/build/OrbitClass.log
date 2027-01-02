@@ -1,0 +1,2 @@
+'Multiple.Valley.orbit_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.equality_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+Multiple.ofTriple {p n m z : ℕ} (hp : Nat.Prime p) (pp : p % 4 = 1) (np : 0 < n) (mp : 0 < m) (zp : 0 < z) (le : n ≤ m)
+  (cn : ¬p ∣ n) (cm : ¬p ∣ m) (eq : 4 * n * m * (p * z) = p * (n * m + n * (p * z) + m * (p * z))) :
+  ∃ y s, 4 * z = p * s + 1 ∧ n * m = z * y ∧ n + m = y * s ∧ Row p (4 * n - p) (4 * m - p) s y
+'Multiple.ofTriple' depends on axioms: [propext, Classical.choice, Quot.sound]

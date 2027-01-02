@@ -1,0 +1,5 @@
+'Multiple.Valley.swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.bottom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.smallSigns' depends on axioms: [propext, Classical.choice, Quot.sound]

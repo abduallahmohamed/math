@@ -1,0 +1,2 @@
+'Rare.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rare.forwardBound' depends on axioms: [propext, Classical.choice, Quot.sound]

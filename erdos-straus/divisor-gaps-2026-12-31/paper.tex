@@ -1,0 +1,637 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs,xcolor}
+\usepackage[letterpaper,margin=1.00in,top=0.95in,bottom=0.95in]{geometry}
+\definecolor{ink}{HTML}{123F54}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Sharp divisor gaps, equality orbits and exceptional counts in Type I Erd\H{o}s--Straus decompositions},pdfauthor={Abduallah Mohamed and Astra (AI coauthor)}}
+\newtheorem{thm}{Theorem}
+\newtheorem*{stepestimate}{Lemma (Stepanov estimate)}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\jac}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\ES}{Erd\H{o}s--Straus}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink}Sharp divisor gaps, equality orbits and exceptional counts\\[3pt]
+in Type I \ES{} decompositions\par}
+\medskip
+\href{https://orcid.org/0000-0002-6074-6010}{Abduallah Mohamed}\qquad Astra \textit{\small (AI coauthor)}\\
+\small Preprint
+\end{center}
+\begin{abstract}
+For Type I decompositions $4/P=1/n+1/m+1/(Pz)$ with $P>1$,
+$P\equiv1\pmod{24}$ and $\gcd(P,nm)=1$, we classify the divisors
+$R\mid(4z-1)/P$ attaining $6K=7(P-4R)+11$, where $K$ is the odd
+squarefree kernel of $\gcd(n,m,Pz)$. A single family of seeds
+generates all such marked decompositions at precisely the indices
+$j\equiv2\pmod{12}$ of a two-sided recurrence. The number of distinct
+inputs up to $X$ attaining equality is an explicit positive constant
+times $\sqrt X$, with error $O(X^{1/4})$.
+Every divisor below $P/4$ satisfies $6K\le7(P-4R)+11$, and every
+divisor above it satisfies $4R-P\ge K+4$. Both bounds are attained
+for unbounded $K$.
+Counting each row with $n\le m$ once per choice of $R$, we obtain
+two further bounds. For primes $p\le X$, Linnik's theorem limits the incidences with
+$0<p-4R$ and $14\nu(p)>15(p-4R)+31$ to $O_\eps(X^\eps)$
+for every $\eps>0$, where $\nu(p)$ is the least quadratic nonresidue.
+For all inputs in $[X,2X]$ we count $O_\eps(C^{1+\eps})$ incidences
+with $|P-4R|\le C$, uniformly for $1\le C\le X$.
+We formalize these results in Lean~4, including the form of Linnik's
+theorem used here. The bounds concern existing decompositions.
+\end{abstract}
+
+\section{The gap}
+Call $(P,n,m,z)$ a row if all entries are positive integers, $P>1$,
+$P\equiv1\pmod{24}$, $n\le m$, $\gcd(P,nm)=1$, and
+\[
+ \frac4P=\frac1n+\frac1m+\frac1{Pz}.
+\]
+Write $s=(4z-1)/P$, $y=nm/z$ and $D=\gcd(n,m,Pz)$. For a positive
+integer $d$ put $\kappa(d)=\prod_{\ell>2,\ v_\ell(d)\ {\rm odd}}\ell$,
+over primes $\ell$. Set $K=\kappa(D)$. We show below that $s,y$ are
+positive integers and $K=\kappa(y)\ge5$.
+
+\begin{thm}\label{gap}
+For each positive divisor $R\mid s$ put $c=P-4R$. Then
+\[
+ \boxed{\quad c<0\ \Longrightarrow\ -c\ge K+4,\qquad
+ c>0\ \Longrightarrow\ 6K\le 7c+11.\quad}
+\]
+Both inequalities admit equality for unbounded $K$. For $c>0$ either
+\begin{equation}\label{reg}
+ 14K\le 15c+31
+\end{equation}
+or $s=7R$, $y=K\equiv17\pmod{84}$ and $6K=7c+11$.
+\end{thm}
+For prime $P=p$, let $\nu(p)$ be the least positive quadratic nonresidue.
+Then $K\ge\nu(p)$ and both inequalities hold with $\nu(p)$ in place of
+$K$. Equality $6\nu(p)=7c+11$ occurs, but its occurrence for arbitrarily
+large $\nu(p)$ remains open.
+
+\paragraph{Prior results.}
+The Type I parametrization is classical. In the notation of Elsholtz
+and Tao \cite[Prop.~2.2]{ET}, $s=e$, $D=d$, $y=c_{\rm ET}^2d$.
+See also Salez \cite{Salez}. For a related local question, Elafifi
+\cite{OE} compares counts of divisors of $n^2$ in two residue classes
+modulo $4n-p$ at a fixed first denominator. Our variable $R$ instead
+runs over the divisors of $s$ attached to a complete row. The negative quadratic character used below
+is known. For primes it follows from the ratio obstruction of Bright
+and Loughran \cite[Cor.~1.3]{BL}, since $y/(-n/m)\equiv-4m^2\bmod p$.
+Dahan \cite[Cor.~A.4]{Dahan} states it for the Type I coefficient.
+
+\paragraph{Overlap with the earlier gap.}
+In the notation of Section~2 put $C=g/D$, $s=kR$. Then
+$u_0+v_0=Cs$ and $4u_0v_0D=Ps+1$. If $4\mid C$ and $4R>P$,
+the integer $h=Ck/4$ gives $u_0+v_0-hP=h(4R-P)>0$.
+The earlier theorem of Mohamed \cite{AM} therefore gives
+\[
+ 4R-P\ge 4CD+3(C+h)/h=4CD+3+12/k>K+4.
+\]
+The same argument works whenever $16\mid y=C^2D$. Indeed put
+$t=4/\gcd(C,4)$. Then $t^2\mid D$ and replacing
+$(u_0,v_0,C,D)$ by $(tu_0,tv_0,tC,D/t^2)$ preserves both equations.
+Applying \cite{AM} with multiplier $tCk/4$ gives
+$4R-P\ge4CD/t+3+12/k>K+4$, since $K\le D/t^2$.
+For $4R<P$ the difference has the opposite sign. Our bounds cover both signs for
+every divisor, including the squarefree cases $y=C^2D$ with $C=1$
+that realize the endpoints.
+
+\section{Reduction and descent}
+Clearing denominators gives $(4z-1)nm=Pz(n+m)$, so $s$ is integral,
+$\gcd(s,z)=1$, $z\mid nm$ and $n+m=ys$. To identify $D$, put
+$n=g u_0$, $m=g v_0$, $\gcd(u_0,v_0)=1$. The equation
+$g u_0 v_0(4z-1)=Pz(u_0+v_0)$ implies $z=d u_0v_0$.
+Thus $d(u_0+v_0)=gs$ and $d\mid g$, since $(d,s)=1$.
+Writing $g=Ad$ gives $u_0+v_0=As$, hence $(A,u_0v_0)=1$.
+Consequently $D=d$ and $y=A^2d$.
+
+Set $f=4n-P>0$ and $F=4m-P$. Then $f,s\equiv3\bmod4$ and
+\begin{equation}\label{base}
+ (P+f)^2=4y(fs-1),\qquad f+F=4ys-2P.
+\end{equation}
+In particular $y\mid n^2$ and $(y,P)=1$. Modulo $f$ the first identity
+gives $\jac yf=-1$, using $(P,f)=1$. For every odd prime $\ell\mid y$,
+$f\equiv-P\bmod\ell$ and reciprocity gives
+$\jac{\ell}f=\jac{\ell}P$ for Jacobi symbols. If $2\mid y$ then $n$ is
+even and $f\equiv-P\bmod8$, giving the same identity for $2$.
+Therefore $\jac KP=\jac yP=-1$. As $2,3$ have symbol $+1$ modulo $P$,
+$K\ge5$, proving also the assertion about $\nu(p)$.
+
+Write $s=kR$. Both $k,R$ are odd and $c\equiv5\bmod8$.
+With $H=ky\ge5$, the pair $(4R,f)$ satisfies
+\begin{equation}\label{conic}
+ (a+b+c)^2+4y=Hab.
+\end{equation}
+Interchange coordinates or replace $b$ by $b'=(H-2)a-2c-b$.
+The latter is positive since $bb'=(a+c)^2+4y$. Sort and reflect the
+larger coordinate whenever $b'<b$. The sum decreases, so we reach
+\begin{equation}\label{bottom}
+ 1\le a\le b,\qquad 2(a+b+c)\le Ha.
+\end{equation}
+If $H\equiv1\bmod4$, both operations preserve the set of pairs
+$(0,3),(3,0),(3,3)$ modulo $4$, which contains the initial pair.
+
+Put $S=a+b+c$. If $S=0$ then $kab=4$, hence $a+b=4$ or $5$,
+contradicting $c\equiv5\bmod8$. Write $y=tu^2$ with $t$ squarefree.
+Since $S^2=y(kab-4)$ there is a positive integer $w$ with
+\begin{equation}\label{split}
+ |S|=tuw,\qquad kab=tw^2+4,\qquad t\in\{K,2K\}.
+\end{equation}
+
+\begin{lem}\label{mass}
+If $S>0$ and $M=uw$, then $(t-4)M^2\le2Mc+4$.
+\end{lem}
+\begin{proof}
+By \eqref{bottom}, $ka\ge L=2w/u$. Put $T=tw^2+4$.
+Then $b\le T/L$ and $ab\le T$. Thus $a+b\le L+T/L$,
+directly for $a\le L$ and by $(a-L)(b-L)\ge0$ otherwise.
+Substitute $a+b=tM-c$, multiply by $2M$ and use
+$u^2+w^2\le M^2+1$.
+\end{proof}
+
+\section{Proof of the inequalities}
+If $c<0$, then $c\le-3$ and Lemma~\ref{mass} rules out $S>0$.
+Thus $-c=a+b+tuw$. If $-c\le K+3$, then $t=K$, $u=w=1$
+and $a+b\le3$. Since $kab=K+4$ is odd, $a=b=1$.
+Now $H=(K+4)K\equiv1\bmod4$, contradicting the preserved pairs.
+
+Suppose $c>0$, so $c\ge5$ and $S>0$. We prove \eqref{reg} except
+in the indicated equality case.
+\paragraph{Case $M\ge3$.}
+Lemma~\ref{mass} gives $K\le 2c/3+40/9$. This suffices for $c\ge13$.
+For $c=5$ it gives $K\le7$.
+\paragraph{Case $M=2$.}
+Here $t\le c+5$, sufficient if $t=2K$. Otherwise $t=K$ is odd.
+If $w=1$, $ab$ is odd while $a+b=2t-c$ is odd, impossible.
+Hence $w=2$, $u=1$ and $ka\ge4$. Equality forces $k=1$, $a=4$,
+$b=t+1$, again impossible by parity. Applying the sum estimate in
+Lemma~\ref{mass} with $L=5$ and $T=4t+4$ gives $6t\le5c+29$.
+This suffices for $c\ge13$. For $c=5$, $K\le9$ and odd squarefreeness
+gives $K\le7$.
+\paragraph{Case $M=1$ and $t=2K$.}
+Now $y=t\le 2c+8$. Failure of \eqref{reg} forces $c<25$,
+so $c=5,13,21$. As $K$ is odd and squarefree the only possibility is
+$c=13$, $K=17$. But $y=34\equiv1\bmod3$ and $3\mid P-c=4R$.
+The initial equation \eqref{conic} would give a square equal to $-1$
+modulo $3$.
+\paragraph{Case $M=1$ and $t=K$.}
+Here $y=t=a+b+c$, $kab=t+4$ and $a,b$ are odd.
+Modulo $8$, $k\equiv(a+b+1)ab\equiv(a+1)(b+1)-1$.
+If both $a,b$ are $1\bmod4$ then $k\equiv3\bmod4$ and
+$H\equiv1\bmod4$, contradicting the preserved pairs. Thus
+$k\equiv7\bmod8$. When $a\ge3$ we have $t\ge59$ and
+$3(a+b)\le ab+9\le(t+4)/7+9$, so $20t\le21c+67$.
+This forces $c\ge53$ and implies \eqref{reg}.
+When $a=1$ and $k\ge15$, $t+4=kb$ gives $14t\le15c+19$.
+
+There remains $a=1$, $k=7$, whence
+\begin{equation}\label{exception}
+ y=K=7b-4,\qquad c=6b-5,\qquad 6K=7c+11.
+\end{equation}
+In particular $b\equiv3\bmod4$ and $c\equiv1\bmod3$.
+If $b\equiv2\bmod3$, then $y\equiv1\bmod3$, excluded by the
+initial equation as above. If $b\equiv1\bmod3$, then $3\mid H$.
+The pair $(1,1)$ modulo $3$ is fixed by both operations in this case,
+so reversing the descent would contradict $3\mid4R$. Hence
+$b\equiv3\bmod12$ and $y\equiv17\bmod84$.
+Finally \eqref{reg} implies $6K<7c+11$ for $c>4$.
+This proves the inequalities and isolates all possible lower-side
+equality cases. \hfill$\square$
+
+\section{Equality and its frequency}
+A marked row is a row together with a choice of $R\mid s$. For a pair
+on \eqref{conic} set $x_0=a$, $x_1=b$ and extend in both directions by
+\begin{equation}\label{walk}
+ x_{j+1}=(ky-2)x_j-2c-x_{j-1}.
+\end{equation}
+All terms are positive by root exchange. Every ordered pair reached by
+reflections and swaps is an adjacent pair in this sequence, in one of
+the two orders. Indeed, at either coordinate the two neighbors give the
+two roots with multiplicity. In particular, for a descended row,
+$4R=x_j$ for some $j$ and its two neighbors are $f,F$ by \eqref{base}.
+
+Conversely, given a term $x_j=4R$, set $P=x_j+c$, $s=kR$ and
+\begin{equation}\label{recover}
+ n=\frac{P+x_{j-1}}4,\quad m=\frac{P+x_{j+1}}4,\quad z=\frac{Ps+1}4,
+\end{equation}
+interchanging $n,m$ if needed. The recurrence gives $n+m=ys$.
+The product of the neighbors is $(x_j+c)^2+4y$, so $nm=yz$.
+Consequently these expressions give a row whenever they are positive
+integers, $P>1$ is $1\bmod24$, and $\gcd(P,y)=1$, since $(P,z)=1$.
+
+\begin{thm}\label{class}
+All marked rows with $6K=7c+11$ are obtained from
+\[
+ y\ \text{squarefree},\quad y\equiv17\pmod{84},\quad
+ b=(y+4)/7,\quad (x_0,x_1)=(1,b),\quad k=7,\quad c=6b-5
+\]
+by \eqref{walk} and \eqref{recover} at indices $j\equiv2\bmod12$.
+Every such choice gives equality. If $E(X)$ counts these marked rows
+with $P\le X$, then
+\[
+ E(X)=\frac{\sqrt X}{84}\prod_{\ell\ {\rm prime},\ \ell\nmid84}
+ (1-\ell^{-2})+O(X^{1/4}).
+\]
+The same asymptotic holds for distinct inputs $P$.
+\end{thm}
+\begin{proof}
+Necessity of the initial pair follows from Section 3, and conversely
+this pair satisfies \eqref{conic}. For $b\equiv3\bmod12$, substitution
+in \eqref{walk} gives the following repeating blocks starting at $0$.
+\[
+\begin{array}{c|rrrrrr}
+\bmod 8&1&b&4&3b+6&5&0\\
+\bmod 3&1&0&0&1&&\\
+\bmod y&1&b&&&&
+\end{array}
+\]
+Each block repeats because the next two residues are the initial pair.
+As $R$ is odd, $x_j\equiv4\bmod8$ forces $j\equiv2\bmod6$.
+Also $x_j\equiv0\bmod3$ requires $j\equiv1,2\bmod4$.
+Together these give precisely $j\equiv2\bmod12$.
+For these indices $P\equiv1\bmod24$, both neighbors are $3\bmod4$,
+and $P\equiv-b\bmod y$, so $(P,y)=1$. The resulting $n,m$ are
+integral and $4nm=y(Ps+1)$ with $y$ odd makes $z$ integral.
+Now $\kappa(y)=y$ gives equality.
+
+For the count, $x_{-1}=36b-20\ge b$. On either outward path,
+from a term $U$ at least as large as its predecessor, the next term
+is at least $(7y-3-2c)U=(37b-21)U\ge bU$. Thus $P\ge b^{|j|}$.
+Every index other than $2$ has $|j|\ge10$, and all such indices
+together contribute $O(X^{1/10}\log X)$ marked rows.
+At $j=2$, $x_2=(y+1)^2$ and
+\begin{equation}\label{short}
+ P=49b^2-36b+4=y^2+(20y-4)/7.
+\end{equation}
+In fact $\lfloor\sqrt P\rfloor=y+1$, since $P=(y+1)^2+c$
+and $0<c<2y+3$. Thus these inputs are strictly increasing in $y$. The cutoff is
+$y\le Y=\sqrt X+O(1)$. By M\"obius inversion the count at this index is
+\[
+ \sum_{\substack{d\le\sqrt Y\\(d,84)=1}}\mu(d)
+ \left(\frac{Y}{84d^2}+O(1)\right).
+\]
+Indeed $17$ is coprime to $84$, and $d^2\mid y$ selects one class
+modulo $84d^2$ within the given progression. Extending the main sum
+to infinity costs $O(\sqrt Y)$, proving both assertions.
+\end{proof}
+
+\paragraph{The other endpoint.}
+Take any prime $y\equiv-1\bmod72$, put $B=y+4$, $c=-B$, $k=B/3$
+and start \eqref{walk} at $(1,3)$. There are infinitely many such $y$
+by Dirichlet's theorem. The initial equation is $y^2+4y=3ky$.
+Here $k\equiv1\bmod24$. Modulo $8$ the repeating block is
+$1,3,4,7,5,0$, modulo $3$ it is $1,0,-1,0$, and modulo $y$ it is
+$1,3$. The terms increase for $j\ge0$ since $ky>4$ and $c<0$, and $x_2>B+1$.
+At $j=8$ we have $x_8\equiv4\bmod24$, both neighbors $3\bmod4$,
+and $P=x_8-B\equiv-3\bmod y$. Thus \eqref{recover} gives a row
+as above and $4R-P=K+4$. This completes the sharpness assertions
+of Theorem~\ref{gap} for integer inputs.
+
+\section{Prime inputs}
+Write $\nu=\nu(p)$. Theorem~\ref{gap} implies $6\nu\le7c+11$ for
+$c>0$. Equality requires $K=y=\nu$ and $s=7R$.
+The case $b=3$, $j=-10$ gives
+\[
+\begin{aligned}
+ p&=360372507646466607889,& R&=90093126911616651969,\\
+ n&=90863209897072743038,& m&=10630218892585308841273,\\
+ z&=56817400616988652272941770983421379871022.&&
+\end{aligned}
+\]
+Here $p\equiv289\bmod840$, $c=13$, $\nu=17$ and both sides are
+$102$. A Lucas certificate uses base $17$ and
+$p-1=2^4\cdot3\cdot15559\cdot31151\cdot75167\cdot206077$.
+The supplied Lean file verifies primality and the least nonresidue.
+This fixes the smallest possible additive constant for coefficient $7$
+in $6\nu\le7c+\mathrm{constant}$.
+
+\begin{thm}\label{rare}
+For every $\eps>0$ the number of marked rows with $P=p\le X$ prime,
+$c>0$ and
+\begin{equation}\label{bad}
+ 14\nu(p)>15c+31
+\end{equation}
+is $O_\eps(X^\eps)$. This includes every row with $6\nu(p)=7c+11$.
+\end{thm}
+\begin{proof}
+Since $K\ge\nu$, Theorems~\ref{gap} and~\ref{class} place every such
+row in the equality family. Thus $14\nu>90b-44$ and $b\ge3$, so
+$\nu>b$. Conversely, $6\nu=7c+11$ gives
+$14\nu-15c-31=(4c-16)/3>0$ since $c=6b-5\ge13$.
+
+For fixed admissible $j$, $P=x_j+c$ increases strictly with $b$.
+To see this, follow the outward recurrence starting at $(1,b)$ or
+$(1,36b-20)$. For consecutive terms $(u,v)$ write $w=v-u$.
+The next increment is
+\[
+ w'=(7y-4)v+w-2c=(49b-32)v+w-12b+10.
+\]
+For $v\ge1$, $w\ge0$ and $b\ge3$ this is positive and increasing
+in $b$ at fixed $v,w$, and nondecreasing in $v,w$. Induction gives
+the comparison for $(v+w',w')$, and $c$ increases strictly.
+Hence a pair $(p,j)$ specifies at most one marked row by \eqref{recover}.
+
+Choose an integer $J>1/\eps$. By $b^{|j|}\le X$, the indices
+$|j|\ge J$ contribute $O(X^{1/J}\log(2X))=O_\eps(X^\eps)$.
+For each remaining index there are at most $X^\eps$ parameters
+$b\le X^\eps$. All larger parameters force $\nu(p)>X^\eps$.
+Linnik's theorem \cite{Lin,BBLMR} gives only $O_\eps(1)$ such primes
+up to $X$. The fixed-index comparison now proves the result.
+\end{proof}
+
+\paragraph{The uniform prime bound.}
+We include the proof used in Lean. As in
+\cite{BBLMR}, the key inputs are a positive density of smooth integers
+and cancellation over complete periods. We use a second moment of
+quadratic characters. Put $Y=\lfloor X^\eps\rfloor$, choose an integer
+$r>6/\eps$ and take $N=Y^r$. For sufficiently large $X$ we have
+$Y^2\ge X^\eps$, so $N\ge X^3$. Bounded $X$ can be absorbed into
+the constant.
+
+First, for all sufficiently large $Y$,
+\[
+ \sum_{\sqrt Y<\ell\le Y}\frac1\ell\ge\frac14
+ \qquad(\ell\text{ prime}).
+\]
+Indeed $\sum_{\ell\le Y}(\log\ell)/\ell\ge\log Y-O(1)$ by the
+factorial estimate in Appendix~\ref{appendix}. Put $M=4\lfloor\sqrt Y\rfloor$.
+For $\ell\le\sqrt Y$, $v_\ell(M!)\ge\lfloor M/\ell\rfloor\ge3M/(4\ell)$.
+Since $\log(M!)\le M\log M$, the corresponding weighted sum up to
+$\sqrt Y$ is at most $\tfrac43\log M\le\tfrac23\log Y+O(1)$.
+Subtract and divide by $\log Y$.
+
+Let $S(U)$ consist of positive integers at most $U$ whose prime factors
+are at most $Y$. For integers $U\ge1$ with $U^2\le Y^t$, we claim
+$|S(U)|\gg_t U$ by induction on the nonnegative integer $t$.
+For $U\le Y$ this is immediate. Otherwise, for each prime
+$\sqrt Y<\ell\le Y$ multiply members of $S(\lfloor U/\ell\rfloor)$
+by $\ell$. The cutoff $\lfloor U/\ell\rfloor$ has square at most
+$Y^{t-1}$ and is at least $U/(2\ell)$. Each product occurs at most
+$t$ times, since the square of a product of $t+1$ distinct such primes
+exceeds $U^2$. The reciprocal sum proves the induction step.
+Taking $t=2r$ gives $|S(N)|\gg_r N$.
+
+Let $\mathcal P$ be the odd primes $p\le X$ with $\nu(p)>X^\eps$,
+and put $d=|\mathcal P|$. For $p\in\mathcal P$ we have $p>\nu(p)>Y$, so the
+Legendre symbol $\chi_p$ equals one on $S(N)$ by multiplicativity. Hence
+\[
+ d^2|S(N)|\le\sum_{n=1}^N\left(\sum_{p\in\mathcal P}\chi_p(n)\right)^2
+ \le dN+d^2X^2\le2dN.
+\]
+Indeed for distinct $p,q$ the product character sums to zero over each
+period $pq$ by the Chinese remainder theorem. The remaining interval
+contributes at most $pq\le X^2$, and $d\le X$. Thus $d=O_\eps(1)$.
+
+\section{Counting all nearby divisors}
+The same descent counts marked rows without an equality condition.
+This gives a uniform estimate even when the offset grows with the input.
+\begin{thm}\label{window}
+For $1\le C\le X$ and any $\eps>0$, the number of marked rows with
+$X\le P\le2X$ and $|P-4R|\le C$ is $O_\eps(C^{1+\eps})$.
+\end{thm}
+\begin{proof}
+At the reduced pair, $S<0$ gives $tuw\le C$. For $S>0$,
+Lemma~\ref{mass} gives $(t-4)M\le2C+4$ and $t\ge5$, so
+$tuw\le10C+20$. There are at most $30C$ possibilities for $N=tuw$.
+Both $t,u$ divide $N$ and determine $w$. Then $a,b$ divide
+$tw^2+4\le N^2+4\le904C^2$ and determine $k$. Each of the four
+divisor choices costs $O_\eps(C^{\eps/4})$ by the bound
+$\tau(n)\ll_\delta n^\delta$ with $\delta=\eps/8$. Indeed
+$e+1\le2^e\le\ell^{e\delta}$ when $\ell^\delta\ge2$ and the ratio
+$(e+1)/\ell^{e\delta}$ is bounded for each remaining prime. There
+are at most two signs for $S$, each fixing $c$. This gives
+$O_\eps(C^{1+\eps})$ reduced data.
+
+For clarity, the number of relevant steps per reduced pair is bounded
+independently of $X$. Follow \eqref{walk} from $(a,b)$ and from
+$(a,(H-2)a-2c-b)$. Both have nondecreasing initial terms by
+\eqref{bottom}. At any coordinate $U$ with neighbor $V$,
+\[
+ ((H-2)U-2c-2V)^2+16y=HU((H-4)U-4c),
+\]
+so $(H-4)U>4c$. When $V\le U$, the next coordinate exceeds $U$
+by at least $(H-4)U-2c>U/2$, using $H\ge5$.
+For $c>0$ this increment also exceeds $2c$. Thus beyond the first two
+terms every relevant coordinate $r=4R$ satisfies
+$2X/3<r\le3X$, since $P=r+c$ and $r>2c$ for positive $c$.
+Geometric growth allows at most four such terms per direction.
+Each $r$ has at most two possible neighbors $f$, and determines
+$P=r+c$, $R=r/4$, $s=kR$, $z=(Ps+1)/4$, $n=(P+f)/4$, $m=ys-n$
+once $f$ is given. This proves the bound.
+\end{proof}
+
+\clearpage
+\section{Verification and numerical examples}
+The results concern divisors attached to existing rows. They do not
+ensure the existence of a row for an arbitrary input.
+
+\paragraph{Formal scope.}
+The Lean~4 development starts with the rational equation. It proves that
+the auxiliary coordinates $s,y$ are uniquely determined and that
+the product defining $K$ agrees with the odd squarefree parameter
+in $D=Kv^2$ or $D=2Kv^2$. It checks the gaps and unbounded
+attainment, the equality classification, and the three counting results.
+The final counting statements quantify over real cutoffs $X\ge1$
+and assert finiteness as well as the stated bounds. Their declarations
+are \texttt{Counts.equalityCount}, \texttt{Counts.rareCountEps} and
+\texttt{Window.realBound}. The prime count uses \texttt{Linnik.uniform}
+and \texttt{Counts.Hit.parameter}. The separate sieve proof in
+Appendix~\ref{appendix} is checked by \texttt{Counts.rareCount}.
+
+\paragraph{Reproducible examples.}
+The following examples are individual checks. The digit counts are in base ten.
+A dash indicates that $\nu$ is inapplicable.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Construction & Digits of $P$ & $K$ & $\nu$ & Digits of $(n,m,Pz)$\\
+\midrule
+$b=579,\ j=14$ (prime) &61&4049&7&$61,65,182$\\
+$b=1191,\ j=-58$ (composite)&277&8333&---&$276,281,829$\\
+$s=251$ (prime)&536&1499&1237&$535,1068,1073$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two rows attain $6K=7c+11$. In the first, $c=3469$,
+so the bound for $\nu$ is strict. For the separate last example take
+\[
+ P=1+60\operatorname{lcm}(1,\ldots,1229),\quad z=(251P+1)/4,
+ \quad D=9\cdot1499,\quad n=(z+D)/251,\quad m=nz/D .
+\]
+Lean verifies the three rows and their digit counts, both primality
+claims and least nonresidues, and the middle input's compositeness.
+For the $536$-digit prime the Lean proof uses a Lucas certificate
+with base $1289$.
+Independent Python certificates check both primes by
+Lucas order tests, both least nonresidues by reciprocity and Euler's
+criterion, and compositeness of the middle input by a base-$2$
+Fermat witness. For the largest input the prime divisors of $P-1$
+are precisely the primes up to $1229$. For each such $\ell$ one of
+$a=2,3,1237$ satisfies $a^{P-1}=1$ and $a^{(P-1)/\ell}\ne1$
+modulo $P$. Hence $P-1$ divides $\varphi(P)$.
+These checks make no assertion of exhaustive coverage up to $P$.
+
+\paragraph{Authorship and AI use.}
+Abduallah Mohamed directed the research. Astra is the name used here for the AI
+coauthor (OpenAI) that assisted with proofs, formalization, computations,
+literature review and drafting. GPT and Claude also
+contributed to the broader exploratory work. Correspondence should be addressed to Mohamed.
+
+\clearpage
+\appendix
+\section{An independent polynomial sieve bound}\label{appendix}
+The following proof gives the weaker exponent $1/20$ without using
+Linnik's theorem. It identifies the first two possible indices and
+gives a separate check on their contributions.
+
+\begin{stepestimate}
+Let $\ell\ge10^6$ be prime and $f\in\mathbb F_\ell[T]$ squarefree of
+degree $1\le d\le14$. The number of $x\in\mathbb F_\ell$ for which
+$f(x)$ is a square, including zero, is at most
+$\ell/2+200\ell^{3/4}$.
+\end{stepestimate}
+\begin{proof}
+Put $B=\lfloor\ell^{1/4}\rfloor$, $A=60B^2$, $D=2B-1$ and
+$q=(\ell-1)/2$. Then $A<q$, $\ell^{1/4}\le D<\ell$ and
+$D(A+B+14D)<2AB$. Consider
+\[
+ \Psi=\sum_{k=0}^1\sum_{i=0}^{A-1}\sum_{j=0}^{B-1}
+ a_{kij}T^{i+\ell j} f^{kq}=U+f^qV.
+\]
+For each $i,k$ put $L_0=T^i$ and $L_{r+1}=fL_r'+(kq-r)f'L_r$.
+By induction $f^r(T^{i+\ell j}f^{kq})^{(r)}=T^{\ell j}f^{kq}L_r$
+and $\deg L_r\le i+14r$. For $0\le r<D$ impose the polynomial identity
+$\sum_{k,i,j}a_{kij}T^j L_r=0$, using the corresponding $L_r$ in
+each summand. These are at most $D(A+B+14D)$ homogeneous linear
+conditions, so a nonzero coefficient array exists. At any $x$ where
+$f(x)$ is a nonzero square, $x^\ell=x$ and $f(x)^q=1$, giving
+$\Psi^{(r)}(x)=0$ throughout this range.
+
+We have $U^{(A)}=V^{(A)}=0$, and the distinct exponents $i+\ell j$
+ensure that $U,V$ are not both zero. If $H^{(A)}=0$ and $f^m\mid H$
+for $A\le m<\ell$, then $f^{m+1}\mid H$. Indeed, writing $H=f^m G$,
+the $A$th derivative after removing $f^{m-A}$ is congruent modulo $f$
+to $m(m-1)\cdots(m-A+1)(f')^A G$. This forces $f\mid G$ by
+squarefreeness. Iteration gives $f^\ell\mid H$. If $U=-f^qV$, this
+first gives $f^\ell\mid U$, then $f^{\ell-q}\mid V$ and hence
+$f^\ell\mid V$. Dividing both by $f^\ell$ preserves the derivative
+conditions and the relation, contradicting descent in degree.
+
+Thus $\Psi\ne0$. Since $D<\ell$, each of the above points contributes
+multiplicity at least $D$. Including the zeros of $f$, the count is
+at most
+\[
+ 14+\frac{\ell B+7\ell+A}{D}
+ \le 14+\frac{\ell}{2}+\frac{17\ell}{2D}
+ \le \frac{\ell}{2}+200\ell^{3/4}.\qedhere
+\]
+\end{proof}
+
+
+\paragraph{Alternative estimate.}
+The number of marked rows with $P=p\le X$ prime, $c>0$, and
+\[
+ 14\nu(p)>15c+31
+\]
+is $O(X^{1/20})$. In particular this bounds all prime equality cases
+for the least-nonresidue inequality.
+
+\begin{proof}
+Since $K\ge\nu$, Theorem~\ref{class} applies by Theorem~\ref{gap}.
+We have $14\nu>90b-44$ and $b\ge3$, so $\nu>7$, $\nu>2b-1$ and
+$y=7b-4<2\nu$. As $y$ is a nonresidue, one of its prime factors
+is a nonresidue and hence at least $\nu$. Thus $y$ is prime.
+
+The index $j=2$ is impossible. Indeed put $L=2b-1$. Formula
+\eqref{short} gives $4p\equiv-7\bmod L$ and $L\equiv-2p\bmod7$.
+By reciprocity and $7<\nu$,
+\[
+ \jac Lp=\jac pL=\jac{-7}L=\jac L7=-\jac p7=-1,
+\]
+contradicting $1<L<\nu$. 
+It suffices to treat $j=-10,14$, since the remaining indices have
+$|j|\ge22$ and contribute $O(X^{1/22}\log X)$ in total by the
+growth estimate in Section~4. Fix one of these two indices and
+put $P_j(b)=x_j+c$. This integral polynomial has degree $d=|j|$
+and leading coefficient $36\cdot49^9$ or $49^{13}$ respectively,
+by \eqref{walk}. Both polynomials are squarefree over $\mathbb Q$.
+One short check is to reduce modulo $5$ for $j=-10$ and modulo $3$
+for $j=14$. The degrees are preserved and the Euclidean algorithm
+gives $\gcd(P_j,P_j')=1$ in the respective polynomial rings.
+Equivalently one can clear denominators in the rational B\'ezout
+identities, as in the accompanying certificates. Excluding the finitely
+many primes dividing a resulting nonzero constant or a leading
+coefficient, the reductions are squarefree of degree $d$.
+
+For each remaining prime $\ell\ge10^6$, the Stepanov estimate above bounds
+the number $r_\ell$ of residue classes of $b$ for which $P_j(b)$
+is a square modulo $\ell$, including zero, by
+$\ell/2+200\ell^{3/4}$.
+Let $B=X^{1/d}$ and $Q=A\sqrt B$, where $A$ is a sufficiently large
+fixed constant. Discard $b\le Q$ at cost $O_j(\sqrt B)$. Each remaining
+$b\le B$ has $\nu>b>Q$, so reciprocity forces $P_j(b)$ to be a square
+modulo every odd prime $\ell\le Q$. Let $N$ be the number of remaining
+values. If $N=0$ we are done. Otherwise every $r_\ell$ in the
+sums below is positive. Apply Gallagher's larger sieve \cite{Gallagher} in its elementary
+form. The sum of $\log|b-b'|$ over ordered distinct pairs is at most
+$N(N-1)\log B$. For each good $\ell$ at least $N^2/r_\ell-N$ ordered
+pairs agree modulo $\ell$, by Cauchy--Schwarz. Summing the contributions
+of distinct prime divisors and dividing by $N$ when positive gives
+\[
+ N\left(\sum_{\ell\le Q}'\frac{\log\ell}{r_\ell}-\log B\right)
+ \le\sum_{\ell\le Q}'\log\ell-\log B .
+\]
+The primes excluded from the sums are fixed. We have
+\[
+ \frac{\log\ell}{r_\ell}\ \ge\
+ \frac{2\log\ell}{\ell}-\frac{800\log\ell}{\ell^{5/4}}.
+\]
+The error is summable. For $m=\lfloor Q\rfloor$ the estimate
+$\log(m!)\ge m\log m-m$ and $v_\ell(m!)\le m/(\ell-1)$ imply
+$\sum_{\ell\le Q}(\log\ell)/\ell\ge\log Q-O(1)$, since
+$\sum_\ell(\log\ell)/(\ell(\ell-1))$ converges. Thus the parenthesis
+is at least $2\log A-O_j(1)$, hence at least $1$ for suitable $A$.
+Chebyshev's bound gives $N=O_j(Q)$. Each $(b,j)$ specifies at most
+one marked row, so the two contributions are $O(X^{1/20})$ and
+$O(X^{1/28})$.
+\end{proof}
+
+\small
+\begin{thebibliography}{9}
+\bibitem{BBLMR} P. Balister, B. Bollob\'as, J. D. Lee, R. Morris and O. Riordan,
+\emph{A note on Linnik's theorem on quadratic non-residues},
+Arch. Math. (Basel) 112 (2019), 371--375,
+\href{https://arxiv.org/abs/1712.07179}{arXiv:1712.07179}.
+\bibitem{Lin} Yu. V. Linnik,
+\emph{A remark on the least quadratic non-residue},
+C. R. (Doklady) Acad. Sci. URSS (N.S.) 36 (1942), 119--120.
+\bibitem{BL} M. Bright and D. Loughran,
+\emph{Brauer--Manin obstruction for \ES{} surfaces},
+Bull. Lond. Math. Soc. (2020), \href{https://arxiv.org/abs/1908.02526}{arXiv:1908.02526}.
+\bibitem{Dahan} B. Dahan,
+\emph{Composite witness sieves, Kneser--Plancherel containers, and the exponent $5/7$ for the \ES{} conjecture},
+\href{https://arxiv.org/abs/2611.08717}{arXiv:2611.08717}.
+\bibitem{OE} O. Elafifi,
+\emph{A local divisor inequality for the \ES{} equation},
+\href{https://aixiv.online/abs/2612.09508}{aiXiv 2612.09508} (2026).
+\bibitem{ET} C. Elsholtz and T. Tao,
+\emph{Counting the number of solutions to the \ES{} equation on unit fractions},
+\href{https://arxiv.org/abs/1107.1010}{arXiv:1107.1010}.
+\bibitem{Gallagher} P. X. Gallagher,
+\emph{A larger sieve}, Acta Arith. 18 (1971), 77--81,
+\href{https://doi.org/10.4064/aa-18-1-77-81}{doi:10.4064/aa-18-1-77-81}.
+\bibitem{AM} A. Mohamed,
+\emph{A sharp gap above multiples of the input in an \ES{} parametrization},
+\href{https://aixiv.online/abs/2612.05881}{aiXiv 2612.05881} (2026).
+\bibitem{Salez} S. E. Salez,
+\emph{The \ES{} conjecture. New modular equations and checking up to $N=10^{17}$},
+\href{https://arxiv.org/abs/1406.6307}{arXiv:1406.6307}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,17 @@
+Multiple.Valley.sharp :
+  ∃ p n m z s R c v,
+    Nat.Prime p ∧
+      p % 840 = 289 ∧
+        p % 24 = 1 ∧
+          Offset.Least p v ∧
+            0 < n ∧
+              0 < m ∧
+                0 < z ∧
+                  n ≤ m ∧
+                    ¬p ∣ n ∧
+                      ¬p ∣ m ∧
+                        4 * n * m * (p * z) = p * (n * m + n * (p * z) + m * (p * z)) ∧
+                          4 * z = p * s + 1 ∧ R ∣ s ∧ 4 * R + c = p ∧ v = 17 ∧ c = 13 ∧ 6 * v = 7 * c + 11
+'Multiple.Valley.primeSharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.leastSharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]

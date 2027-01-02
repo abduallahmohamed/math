@@ -1,0 +1,4 @@
+'Counts.equalityCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Counts.rareCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.realBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Counts.primeEqualityCount' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'Multiple.Valley.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.largeMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.twice' depends on axioms: [propext, Classical.choice, Quot.sound]

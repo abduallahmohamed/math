@@ -1,0 +1,7 @@
+Multiple.minimize {a b B P S : ℕ} (ap : 0 < a) (bp : 0 < b) (pos : 0 < P) (h : Curve B P S a b) :
+  ∃ i j l, Bottom B P S i j l
+'Multiple.Curve.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.reflectPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.minimize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Bottom.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Bottom.neighbor' depends on axioms: [propext, Classical.choice, Quot.sound]

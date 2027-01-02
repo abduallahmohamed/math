@@ -1,0 +1,10 @@
+Multiple.linear {p f F s y A B C R : ℕ} (h : Row p f F s y) (form : A * p + B = C * R) (div : R ∣ F) (ap : 0 < A) :
+  R + 2 * A * B ≤ A ^ 2 * f + B ^ 2 * s ∧ R ∣ A ^ 2 * f + B ^ 2 * s - 2 * A * B
+'Multiple.Row.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Row.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.residue' depends on axioms: [propext]
+'Multiple.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Multiple.first {p f F s y A B C R : ℕ} (h : Row p f F s y) (form : A * p + B = C * R) (div : R ∣ f ∨ R ∣ F) (ap : 0 < A)
+  (bp : 0 < B) : min f s ≤ 8 * C ^ 2 * (A ^ 2 + B ^ 2)
+'Multiple.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.first' depends on axioms: [propext, Classical.choice, Quot.sound]

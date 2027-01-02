@@ -1,0 +1,10 @@
+DualSign.cutoff {p q H v N : ℕ} (hp : Nat.Prime p) (pp : p % 4 = 1) (hq : Nat.Prime q) (row : 4 * N = p + q)
+  (large : 3 * p ≤ q) (hit : Pair p q N) (least : ∀ (m : ℕ), 0 < m → J(↑m | p) = -1 → v ≤ m)
+  (small : ∀ (h D : ℕ), 0 < h → h < p → h % 4 = 3 → 4 * D = p + h → Pair p h D → J(↑p | q) * J(↑p | h) = -1 → H ≤ h) :
+  4 * H * v * q ≤ 4 * v * p ^ 2 + (p + H) ^ 2
+'DualSign.negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DualSign.sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DualSign.height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DualSign.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DualSign.paired3361' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DualSign.insufficient' depends on axioms: [propext, Classical.choice, Quot.sound]

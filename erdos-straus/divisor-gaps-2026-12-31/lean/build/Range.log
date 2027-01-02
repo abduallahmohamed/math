@@ -1,0 +1,12 @@
+ShiftRange.exactRange {p q N : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q) (row : 4 * N = p + q) (large : 3 * p ≤ q) :
+  Pair p q N ↔ Candidate p q
+'ShiftRange.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftRange.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftRange.exactRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftRange.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+ShiftRange.cutoff {p q N : ℕ} [Fact (Nat.Prime q)] (hp : 0 < p) (mod4 : p % 4 = 1) (row : 4 * N = p + q)
+  (large : 3 * p ≤ q) {B : List ℕ} (div : B.prod ∣ N) (hit : ¬Miss (-↑p) (supp q B)) : 12 * q ≤ 4 * p ^ 2 + (p + 3) ^ 2
+'ShiftRange.sharpBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftRange.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftRange.required' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShiftRange.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]

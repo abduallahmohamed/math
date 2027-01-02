@@ -1,0 +1,3 @@
+'Density.hasProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Density.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Density.product_pos' depends on axioms: [propext, Classical.choice, Quot.sound]

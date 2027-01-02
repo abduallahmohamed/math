@@ -1,0 +1,8 @@
+Multiple.Valley.series {b : ℕ} (bm : b % 4 = 3) (i : ℕ) :
+  have c := 6 * b - 5;
+  have y := 7 * b - 4;
+  Joint.Sol ((walk c y 1 b (6 * i + 1)).2 + c) ∧ Joint.Sol ((walk c y b 1 (6 * i + 4)).2 + c)
+'Multiple.Valley.walk_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.walk_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.make' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Multiple.Valley.series' depends on axioms: [propext, Classical.choice, Quot.sound]

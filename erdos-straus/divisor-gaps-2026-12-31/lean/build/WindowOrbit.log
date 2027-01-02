@@ -1,0 +1,10 @@
+Window.descend {c H P x y : ℤ} (h : conic c H P x y) (hp : 5 ≤ H) (pp : 0 < P) (xp : 0 < x) (xy : x ≤ y) :
+  ∃ a b,
+    0 < a ∧ a ≤ b ∧ b ≤ other c H a b ∧ conic c H P a b ∧ ∃ n, 2 ^ n ≤ y ∧ 2 ^ n ≤ energy c H y ∧ Replay c H a b x y n
+'Window.swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.atBottom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.descend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.expand' depends on axioms: [propext, Classical.choice, Quot.sound]

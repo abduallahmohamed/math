@@ -1,0 +1,11 @@
+'Placement.complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.force' depends on axioms: [propext, Classical.choice, Quot.sound]
+Placement.force {q : ℕ} [Fact (Nat.Prime q)] {p N t : ℕ} {h : ZMod q} {A : Finset ℕ} {b : ℕ → ℕ} {L : List ℕ}
+  (hp : 0 < p) (hN : 0 < N) (row : 4 * N = p + q) (prod : L.prod = N) (two : 2 ≠ 0) (hn : h ≠ 0) (root : ↑N = -h ^ 2)
+  (wrap : ↑p ^ (2 * t + 1) = -1) (ord : orderOf (↑p ^ 2) = 2 * t + 1) (chg : Changes (supp q L) (↑p) h t A b)
+  (big : q - 1 < 2 * (#(supp q L) + (2 * #A + 1))) : Sol p
+'Placement.pins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.priorBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Placement.separated' depends on axioms: [propext, Classical.choice, Quot.sound]

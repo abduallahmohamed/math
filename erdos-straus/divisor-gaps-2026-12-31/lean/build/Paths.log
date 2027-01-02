@@ -1,0 +1,18 @@
+'Paths.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paths.allLengths {q : ℕ} [Fact (Nat.Prime q)] {p : ZMod q} {S : Finset (ZMod q)} (pn : p ≠ 0) (miss : Miss (-p) S)
+  (s : ℕ) (hs : 2 ≤ s) : 2 * (#S + (s - 1) * #(cross S p s)) ≤ q - 1 + 2 * s * ∑ i ∈ Ico 2 s, #(cross S p i)
+'Paths.loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paths.allLengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paths.force' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paths.counts599' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paths.individual599' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paths.joint599' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paths.factorBound {q : ℕ} [Fact (Nat.Prime q)] {p N a s : ℕ} {L : List ℕ} (hp : 0 < p) (hN : 0 < N)
+  (row : 4 * N = p + q) (div : a * L.prod ∣ N) (pn : ↑p ≠ 0) (hs : 2 ≤ s) (loc : ↑a = -↑p ^ s)
+  (bad :
+    q - 1 + 2 * s * ∑ i ∈ Ico 2 s, #(cross (supp q (a :: L)) (↑p) i) <
+      2 * (#(supp q (a :: L)) + (s - 1) * #(supp q L))) :
+  Sol p
+'Paths.factorBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paths.short19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paths.example19' depends on axioms: [propext, Classical.choice, Quot.sound]
