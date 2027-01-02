@@ -1,0 +1,375 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,left=.93in,right=.93in,top=.94in,bottom=.94in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,xcolor,fancyhdr}
+\definecolor{sea}{HTML}{05675D}
+\definecolor{ink}{HTML}{17323B}
+\usepackage[colorlinks=true,linkcolor=sea,urlcolor=sea]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}STATIONARY DUST\quad / \quad PREPRINT}
+\fancyhead[R]{\sffamily\small\color{sea}Meridional circulation}
+\fancyfoot[L]{\sffamily\small\color{sea}Existence checked in Lean 4\quad\textbullet\quad External review pending}
+\fancyfoot[R]{\sffamily\thepage}
+\setlength\parindent{0pt}\setlength\parskip{5pt}
+\setlength{\emergencystretch}{2em}\raggedbottom
+\newcommand{\R}{\mathbb R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\e}{\varepsilon}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\ang}{\partial_\theta}
+\newcommand{\half}{\tfrac12}
+\newcommand{\step}[1]{\par\smallskip{\color{sea}\bfseries #1}\quad}
+\newcommand{\page}[1]{\clearpage\section{#1}}
+\hypersetup{pdftitle={Stationary dust tori with meridional circulation},pdfauthor={Abduallah Mohamed and Astra6.3 (AI coauthor)}}
+\begin{document}\color{ink}
+{\sffamily\color{sea}\bfseries EXISTENCE ARGUMENT\quad / \quad NONCIRCULAR FLOW}\par
+{\Huge Stationary dust tori with\\[3pt]meridional circulation}\par
+{\sffamily Abduallah Mohamed \quad and \quad Astra6.3 (AI coauthor)}\par
+{\small\href{https://github.com/abduallahmohamed/math/tree/c683afc7d01236c2e1405aa2b75de09d374b14bd/pfister/lean}{Full Lean 4 proof and audit} $\cdot$ \href{https://aixiv.online/problems/pfisters-rotating-dust-star-problem}{Pfister's rotating dust star problem}}\par
+\textbf{Existence theorem.} In units $G=c=1$, there are smooth stationary axisymmetric solutions on $\R_T\times\R^3$ of
+\[
+ \mathrm{Ric}(g)=8\pi\rho\big(u^\flat\otimes u^\flat+g/2\big),\qquad
+ \rho\nabla_u u=0,\qquad \operatorname{div}_g(\rho u)=0
+\]
+with $g(u,u)=-1$ and $\nabla_u u=0$ on the closed matter support, a regular axis, asymptotic flatness and positive mass. The density is positive in a solid torus and smooth when extended by zero. The dust has constant positive specific axial angular momentum. Its meridional paths are nested closed curves around a single fixed point in the orbit plane. The flow extends smoothly across the matter boundary and the dust worldlines are complete.
+\begin{center}\includegraphics[width=.75\linewidth]{paths.pdf}\end{center}
+\textbf{Scope.} We give an affirmative answer to the \href{https://aixiv.online/problems/pfisters-rotating-dust-star-problem}{general stationary question of Pfister} if rotation includes circulation through a meridional cross section. It is outside the circular class of \href{https://hexagonmath.org/pdf/2612.05786v1}{D'Ambrosio, Theorem 1}. Here the meridional projection $V$ is nonzero on an open set, and $T(V,V)=\rho |V|^4>0$ for its horizontal lift. We impose neither a block diagonal metric nor invariance of the future velocity under equatorial reflection.
+
+\textbf{What must be checked.} The proof uses two local inversions. First fix a thin tube and solve the exact Newtonian problem, starting from a cylinder. Then fix that thickness and turn on relativistic gravity. The analytical points are the force estimates, the inverse at the cylinder, the coordinate condition and smoothness at one common parameter value. No assertion of dynamical stability is made.
+\page{A clock on the label disk}
+Choose $w\in C^\infty_c(\R^2)$ radial, constant and positive for $r\le1/3$, nonincreasing, positive for $r<1$, zero for $r\ge1$, with $\int w=1$. For example use a normalized smooth decreasing step between $1/3$ and $1$. On $\Omega=\{|a|<2\}$ put
+\[
+ r=|a|,\quad m(r)=2\pi\int_0^r w(s)s\dd s,\quad p=m/r^2,\quad
+ D=-a_2\partial_{a_1}+a_1\partial_{a_2}.
+\]
+Thus $p$ is smooth, radial and bounded below. Define $\alpha=2\pi w/p$. It equals $2$ in the core, lies in $[0,2]$ by monotonicity and vanishes for $r\ge1$.
+
+\step{Paths.} Write $(R,Z,\phi)$ for cylindrical radius, height and azimuth in space. With a small positive tube parameter $\e$, prescribe
+\[
+ (R,Z)=(1,0)+\e X(a),\qquad X(Sa)=S X(a),\qquad
+ S=\operatorname{diag}(1,-1).
+\]
+The map $X$ is close to the identity in $C^1$. The reference mass measure is $w(a)\dd a\dd\phi/(2\pi)$. Each label rotates about $0$ with $r$ fixed. The spare annulus $1<r<2$ carries no mass. In Newtonian time the label derivative is $\sqrt p\,D/\e$. The meridional velocity and acceleration are $\sqrt p\,DX$ and $pD^2X/\e$, respectively. Here $D$ differentiates Cartesian components.
+
+\step{Normalization.} Use Newtonian mass $\pi$ and axial angular momentum per mass $\sqrt{t/\e}$, with $t$ to be determined. Put $F_\e(X,w)=(\nabla_x U)(X)$ where $x=(x_1,x_2)$ denotes scaled position in the plane and $U$ the Newton potential as a function of $x$. Thus $\nabla_x$ includes the factor $\e$ relative to the physical gradient. The exact equations are
+\begin{equation}\label{eq:N}
+ pD^2X+F_\e(X,w)-t(1+\e X_1)^{-3}e_1=0,\qquad \int_\Omega wX_1\dd a=0 .
+\end{equation}
+The last scalar fixes horizontal translation in the limit. The invariant mass measure gives mass conservation. The remaining angular equation holds by conservation of axial angular momentum.
+
+\step{Spaces.} For each $s=4,5,6$ use $Y_s=H^s(\Omega;\R^2)$ with the reflection constraint, and $\D_s=\{X\in Y_s:D^2X\in Y_s\}$ with graph norm. The angular Fourier decomposition in a rotation-invariant norm controls $DX$ in $H^s$. For differentiating the force we also use the unrestricted spaces. All disk derivatives other than $D$ are Cartesian unless explicitly indicated.
+
+\page{The Newton potential on a moving disk}
+Azimuthal integration of the three-dimensional Newton kernel gives the potential per unit mass fraction
+\[
+ K_\e(x,y)=-2\mathbf K(1-q)/L,\quad
+ L^2=(2+\e(x_1+y_1))^2+\e^2(x_2-y_2)^2,\quad
+ q=\e^2|x-y|^2/L^2,
+\]
+where $\mathbf K(z)=\int_0^{\pi/2}(1-z\sin^2\theta)^{-1/2}\dd\theta$. Write $C=\log(8/\e)$. On bounded sets, with $d=|x-y|$,
+\[
+ K_\e=\log d-C+\tfrac\e2(x_1+y_1)(C-1-\log d)
+   +O(\e^2(1+C+|\log d|)).
+\]
+Indeed $\mathbf K(1-q)=P(q)\log(4/\sqrt q)+Q(q)$ with $P,Q$ analytic near zero, $P(0)=1$, $Q(0)=0$, by the regular singular expansion of the elliptic integral. The expansion can be differentiated in a simultaneous translation of $x,y$ with the same error bound. In the limit we use $K_0=\log d$ for the force.
+
+\step{Force lemma.} The map
+\[
+ (X,w)\longmapsto \int \nabla_x K_\e(X(a),X(b))w(b)\dd b
+\]
+is smooth into $H^s$ near $\id$ for $H^s$ inputs, weights supported in $r\le 3/2$. It converges there with its first derivative to the limiting map. Extend $X-\id$ compactly and boundedly to the plane. For small norm this gives a bi-Lipschitz map. Each variation of $X(a)-X(b)$ is bounded by a Lipschitz norm times $|a-b|$. In the expansion every fixed order of variations of the gradient is therefore bounded on a fixed ball by a constant times $1+|a-b|^{-1}$ times the variation norms. The difference from the limit gains a factor $O(\e(1+C))$. These integrable bounds justify differentiation into local $L^2$, including the next derivative for Taylor remainders.
+
+\step{Local equation.} Put $J=\det\partial X$, where $\partial X$ is the Cartesian Jacobian matrix. The physical mass density is $w/(2\e^2RJ)$ at the image points. The axisymmetric Poisson equation in scaled coordinates becomes
+\[
+ \Delta_x U+\frac{\e}{1+\e x_1}\partial_1 U
+  =\frac{2\pi}{1+\e x_1}\left(\frac{w}{J}\right)\circ X^{-1}.
+\]
+Only a fixed ball near the label disk is used, so all denominators are bounded away from zero. This equation also holds at $\e=0$ by the logarithmic kernel.
+
+\page{Recovering one derivative}
+Let $\mathcal L$ be the combined divergence and curl on vectors. Its Fourier symbol satisfies $\mathcal L^*\mathcal L=|\xi|^2 I$. Choose a smooth frequency cutoff $\chi_0$ equal to one near zero and supported on a ball. The multiplier
+\[
+ Q_1=(1-\chi_0)\mathcal L^*/|\xi|^2
+\]
+gains one derivative and $Q_1\mathcal L=I-S_0$, where $S_0$ is smoothing. The symbols in this display refer to Fourier space.
+
+For the force let $E=(\nabla U)\circ X$. Replace each derivative $\partial_i$ in $\mathcal L$ by $A_{ji}\partial_j$ with $A=(\partial X)^{-1}$, obtaining $\mathcal L_A$. Choose a spatial cutoff $\chi=1$ on the label disk and supported on a larger ball. Put $V=\chi E$. Then
+\[
+ \mathcal LV=(\mathcal L-\mathcal L_A)V-
+  \left(\frac{\e V_1}{R},0\right)
+  +\left(\frac{2\pi w}{JR},0\right)+[\mathcal L_A,\chi]E,\qquad R=1+\e X_1.
+\]
+Extend the coefficients of the perturbation with compact cutoffs. Applying $Q_1$ puts the first two right-hand terms on the left as small bounded perturbations of the identity on both $H^s$ and $L^2$. In fact $H^{s-1}$ is an algebra and multiplies $H^{-1}$ by duality in dimensions two and three for $s\ge4$. The multiplier norms are small for $A-I$ and for the cut-off $\e/R$.
+
+The right side now consists of $S_0 V$ and $Q_1$ applied to the last two terms. The former depends smoothly into $H^s$ by the initial $L^2$ bound. On the cutoff band all field evaluations are separated from the sources, so direct differentiation gives smooth dependence there in $H^s$. The density term belongs to $H^{s-1}$. The Neumann inverse on $H^s$ agrees with the $L^2$ inverse. This proves the lemma and convergence with the first derivative. The distributional identity also follows by smooth approximation using the initial $L^2$ convergence.
+
+\step{At zero thickness.} Radial symmetry gives $\nabla U(a)=p(r)a$ at $X=\id$, so \eqref{eq:N} holds for $t=0$. We next prove that its full derivative in $X,t$ is an isomorphism. This step must include the center, where polar labels are singular.
+
+\page{The linear operator at the cylinder}
+Let $P_r=e_r\otimes e_r$, and let $\Pi=\nabla\Delta^{-1}\operatorname{div}$ on the plane, the bounded Fourier projection with symbol $\xi\otimes\xi/|\xi|^2$. Differentiate the force. A displacement $Z$ changes the evaluation by $\operatorname{Hess}U\,Z$ and the weight by $-\operatorname{div}(wZ)$. Since $p' r=(\alpha-2)p$, division by $p$ gives the position derivative
+\begin{align*}
+ L_0&=D^2+B,\\
+ BZ&=[I+(\alpha-2)P_r]Z-p^{-1}\Pi(\alpha pZ)\\
+   &=(1-\alpha/2)(I-2P_r)Z+(2p)^{-1}(I-2\Pi)(\alpha pZ).
+\end{align*}
+Products containing $\alpha$ inside the projection are extended by zero. The coefficient of $P_r$ vanishes on the core. Thus $B$ is bounded on $Y_s$.
+
+Identify Cartesian vectors with complex numbers. Reflection equivariance means that angular coefficients are real. The map $I-2P_r$ sends $z$ to $-e^{2i\theta}\bar z$. The analogous Fourier multiplier $I-2\Pi$ also sends frequency $j$ to $2-j$, by covariance under simultaneous rotations of argument and vector, and anticommutation with the quarter turn on vectors. Thus $B$ exchanges these frequencies exactly.
+
+\step{Compactness lemma.} On each fixed frequency pair $B^2-I$ is compact on $H^s(\Omega)$. We give a local proof avoiding calculus of symbols at the center.
+
+Away from zero on a closed annulus, $\Pi Y-P_rY$ gains one derivative locally on any fixed pair, for $Y=\alpha p Z$. Its divergence is $\operatorname{div}((I-P_r)Y)$ and its curl is $-\operatorname{curl}(P_rY)$. These expressions involve only angular derivatives and smooth coefficients there. Both are bounded in $H^s$ by the fixed-mode hypothesis. The cutoff div--curl estimate gives $H^{s+1}$ locally. Consequently $B$ equals $I-2P_r$ there up to a map into $H^{s+1}$. This applies again to $BZ$. The estimate extends to the disk edge because the projection input is supported in $r\le1$, while the edge is at $r=2$. Hence $B^2-I$ gains one derivative off the core.
+
+In the core $p$ is constant. Put $J_0=I-2\Pi$. On a smaller concentric disk $BZ=J_0(\chi Z)$ up to a smooth term bounded in every fixed norm, for a cutoff $\chi$ supported in the core and one on a neighborhood of the smaller disk. This follows by separation from the remaining input of the projection.
+\page{Index and kernel}
+Apply the core argument twice with nested cutoffs. Removing the intermediate cutoff on a still smaller disk changes the result by a smoothing operator. Indeed derivatives of the kernel of $\Pi$ off the diagonal are $O(|x-y|^{-2-j})$ at order $j$, square integrable away from any neighborhood of the diagonal. The intermediate field has bounded $L^2$ norm. The main term is $J_0^2(\chi Z)=\chi Z$. A finite covering and compact Sobolev inclusion prove the lemma.
+
+\step{Index.} On the tail of frequency pairs, $D^2$ has an inverse of arbitrarily small norm from $H^s$ to $H^s$ and bounded norm into the graph space. Orthogonality here uses an invariant Sobolev inner product, for instance the sum of the squared norms of all full Cartesian derivative tensors. A Neumann series thus inverts $L_0$ on the tail.
+
+On each remaining pair $(j,2-j)$, $j\le-1$, replace $B$ by $\lambda B$, $0\le\lambda\le1$. The formal block adjugate gives a two-sided inverse modulo compacts after division by $j^2(2-j)^2-\lambda^2>0$, by the compactness lemma. The index stays zero along this Fredholm homotopy. On the pair $0,2$ eliminate the diagonal block $-4I$. The Schur complement is the restriction of $B^2/4$ to frequency zero and has index zero. Frequency $1$ consists of radial fields by reflection. There $\Pi(\alpha p Z)=\alpha p Z$ as radial fields are gradients. Thus $L_0=-2I$. The full index is zero.
+
+\step{Kernel equations.} For each remaining pair write
+\[
+ Z=f(r)\cos(n\theta)e_r+d(r)\sin(n\theta)e_\theta,\qquad n\ge1.
+\]
+Write $u(r)\cos(n\theta)$ for the Eulerian variation of the logarithmic potential due to $-\operatorname{div}(wZ)$. The two acceleration equations give
+\[
+ \begin{pmatrix}\alpha-2-n^2&-2n\\-2n&-n^2\end{pmatrix}
+ \binom f d +\frac1p\binom{u'}{-nu/r}=0.
+\]
+With $g=f/r,\ h=u/m$ this gives $nd/r=-2g-h$. Thus the density variation coefficient is $-(wf)'+w(g+h)$, and
+\[
+ u''+u'/r-n^2u/r^2=2\pi[-(wf)'+w(g+h)].
+\]
+
+\page{Only translation survives}
+Put $k=n^2-2$, and use a dot for $r\,d/dr$. The first row of the acceleration system gives $u'+2u/r=(k-\alpha)mg/r$. Differentiating this relation and using the Poisson equation gives
+\begin{equation}\label{eq:modes}
+ \dot g=(2-\alpha)g+\frac{\alpha+n^2-4}{k}h,\qquad
+ \dot h=(k-\alpha)g-(\alpha+2)h.
+\end{equation}
+For instance apply $\partial_r-1/r$ to $u'+2u/r$ and subtract $(n^2-4)u/r^2$ to obtain the left side of the Poisson equation. The terms differentiating $w$ cancel because $\alpha m=2\pi r^2w$.
+
+The potential is a decaying harmonic of order $n$ outside $1$. Matching its derivative at $1$ gives
+\[
+ k g(1)+(n-2)h(1)=0 .
+\]
+For $n=1$, $\dot g+\dot h=(1-2\alpha)(g+h)$. The boundary gives $g(1)+h(1)=0$, so scalar uniqueness on every interval away from zero gives $h=-g$. Thus $f$ is constant and $d=-f$. This is horizontal translation. For $n\ge2$, Cartesian regularity gives bounded $g,h$ at zero since $Z(0)=0$ on this pair and the scalar variation vanishes to second order. In the flat core the constant matrix in \eqref{eq:modes} has eigenvalues $n-2,-n-2$. Its bounded solutions are multiples of $r^{n-2}(1,n-2)$. With positive normalization both off-diagonal coefficients are nonnegative all the way to $1$. The first component stays strictly positive and the second nonnegative, by integrating factors. This includes $n=2$. The boundary condition is impossible.
+
+Subtract the global translation. The remaining potential variation vanishes outside $1$ by its zero boundary values and decay. The vacuum matrix has determinant $n^2(n^2-2)\ne0$ for every $n\ge1$. No kernel supported on the spare annulus remains.
+
+\step{Augmentation.} Before division by $p$, the horizontal $w$ mean of every position variation is zero by periodicity and pairwise cancellation of the logarithmic forces. By the index calculation this spans the cokernel in the sense of the annihilating functional. The derivative in $t$ is $-e_1$ with mean $-1$. The derivative of the centering equation on the translation $e_1$ is $1$. The augmented derivative from $\D_s\times\R$ to $Y_s\times\R$ is therefore an isomorphism.
+\page{Newtonian branch and simultaneous regularity}
+The implicit function theorem with continuous parameter gives solutions of \eqref{eq:N} for every sufficiently small $\e>0$. One may apply the contraction proof on a one-sided parameter interval. Solutions at orders $4,5,6$ agree by local uniqueness in order $4$. Their derivatives in the unknowns remain invertible at all three orders.
+
+\step{The sign of the spin parameter.} Take the horizontal $w$ mean in \eqref{eq:N}. Symmetry permits replacing the target derivative by half the simultaneous derivative in both horizontal arguments. Therefore
+\[
+ t\int wR^{-3}\dd a=\frac\e2\left[C-1-
+ \iint w(a)w(b)\log |X(a)-X(b)|\dd a\dd b\right]+O(\e^2(1+C)).
+\]
+The double integral tends to $-\int_0^1 m(r)^2\dd r/r$. Indeed the angular mean of log distance at the identity is $\log\max(r,r')$, then integrate by parts against $\mathrm d(m^2)$. Uniform bi-Lipschitz bounds justify passage to the limit. Since $\int wR^{-3}=1+O(\e)$, we obtain
+\[
+ \frac t\e=\half\left(\log(8/\e)-1+\int_0^1m(r)^2\frac{\dd r}r\right)+o(1)>0.
+\]
+This determines a real angular velocity.
+
+\step{Outer collar.} To prove smoothness at a fixed $\e$, take for example $7/4\le r\le2$. The fixed physical field is smooth there by separation from sources, independently of radial label regularity. Treat each loop as an ordinary periodic equation in $\theta$ with parameter $r$, holding the field fixed. In the cylinder limit its derivative divided by $p$ is the vacuum matrix above for $n\ge1$ and $-2$ on the radial mode. It is invertible from reflection-symmetric periodic $H^2$ to $L^2$ by the matrices and their quadratic growth. This persists uniformly on the collar by separation, convergence of the field derivatives and closeness of the paths. The periodic implicit function theorem gives smooth dependence on $r$, and the differential equation gives smoothness in $\theta$ with all mixed derivatives. The loops extend slightly past $r=2$.
+
+\page{A regularity argument at fixed parameters}
+We record the bootstrap also for the relativistic case. Allow a path equation of the form
+\[
+ pD^2X+\mathcal F(X,V,w,t)=0,\qquad V=\sqrt p\,DX ,
+\]
+with the same scalar row as in \eqref{eq:N}. For now $\mathcal F=F_\e-tR^{-3}e_1$ ignores $V$. Suppose $\mathcal F$ is smooth on independent inputs in the unrestricted spaces $H^s$ for $s=4,5,6$ and commutes with simultaneous translations of $X,V,w$ in the label arguments. The latter equality is local at the solution. The smooth outer collar permits extension across $r=2$ before translating. In the Newtonian case it follows by changing the integration variable since the weight has compact support in the interior.
+
+Let $\Delta_a$ denote the Cartesian label Laplacian. Assume $X,D^2X\in H^{2k+4}$ for $k\ge1$. The case $k=1$ holds. Apply $\Delta_a^k$ to the equation. It commutes with $D$, and $DX$ also belongs to $H^{2k+4}$. To differentiate the force, take $2k$ derivatives in the translation parameter in the stated identity, combining them into the $k$th power of its Laplacian. This is legitimate in $H^4$ by strong differentiability of translations with the available extra derivatives. The highest terms are
+\[
+ \mathcal F_X[\Delta_a^k X]+\mathcal F_V[\sqrt p\,D\Delta_a^kX].
+\]
+Every other term uses smooth fixed factors, derivatives of $w$, and at most $2k-1$ derivatives of $X,DX,D^2X$. This includes the commutators with $p$ and $\sqrt p$. Thus the remainder belongs to $H^5$ by the smooth maps at order 5. The identities agree across orders by restriction and differentiation. Intermediate translations need not respect reflection, but $\Delta_a^k$ preserves it.
+
+Set $Z=\Delta_a^kX$. The augmented derivative applied to $(Z,0)$ has a known right side in $Y_5\times\R$, with scalar row $\int w Z_1$. The order 5 inverse and uniqueness at order 4 give $Z\in\D_5$. Interior elliptic regularity for $\Delta_a^k$ on $X,D^2X$, together with the smooth outer collar, gives $H^{2k+5}$ for both. Repeat the same identity using orders 5 and 6 to obtain $H^{2k+6}$. Induction proves smoothness without taking an intersection of shrinking parameter intervals.
+
+This completes the Newtonian step. From now on fix one sufficiently small positive $\e$. Constants may depend on this choice.
+\page{Relativistic variables and mass current}
+Use spacetime coordinates $(T,x,y,z)$ and signature $-+++$. With $\eta$ the Minkowski metric, write
+\[
+ g=\eta+\delta^2 h,\qquad M_0=\pi\delta^2 .
+\]
+Use stationary, axisymmetric fields. Impose invariance of the metric under $(T,x,y,z)\mapsto(-T,x,-y,-z)$. The future velocity goes to its negative under this operation. The meridional map still satisfies $X(Sa)=S X(a)$.
+
+\step{Clock.} Write $R=\sqrt{x^2+y^2}$ and $Z=z$. On the tube set
+\[
+ v=\partial_T+\delta V_1\partial_R+\delta V_2\partial_Z+\delta b\partial_\phi,
+ \quad u=\gamma v,\quad
+ g(u,u)=-1,\quad g(u,\partial_\phi)=\delta\sqrt{t/\e}.
+\]
+At the solution $V=\sqrt p\,DX$. For constructing the metric we allow independent $V$. Divide the angular equation by $\delta$ using $g_{T\phi}=\delta^2 h_{T\phi}$. At zero the two equations give $\gamma=1$ and $b=\sqrt{t/\e}/R^2$. Their derivative in $(\gamma,b)$ has determinant $-2R^2$ at this solution. The positive branch is smooth near it, since $R$ stays away from zero and Newtonian $t>0$.
+
+\step{Mass.} In Cartesian metric components define
+\begin{equation}\label{eq:mass}
+ \rho\sqrt{-\det g}\,\gamma R\e^2 J=M_0 w/(2\pi),
+ \qquad J=\det\partial X .
+\end{equation}
+Take zero density elsewhere. The scaled density $\rho/\delta^2$ is regular at zero. The total rest mass on a time slice is $M_0$. Once $V=\sqrt p\,DX$, the coordinate-time label field is $\delta\sqrt p\,D/\e$. Together with angular rate $\delta b$ independent of $\phi$ it preserves the weight $w\dd a\dd\phi$. This proves $\operatorname{div}_g(\rho u)=0$. Reflection reverses the orientation of $D$, so $V(Sa)=-SV(a)$. With the indicated time and azimuth reversal the stress has the desired symmetry.
+
+The formulas are smooth up to the edge because the velocity is defined on spare labels. For arbitrary trial inputs we first solve the reduced field equation without invoking stress conservation.
+
+\page{The metric equation on all of space}
+Use the contracted Christoffel symbols $C^\lambda=g^{\alpha\beta}\Gamma^\lambda_{\alpha\beta}$ in the Cartesian chart, and solve
+\[
+ \mathrm{Ric}_{\mu\nu}-\nabla_{(\mu}C_{\nu)}
+ =8\pi\rho(u_\mu u_\nu+g_{\mu\nu}/2).
+\]
+Parentheses include the factor $1/2$. The second derivative part on the left is $-g^{ij}\partial_i\partial_j g_{\mu\nu}/2$ by the coordinate Ricci formula and stationarity. The remaining terms are quadratic in first derivatives with smooth metric coefficients. Divide by $\delta^2$ and write the equation as
+\begin{align}
+ B=\Delta h={}&-16\pi(\rho/\delta^2)(u^\flat\otimes u^\flat+g/2)\nonumber\\
+ &+(\delta^{ij}-g^{ij})\partial_i\partial_j h
+ +\delta^2 Q(g,\partial h).\label{eq:field}
+\end{align}
+Here $i,j$ are Cartesian spatial indices, $\delta^{ij}$ is the Euclidean inverse and $Q$ is quadratic in its second argument. At zero strength the right side depends only on $X,w$. In particular $\Delta h_{TT}=-8\pi\rho_0$, where $\rho_0$ is the limiting scaled density in \eqref{eq:mass}. Its integral is $\pi$. Thus $h_{TT}=-2U$ with precisely the Newtonian potential above.
+
+\step{Spaces.} Write $\mathcal H^k_q$ for local $H^k$ functions with the sum of a fixed interior $H^k$ norm and
+\[
+ \sup_{j\ge0}2^{jq}\|f(2^j\,\cdot)\|_{H^k(\{1<|x|<4\})}
+\]
+finite, using an interior ball covering $|x|\le 2$. Work componentwise. Products of orders $q_1,q_2$ have order $q_1+q_2$ when the local Sobolev product is bounded. Differentiation loses one derivative and increases the decay order by one.
+
+\step{Fixed tube.} Extend $X$ from the label disk to a plane diffeomorphism equal to the identity outside a slightly larger disk. Revolve in the scaled coordinates leaving $\phi$ unchanged to obtain a spatial diffeomorphism $\Psi$. Use a fixed smooth extension near the Newtonian solution and a common bounded extension of the perturbation at orders $4,5,6$. A smooth close extension of the baseline exists by the collar and small $C^1$ size, for example by extending the small displacement over a short collar and cutting off. The unit tube stays away from the axis after scaling. All changes are supported in a common compact set.
+\page{A field estimate in the moving chart}
+For $b_0=B\circ\Psi\in\mathcal H^{s-1}_4$, the maps
+\[
+  (b_0,\Psi)\mapsto (\Delta^{-1}B)\circ\Psi,\qquad
+  (b_0,\Psi)\mapsto (\nabla\Delta^{-1}B)\circ\Psi
+\]
+are smooth into $\mathcal H^s_1$ and $\mathcal H^s_2$ near the fixed smooth chart, respectively. The inverse uses $-1/(4\pi|x|)$ on $\R^3$. We detail the proof because differentiating the second derivatives of a coordinate change directly would cost regularity.
+
+For the identity chart a source of order 4 gives potential and gradient of pointwise orders 1 and 2 by splitting into radii below half the target radius, comparable radii, and radii larger than twice it. On rescaled shells interior estimates for $\Delta$ give the claimed norms, even $\mathcal H^{s+1}_1$ for the potential. The fixed smooth baseline changes only a compact set. Replacing $\Psi$ by $\Psi\circ\Psi_0^{-1}$ and $b_0$ by $b_0\circ\Psi_0^{-1}$ therefore reduces the variable change to one near identity.
+
+On a large ball use the convolution after changing the integration variable by $\Psi$. The kernel is evaluated at $\Psi(x)-\Psi(y)$ and the input is $b_0(y)\det\partial\Psi(y)$. Each variation in a kernel difference supplies a factor $O(|x-y|)$, so all variations of the gradient kernel cost at most $O(|x-y|^{-2})$ near the diagonal, locally integrable in three dimensions. Multiplication and the tail estimates give smooth dependence into local $L^2$. Outside a ball containing the change of chart, the field equals the fixed convolution of $b_0$ plus a correction from the compact change. Beyond a larger ball the correction is separated from its sources and has the differentiated decay by direct kernel estimates.
+
+Use the cutoff argument of Section 3 in three dimensions for the pulled-back physical gradient, with cutoff source $(\chi b_0,0)$ and the cutoff commutator, without a first-order curvature term. Place the cutoff band beyond the larger ball. This gives the claimed $H^s$ bound and smooth dependence for the gradient. For the potential use the chain rule and its local $L^2$ bound. Finally the pulled-back physical Hessian is the derivative of the pulled-back gradient multiplied by $(\partial\Psi)^{-1}$. It belongs smoothly to $\mathcal H^{s-1}_3$.
+
+\page{Two implicit function theorems}
+\step{First solve the metric.} Use $b_0$ as the unknown in \eqref{eq:field} pulled back by $\Psi$, with $h=\Delta^{-1}B$. Use axisymmetric tensor fields in Cartesian components. On the tube the components in a rotating orthonormal cylindrical frame are independent of azimuth. Their three-dimensional Sobolev norms there are equivalent to meridional ones on the fixed cross section by integration in $\phi$, with constants depending on $\e$. Thus there is no trace loss.
+
+The compact source belongs to $\mathcal H^{s-1}_4$ by \eqref{eq:mass} and the algebraic clock equations. It vanishes outside the image of a disk strictly inside the chart. The nonlinear field terms have decay orders $1+3$ and $2+2$. The result is a smooth equation at each order. At $\delta=0$ its derivative in $b_0$ after moving the right side to the left is the identity. The implicit function theorem gives the metric and its physical first derivatives along the paths smoothly in independent $H^s$ inputs $X,V,w$ and scalars $t,\delta$.
+
+Take the larger axisymmetric subspace for this step. Uniqueness gives the combined symmetry on symmetric data. Charts for such data can be chosen equivariantly. The fixed compact extensions can be taken consistent at successive Sobolev orders, so all solutions agree locally by uniqueness in the lower space.
+
+\step{Then solve free fall.} Set $V=\sqrt p\,DX$. Use the connection in cylindrical coordinates and the components of $v$ defined in Section 9. For $i=R,Z$ impose
+\begin{equation}\label{eq:motion}
+ p D^2 X^i+\frac{\e}{\delta^2}
+  (\Gamma^i_{\alpha\beta}-v^i\Gamma^T_{\alpha\beta})v^\alpha v^\beta=0,
+ \qquad \int wX_1=0 .
+\end{equation}
+Here $X^R=X_1,\ X^Z=X_2$. The coordinate acceleration is $\delta^2 pD^2X/\e$. The flat contribution after scaling is $-\e R b^2 e_1$. The connection difference from flat is smoothly divisible by $\delta^2$. The only surviving gravitational term at zero is $-\e\partial_i h_{TT}/2=\e\partial_i U$ with physical derivatives. Thus \eqref{eq:motion} limits to \eqref{eq:N}. In particular no meridional metric components have been set to zero.
+
+The map respects reflection. Its derivative in $X,t$ at the fixed Newtonian solution is the augmented Newtonian isomorphism. The second implicit function theorem yields solutions for all sufficiently small positive $\delta$, common to orders $4,5,6$, retaining invertible derivatives and $t>0$.
+\page{Closing the field and velocity equations}
+\step{All components of free fall.} Put $A=\nabla_u u$. Equation \eqref{eq:motion} gives $A^i=v^i A^T$ for $i=R,Z$. Constancy of the axial Killing momentum gives $g(A,\partial_\phi)=0$. Normalization gives $g(u,A)=0$. The covectors
+\[
+ dR-v^R dT,\qquad dZ-v^Z dT,\qquad g(\partial_\phi,\cdot),\qquad g(u,\cdot)
+\]
+have determinant of absolute value $R^2$ at the flat static limit. They remain independent on the tube. Hence $A=0$. With the invariant mass current this proves stress conservation on all space, including the smooth match to zero density.
+
+\step{Eliminate the gauge correction.} The contracted Bianchi identity applied to the trace-reversed equation now gives
+\[
+ \nabla^\alpha\nabla_\alpha C^\mu+\mathrm{Ric}^\mu{}_\nu C^\nu=0 .
+\]
+Use Cartesian components. With $d$ spatial distance from the origin, $C=O(\delta^2/(1+d)^2)$ and $\partial C=O(\delta^2/(1+d)^3)$. The field is stationary. The principal spatial coefficients differ from Euclidean ones by $O(\delta^2)$. Their derivatives and the first-order coefficients are bounded by $c\delta^2/(1+d)$, the zero-order ones by $c\delta^2/(1+d)^2$, by the shell estimates. All constants here may depend on the fixed thickness.
+
+Multiply componentwise by $C$ using the positive Euclidean component sum and integrate in space. The boundary term vanishes by decay. Cauchy--Schwarz and the three-dimensional Hardy inequality $\int |C|^2/d^2\le4\int|\partial C|^2$ give
+\[
+ \int |\partial C|^2\le c'\delta^2\int|\partial C|^2 .
+\]
+For small enough $\delta$ one gets $C=0$ by decay. This proves the unreduced Einstein equations. The argument uses no field equation outside the one solved on all of Cartesian space.
+
+\step{Regularity on the outer collar.} In vacuum the fixed metric is smooth by interior elliptic regularity for the stationary reduced system. There is a positive separation from the support. The fixed-field periodic derivative on the collar is a small perturbation of the invertible Newtonian one. This follows from convergence of the scaled metric with its first two physical derivatives at fixed thickness. As in Section 7, the periodic implicit function theorem gives a smooth outer collar and a slight extension.
+
+\page{Relabeling, isolation and scope}
+\step{Relabeling in the field solve.} For the second term of \eqref{eq:motion}, take $X,V,w$ as independent variables. Simultaneously translating their arguments preserves the physical source for any fixed metric by change of variables in \eqref{eq:mass}. This uses the extension on the outer collar and the weight support strictly inside the chart. The physical reduced metric is unchanged. Indeed its source $B$ pulled back by the new chart lies in the uniqueness neighborhood of the field solve. Near-identity composition is strongly continuous on a fixed $H^{s-1}$ function on the compact region of the change, by smooth approximation and the local uniform Sobolev composition bound for $H^s$ diffeomorphisms. All exterior norms are unchanged. Thus the evaluated force translates as required. The translated data need not solve the path equation.
+
+The argument of Section 8 now proves smoothness at these same $\e,\delta$. Stationary elliptic regularity bootstraps the metric since the physical matter data now use smooth paths and the metric algebraically. Flatness of $w$ gives a smooth match. The velocity may be extended timelike over vacuum by cutting off its spatial coordinate velocity and renormalizing. Geodesicity is required on the dust and holds through its boundary.
+
+\step{Isolation and mass.} The small Cartesian perturbation has a regular axis, timelike stationary vector, spacelike slices and spacelike axial circles off the axis. The Lorentzian Killing planes are nondegenerate there. The exterior of the solid torus is connected. The lapse and coordinate rates on the compact tube are bounded, and $u^T$ is bounded above and away from zero. Thus the worldlines are complete.
+
+Writing $A_{\mu\nu}=-(4\pi)^{-1}\int B_{\mu\nu}\dd^3 x$, one has $h_{\mu\nu}=A_{\mu\nu}/d+o(d^{-1})$ with the differentiated expansion by convolution and the order-4 decay. At zero strength $B_{ij}=-8\pi\rho_0 \delta_{ij}$ and $\int\rho_0=\pi$. Hence $A_{ij}=2\pi\delta_{ij}+o(1)$ as $\delta\to0$. The ADM surface integral gives
+\[
+ M_{\rm ADM}=\frac{\delta^2}{16\pi}\lim_{d\to\infty}
+ \int_{|x|=d}(\partial_jh_{ij}-\partial_i h_{jj})\,n^i\dd S
+ =\pi\delta^2+o(\delta^2)>0 .
+\]
+The estimates are for each sufficiently small fixed $\e$ and then $0<\delta<\delta_0(\e)$.
+
+\step{Scope.} The Jacobian of $X$ is invertible. Hence $DX$ vanishes only at $a=0$. There is no stopped meridional loop. The proof concerns support by two simultaneous rotations and leaves any stricter circular version separate. \hfill$\square$
+
+\page{Motion manifold and prime rotation checks}
+The proof uses the entire timed map $X$ and its neighboring labels. Two consequences can be checked independently at the central orbit. They also give diagnostics for any numerical realization.
+
+\step{Central area change.} In the Newtonian equation write $A=\partial X(0)$, $R_c=1+\e X_1(0)$ and $U_{\rm eff}=U+t/(2\e R^2)$ in scaled coordinates. At the center $DX=0$. Differentiating \eqref{eq:N} and using $\partial(D^2 X)(0)=-A$ gives
+\[
+ \nabla U_{\rm eff}(X(0))=0,\qquad
+ \operatorname{Hess} U_{\rm eff}(X(0))=p(0)I .
+\]
+Taking the trace with the scaled Poisson equation of Section 2 and $p(0)=\pi w(0)$ yields
+\[
+ 2p(0)=\frac{2\pi w(0)}{R_c\det A}
+          +\frac{2\e t}{R_c^4}.
+\]
+In particular the Jacobian and the location of the center cannot be chosen independently of the spin.
+
+\step{Turning at a stationary projection.} In the relativistic solution write $A_\delta=\partial X_\delta(0)$ and let $J_2$ be the positive planar quarter turn. The meridional coordinate-velocity gradient at the center is exactly
+\[
+ \frac{\delta\sqrt{p(0)}}{\e}\,A_\delta J_2 A_\delta^{-1}.
+\]
+In the rest space, choose two orthonormal axes obtained by projecting and orthonormalizing the cylindrical radial and vertical axes. The corresponding block of $\nabla u$ differs from this expression by $O_\e(\delta^2)$, since $g-\eta=O_\e(\delta^2)$ in $C^1$, the central meridional velocity vanishes and the flat cylindrical radial and vertical derivatives have no meridional connection terms. The magnitude of the skew coefficient of $A_\delta J_2 A_\delta^{-1}$ is
+$\|A_\delta\|_F^2/(2\det A_\delta)\ge1$.
+Hence this rest rotation is nonzero for small positive $\delta$.
+
+\step{Ordered readout.} In a parallel rest frame the short proper-time deformation has polar rotation $I+\ell\,\operatorname{skew}\nabla u+O(\ell^2)$. The prime-rotation approximation theorem cited in Section 17 gives an ordered product, with at most one extra half-turn, within $2\sqrt2/K$ in Frobenius norm. Taking $K\ell\to\infty$ recovers the same skew rate by difference quotients. This readout tests the motion and supplies no extra field equation.
+
+\page{Independent checks of the proposed equilibrium}
+\step{The Newtonian virial.} Use the actual three-dimensional Newtonian body of Section 7, with mass measure $\dd\mu$ and total mass $\pi$. Write $q$ for spatial position, $v_N$ for physical velocity, and $\langle\cdot\rangle$ for the mass average. Stationarity, compact support and conservation imply that the integral of the material derivative of $q\cdot v_N$ vanishes. By free fall and symmetry of the pair integral,
+\[
+ \langle |v_N|^2\rangle
+ =\langle q\cdot\nabla U\rangle
+ =\frac{1}{2\pi}\iint\frac{\dd\mu(q)\dd\mu(q')}{|q-q'|}
+ =-\half\langle U\rangle .
+\]
+The averaged potential is $-C-I+o(1)$ with $I=\int_0^1 m^2\dd r/r$, by the kernel expansion and the circular log mean. The meridional contribution tends to $\int_0^1 m\dd m=1/2$ by $C^1$ convergence of $X$. The azimuthal part is $(t/\e)\langle R^{-2}\rangle$. Solving the global identity therefore gives
+\[
+ \frac{t}{\e}=\frac{C+I-1}{2}+o(1),
+\]
+using $\e C\to0$. This recovers both the logarithm and the finite term independently of the horizontal-force average. The check also explains why an argument that sets meridional kinetic energy to zero would give a different spin.
+
+\step{Net angular momentum.} Let $n$ be the future normal to a time slice and $\eta_\phi$ the axial Killing field. With the convention that positive angular momentum gives positive charge, the angular Komar integral equals
+\[
+ -\int T(n,\eta_\phi)\dd{\rm vol}
+ =\int \rho(-u\cdot n)\,g(u,\eta_\phi)\dd{\rm vol}
+ = M_0\delta\sqrt{t/\e}>0 .
+\]
+Indeed Stokes' theorem and the Killing identity convert the surface integral into the Ricci volume integral with factor $-1/(8\pi)$, and $n\cdot\eta_\phi=0$ removes the trace. There is no inner boundary. Equation \eqref{eq:mass} evaluates the mass integral. This gives a rotating body even when rotation is measured by its total axial charge.
+
+\step{Global causal check.} The uniformly small stationary perturbation makes $T$ a time function. Conserved Killing energy and the constant squared tangent norm bound the Euclidean components of any geodesic tangent by decomposition along the uniformly timelike stationary field. The smooth geodesic equation thus extends through every finite affine time.
+
+\page{Which existence question is addressed?}
+\step{The question studied here.} The \href{https://aixiv.online/problems/pfisters-rotating-dust-star-problem}{aiXiv problem page} asks about isolated stationary pressureless matter supported by rotation. Our precise version permits a toroidal support and both meridional and azimuthal motion. The pressure in the local dust rest frame is zero. A nonzero meridional component of the stress in the symmetry frame is a momentum flux, compatible with zero rest-frame pressure.
+
+\step{The 2010 paper.} H. Pfister, \href{https://doi.org/10.1088/0264-9381/27/10/105016}{\emph{Do rotating dust stars exist in general relativity?}}, Classical and Quantum Gravity 27 (2010), 105016. The \href{https://hal.science/hal-00594829}{archived manuscript}, printed pages 3 and 5 (PDF pages 4 and 6), sets aside toroidal topology and restricts the fluid to motion without meridional convection. Both restrictions matter. A positive result for the general setting here cannot establish existence in that restricted class.
+
+\step{Circular nonexistence.} I. D'Ambrosio, \href{https://hexagonmath.org/pdf/2612.05786v1}{\emph{Rotating dust stars do not exist in regular circular spacetimes}}, Theorem 1. Its hypothesis of no meridional stress fails here. Our construction makes no assumption on the number of connected components of a general star. It constructs a single connected solid torus.
+
+\step{Connection with the earlier proof strategy.} A cell bounded by a closed curve of stopped meridional motion would permit the earlier strain comparison. In this construction $\partial X$ is invertible and $DX=\partial X(-a_2,a_1)^\mathsf{T}$. Thus the zero set is just one point on the meridional disk. There is no such bounding curve. The timed map of neighboring paths is essential to the argument. A bound on the turning of one path does not determine the density.
+
+\step{Rotation reference.} A. Mohamed, Claude and Gemini, \emph{Rational Rotations Have Prime Factors}, \href{https://doi.org/10.5281/zenodo.24818839}{Zenodo archive}. Section 15 uses the ordered factorization and the approximation obtained by coordinatewise rounding of $K$ times a unit quaternion, $K>1$. The corresponding Lean theorem names in the PrimeRotations namespace are
+\begin{center}
+\texttt{SO3\_eq\_prod\_prime\_rotations}\\
+\texttt{round\_rotation\_frobenius\_norm}.
+\end{center}
+These lemmas describe turns. The existence proof uses the motion graph independently.
+\step{Formal scope.} The \href{https://github.com/abduallahmohamed/math/tree/c683afc7d01236c2e1405aa2b75de09d374b14bd/pfister/lean}{Lean 4 proof and audit} establish the opening existence theorem via
+\texttt{Dust.Spectral.Spatial.stationary\_dust\_torus}.
+The formal claim gives one solution. It does not assert stability, the parameter expansions, total Komar charge or completeness of arbitrary spacetime geodesics.
+\end{document}
